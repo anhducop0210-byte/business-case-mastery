@@ -5027,3 +5027,928 @@ window.CASE_INTERVIEWS.push(
     }
   }
 );
+
+window.CASE_INTERVIEWS.push(
+  {
+    id: "gen-09",
+    code: "GEN-09",
+    track: "general",
+    subtrack: "general",
+    industry: "E-commerce Mỹ phẩm",
+    difficulty: "Cơ bản",
+    lang: "vi",
+    title: "GlowBox — Tỷ lệ hoàn hàng nhảy vọt lên 14% ăn mòn biên ròng",
+    hook: "Mỗi đơn hoàn không chỉ tốn 40k phí ship 2 chiều mà thực tế lỗ tới 150–160k khi cộng hỏng seal và CAC đã đốt.",
+    prompt: "Thương hiệu D2C mỹ phẩm GlowBox xuất đi 100,000 đơn/tháng (AOV 400,000đ -> 40 tỷ GMV gửi đi). Tuy nhiên tỷ lệ hoàn hàng tăng vọt lên 14.0% (14,000 đơn/tháng). Với kênh Search/Organic, mỗi đơn giao thành công tạo Contribution Margin +100k, nhưng mỗi đơn hoàn lỗ tới -150k (40k ship 2 chiều + 40k hàng bóc seal hỏng 20% + 60k CAC quảng cáo + 10k CSKH). Giám đốc vận hành đề xuất bỏ hoàn toàn thanh toán thu hộ COD. Bạn kiểm chứng và đề xuất giải pháp gì?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Kinh tế Đơn Giao Thành Công vs Đơn Hoàn (Nghìn VND / đơn)",
+        headers: ["Khoản mục (Nghìn VND)", "Search (Giao / Hoàn)", "Livestream COD (Giao / Hoàn)"],
+        rows: [
+          ["Lãi gộp sản phẩm (50% của 400k)", "+200k / -40k (hỏng seal)", "+200k / -40k (hỏng seal)"],
+          ["Marketing CAC & Voucher Livestream", "-60k / -60k (CAC chìm)", "-110k (CAC 70k + Voucher 40k) / -70k"],
+          ["Vận chuyển & Xử lý đơn", "-40k / -50k (ship 2 chiều + CSKH)", "-40k / -50k (ship 2 chiều + CSKH)"],
+          ["Contribution Margin ròng / 1 đơn", "+100k / -150k", "+50k / -160k"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Phân rã 100,000 đơn gửi đi theo Kênh × Hình thức thanh toán",
+        headers: ["Phân khúc (Số đơn)", "Tỷ lệ hoàn", "Thành công / Hoàn", "Contribution Margin ròng / tháng"],
+        rows: [
+          ["Search/Organic — Trả trước (30,000 đơn)", "2.0%", "29,400 / 600", "+2.94 tỷ - 0.09 tỷ = +2.85 tỷ"],
+          ["Search/Social — Thu hộ COD (40,000 đơn)", "11.0%", "35,600 / 4,400", "+3.56 tỷ - 0.66 tỷ = +2.90 tỷ"],
+          ["Livestream — Thu hộ COD (30,000 đơn)", "30.0%", "21,000 / 9,000", "+1.05 tỷ - 1.44 tỷ = -0.39 tỷ (LỖ!)"],
+          ["Tổng hệ thống (100,000 đơn)", "14.0% (14,000)", "86,000 / 14,000", "+5.36 tỷ VND/tháng"]
+        ],
+        note: "40% số ca hoàn trả thật ở Livestream đến từ lỗi chọn sai tone kem nền/son trên màn hình live hoặc tâm lý bốc đồng."
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify nào giúp bạn tránh sa vào quyết định cực đoan (như cấm 100% COD)?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận mục tiêu là tối đa hóa Lợi nhuận đóng góp ròng (Net CM) bằng cách cân bằng giữa tỷ lệ chuyển đổi (Conversion) và kiểm soát hoàn hàng, đồng thời làm rõ chi phí đầy đủ của một đơn hoàn có bao gồm CAC & hàng mở seal hỏng không.",
+            isCorrect: true,
+            feedback: "Chuẩn xác! Mục tiêu không phải đưa tỷ lệ hoàn về 0% bằng mọi giá (vì cấm COD sẽ giết Conversion), mà là tối đa hóa Net CM."
+          },
+          {
+            label: "Hỏi xem màu vỏ hộp mỹ phẩm là màu hồng hay màu trắng.",
+            isCorrect: false,
+            feedback: "Không giải thích tỷ lệ hoàn 14%."
+          },
+          {
+            label: "Hỏi số lượng người theo dõi kênh TikTok chính thức.",
+            isCorrect: false,
+            feedback: "Vanity metric không cho biết đơn nào đang hoàn."
+          },
+          {
+            label: "Hỏi công ty dùng đơn vị giao hàng nào ở tỉnh Cà Mau.",
+            isCorrect: false,
+            feedback: "Quá chi tiết địa bàn trước khi phân rã theo kênh và phương thức thanh toán."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích chuẩn mực cho bài toán Hoàn hàng Thương mại Điện tử?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ nhìn tổng tỷ lệ hoàn 14% rồi tính `14,000 × 40k phí ship`.",
+            isCorrect: false,
+            feedback: "Sai hai chỗ: thiếu chi phí hàng hỏng & CAC bị mất (-150k/-160k chứ không phải -40k) và gộp chung cả kênh Search COD đang có lãi với Livestream COD."
+          },
+          {
+            label: "Phân tích hai tầng: (1) Định lượng 'Full Cost of a Return' (Ship 2 chiều + Hỏng seal + CAC đã chi); (2) Phân rã 100k đơn theo ma trận [Kênh bán × Prepaid/COD] kèm nguyên nhân hành vi hoàn trả.",
+            isCorrect: true,
+            feedback: "Khung MECE chuẩn E-commerce Unit Economics!"
+          },
+          {
+            label: "Chỉ phỏng vấn 5 khách hàng ngẫu nhiên vì sao họ không nhận hàng.",
+            isCorrect: false,
+            feedback: "Không định lượng được đóng góp lợi nhuận từng kênh."
+          },
+          {
+            label: "Tính chi phí thuê kho bãi tổng của công ty.",
+            isCorrect: false,
+            feedback: "Định phí kho không phải thủ phạm chính khiến tỷ lệ hoàn nhảy lên 14%."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Dữ liệu nào giúp bạn bóc trần kênh nào đang 'đốt tiền' vì hoàn hàng và bác bỏ việc cấm COD đồng loạt?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin hóa đơn tiền điện kho mỹ phẩm 6 tháng qua.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không liên quan tới hoàn đơn E-commerce."
+          },
+          {
+            label: "Xin bảng chi phí đầy đủ 1 đơn hoàn vs giao thành công, và bảng phân rã 100k đơn theo Kênh (Search vs Livestream) × Thanh toán (Prepaid vs COD) kèm lý do hoàn trả.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Tuyệt vời! Exhibit 1 & Exhibit 2 chỉ thẳng Livestream COD là điểm đốt tiền duy nhất."
+          },
+          {
+            label: "Xin bảng lương nhân viên livestream tháng vừa qua.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chưa giải thích tỷ lệ hoàn hàng 30% trên kênh Livestream COD."
+          },
+          {
+            label: "Xin danh sách các loại son bán chạy nhất dịp 8/3.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ phân rã tài chính theo kênh & thanh toán."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & 2, kết luận tài chính nào mô tả chính xác thiệt hại của tỷ lệ hoàn 14% và kênh thủ phạm?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Contribution Margin ròng hàng tháng theo Phân khúc (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["Search Prepaid (2% hoàn)", "Search COD (11% hoàn)", "Livestream COD (30% hoàn)"],
+          series: [
+            { name: "Net CM (Tỷ VND/tháng)", data: [2.85, 2.9, -0.39] }
+          ]
+        },
+        choices: [
+          {
+            label: "Nên cấm sạch COD vì nhóm Search COD đang lỗ nặng do có tới 4,400 đơn hoàn.",
+            isCorrect: false,
+            feedback: "Sai! Search COD vẫn tạo +2.90 tỷ/tháng lãi ròng dương (+3.56B - 0.66B). Cấm COD làm bốc hơi gần 3 tỷ lợi nhuận!"
+          },
+          {
+            label: "64% lượng đơn hoàn (9,000/14,000 đơn) tập trung ở kênh Livestream COD với tỷ lệ hoàn 30%. Do mỗi đơn thành công kênh này chỉ lãi +50k nhưng hoàn lỗ tới -160k, Livestream COD âm ròng -0.39 tỷ/tháng (-390 triệu), trong khi Search COD vẫn lãi mạnh +2.90 tỷ/tháng.",
+            isCorrect: true,
+            feedback: "Chính xác từng con số! Phân tách được điểm lãi thật (+2.90B Search COD) và ổ lỗ thật (-0.39B Livestream COD)."
+          },
+          {
+            label: "Chi phí một đơn hoàn chỉ mất 40,000đ tiền cước giao hoàn.",
+            isCorrect: false,
+            feedback: "Bạn quên -40k tổn thất bao bì/mở seal mỹ phẩm, -60–70k CAC đã tiêu cho quảng cáo/live và -10k CSKH -> lỗ thực tới 150k–160k/đơn!"
+          },
+          {
+            label: "Cả 3 kênh đều đang có lợi nhuận ngang nhau (~1.8 tỷ/kênh).",
+            isCorrect: false,
+            feedback: "Livestream COD đang lỗ -390 triệu/tháng."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis thuyết phục Giám đốc Vận hành dừng đề xuất cấm COD toàn sàn?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Cấm COD đồng loạt sẽ giết nhầm kênh Search COD đang sinh +2.90 tỷ/tháng; vấn đề nằm tập trung ở Livestream COD (30% hoàn, lỗ -390 triệu/tháng) do chốt đơn bốc đồng & sai màu sản phẩm.",
+            isCorrect: true,
+            feedback: "Sắc gọn, giữ nguyên nguồn thu khỏe và khoanh đúng vùng xử lý."
+          },
+          {
+            label: "Đóng hoàn toàn mảng bán mỹ phẩm trên livestream từ ngày mai.",
+            isCorrect: false,
+            feedback: "Nếu kéo hoàn Livestream từ 30% xuống 12% bằng xác thực nhẹ & AR thử màu, kênh này sẽ chuyển từ -0.39B lên lãi ròng ~+0.80B/tháng và vẫn giữ lượng khách mới!"
+          },
+          {
+            label: "Tăng giá sản phẩm lên 600k để bù tiền ship hoàn.",
+            isCorrect: false,
+            feedback: "Làm khách tốt (86% nhận hàng) phải gánh chi phí cho người boom hàng, gây mất cạnh tranh."
+          },
+          {
+            label: "Ngừng cho đồng kiểm và giữ nguyên tỷ lệ hoàn 30%.",
+            isCorrect: false,
+            feedback: "Không giải quyết tỷ lệ boom/trả vì sai màu và tiếp tục lỗ -390 triệu/tháng."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Kế hoạch xử lý hoàn hàng đa tầng theo Pyramid Principle?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Bỏ hoàn toàn hình thức thanh toán COD trên tất cả các kênh.",
+            isCorrect: false,
+            feedback: "Đánh mất phần lớn khách hàng Search COD (+2.90 tỷ/tháng)."
+          },
+          {
+            label: "(1) Giữ COD ở kênh Search, nhưng phân tầng xác thực cho Livestream COD (yêu cầu đặt cọc 20k/OTP xác nhận đơn hàng livestream đầu tiên hoặc tài khoản từng boom >1 lần); (2) Triển khai công cụ AR thử màu son/phấn ảo & quà sample dùng thử trước khi bóc hộp chính (chặn 40% hoàn trả do sai màu & hư seal); (3) Trích ~25k tặng Freeship + ưu đãi ĐỘC QUYỀN cho khách chuyển sang Prepaid (rẻ hơn hẳn chi phí rủi ro hoàn ~48k/đơn Livestream).",
+            isCorrect: true,
+            feedback: "Giải pháp E-commerce hoàn chỉnh từ tài chính, hành vi người dùng (sample trước khi bóc seal) đến tech UX (AR Shade Finder)!"
+          },
+          {
+            label: "Bắt nhân viên giao hàng tự bỏ tiền túi đền 100% đơn hoàn.",
+            isCorrect: false,
+            feedback: "Đơn vị vận chuyển sẽ từ chối hợp tác."
+          },
+          {
+            label: "Giảm thời gian livestream xuống còn 5 phút mỗi tuần.",
+            isCorrect: false,
+            feedback: "Làm sụt phễu thu hút khách mới mà không sửa bản chất tỷ lệ hoàn trên mỗi đơn."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Không cấm COD toàn sàn; áp dụng xác thực/đặt cọc phân tầng riêng cho Livestream COD, triển khai AR thử màu + gói sample chống bóc seal chính, và thưởng 25k thúc đẩy chuyển đổi sang Prepaid.",
+      reasoning: [
+        "Mỗi đơn hoàn thực chất lỗ -150k đến -160k (gồm ship 2 chiều 40k, tổn thất mở seal 40k, CAC chìm 60–70k và CSKH 10k) chứ không chỉ 40k tiền ship.",
+        "Search COD (11% hoàn) vẫn lãi ròng +2.90 tỷ/tháng; chỉ Livestream COD (30% hoàn = 9,000/14,000 đơn hoàn) bị âm -390 triệu/tháng.",
+        "Chuyển 1 đơn Livestream sang Prepaid tiết kiệm kỳ vọng 30% × 160k = 48k -> bỏ ra 25k khuyến khích Prepaid rất có lãi."
+      ],
+      risks: [
+        "Đặt cọc 20k trên Livestream có thể làm rớt tỷ lệ chốt đơn bốc đồng: giữ cơ chế xác nhận OTP/tin nhắn nhắc tự động cho khách mới và chỉ bắt cọc với tài khoản rủi ro từng hủy đơn.",
+        "Chi phí tích hợp sample tặng kèm: tận dụng gói sample do hãng mẹ/nhà phân phối tài trợ marketing."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Full Cost of Return Calculation (Logistics + Spoilage + Sunk CAC) & Channel × Payment Segmentation.",
+      commonTrap: "Đề xuất cấm sạch COD vì nhìn tỷ lệ hoàn chung 14%, hoặc chỉ tính chi phí hoàn bằng đúng tiền cước ship 40k mà bỏ sót CAC đã chi & mỹ phẩm hỏng seal.",
+      whyAlternativesFail: "Cấm COD toàn bộ đánh sập +2.90 tỷ lãi từ Search COD; còn đóng hẳn Livestream bỏ phí kênh kéo khách mới nếu sửa được hoàn trả."
+    }
+  },
+  {
+    id: "gen-10",
+    code: "GEN-10",
+    track: "general",
+    subtrack: "general",
+    industry: "Logistics Kho lạnh / Nông sản",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "MekongCold — Kho lạnh ĐBSCL lỗ -23.4 tỷ vì kẹt tính mùa vụ 4/8",
+    hook: "4 tháng mùa thu hoạch cháy phòng (98%), nhưng 8 tháng còn lại chỉ đầy 38% trong khi máy nén lạnh chạy -20°C 24/7.",
+    prompt: "MekongCold vận hành kho lạnh công suất 50,000 pallets tại Cần Thơ phục vụ thủy sản & sầu riêng ĐBSCL. Công suất lấp đầy chênh lệch cực gắt: 4 tháng cao điểm đạt 98%, nhưng 8 tháng thấp điểm chỉ đạt 38%. Giá thuê 600,000đ/pallet/tháng, biến phí xử lý chỉ 150,000đ (CM = 450,000đ/pallet/tháng), trong khi định phí cố định (khấu hao, nhân sự, điện chạy máy lạnh nền 24/7) lên tới 15.0 tỷ/tháng (180 tỷ/năm). Công ty đang lỗ EBITDA -23.4 tỷ/năm. Cần tái cấu trúc thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Công suất Mùa vụ, Điểm hòa vốn & P&L Hiện tại",
+        headers: ["Chỉ tiêu vận hành & Tài chính", "Giá trị thực tế", "Tính toán kiểm tra"],
+        rows: [
+          ["Công suất thiết kế / 4T Cao điểm / 8T Thấp điểm", "50,000 pallets / 98% / 38%", "Bình quân năm = (4×98% + 8×38%) / 12 = 58.0%"],
+          ["Đơn giá & Contribution Margin / pallet / tháng", "600k - 150k = 450,000đ", "Tổng CM năm = 50k × 58% × 0.45M × 12 = 156.6 tỷ"],
+          ["Định phí cố định (Điện nền -20°C + KH + NS)", "15.0 tỷ / tháng (180 tỷ/năm)", "Điểm hòa vốn BEP = 15B / 450k = 33,333 pallets (66.7%)!"],
+          ["EBITDA toàn công ty hiện tại", "156.6 tỷ - 180.0 tỷ = -23.4 tỷ/năm", "Thiếu 8.7 điểm % lấp đầy so với ngưỡng BEP 66.7%"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Tiềm năng Hàng trái mùa & Tối ưu Điện năng Thermal Bank",
+        headers: ["Đòn bẩy tái cấu trúc", "Cơ chế vận hành", "Tác động EBITDA hàng năm"],
+        rows: [
+          ["Thu hút +16k pallets hàng trái mùa (chỉ 8 tháng TĐ)", "Sữa/chế biến TP.HCM về ĐBSCL & trái cây nhập (kho 0–5°C, giá ưu đãi CM 360k)", "16,000 × 360k × 8 tháng = +46.08 tỷ CM (nâng lấp đầy TĐ 38% -> 70%)"],
+          ["Hệ thống tích nhiệt Thermal Ice-Bank giờ thấp điểm", "Chạy máy nén công suất tối đa ban đêm (điện rẻ hơn 55%) để giữ lạnh ban ngày", "Giảm chi phí điện -1.0 tỷ/tháng = +12.0 tỷ/năm"],
+          ["EBITDA pro-forma sau tái cấu trúc", "-23.4 + 46.08 + 12.0", "+34.68 tỷ/năm (Xoay chuyển +58.1 tỷ!)"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify kỹ thuật & thương mại nào quyết định khả năng giải cứu công suất 8 tháng thấp điểm?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Làm rõ các buồng kho có thể chuyển đổi dải nhiệt độ linh hoạt (từ đông -20°C sang kho mát 0–5°C để chứa sữa/trái cây nhập) hay không, và mục tiêu đưa EBITDA về dương bền vững trong 12 tháng.",
+            isCorrect: true,
+            feedback: "Rất sắc bén! Nếu buồng kho chỉnh được dải nhiệt linh hoạt theo mùa, MekongCold mới tiếp nhận được nhóm hàng FMCG/nhập khẩu tiêu thụ quanh năm."
+          },
+          {
+            label: "Hỏi màu sắc áo bảo hộ của công nhân lái xe nâng.",
+            isCorrect: false,
+            feedback: "Không liên quan tới công suất kho và định phí lạnh."
+          },
+          {
+            label: "Hỏi xem sầu riêng xuất khẩu đi nước nào ăn ngon nhất.",
+            isCorrect: false,
+            feedback: "Không giải quyết 8 tháng trống 62% kho."
+          },
+          {
+            label: "Hỏi năm xây dựng cầu Cần Thơ.",
+            isCorrect: false,
+            feedback: "Không tác động tới P&L kho lạnh."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích Tài sản Định phí cao theo Mùa vụ cho MekongCold?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xây thêm 20,000 pallets kho mới để mở rộng thị phần.",
+            isCorrect: false,
+            feedback: "Kho hiện tại còn đang trống tới 62% trong 8 tháng thấp điểm!"
+          },
+          {
+            label: "(1) Tính Công suất bình quân gia quyền năm so với Điểm hòa vốn BEP Occupancy (Định phí ÷ CM/pallet); (2) Tách 2 chiến lược giá & cơ cấu hàng hóa riêng cho 4T Cao điểm (giữ biên) vs 8T Thấp điểm (lấp hàng trái mùa); (3) Cắt đỉnh chi phí điện 24/7.",
+            isCorrect: true,
+            feedback: "Cấu trúc chuẩn Industry Operations cho Cold-Chain, Khách sạn & Hạ tầng!"
+          },
+          {
+            label: "Chỉ giảm giá 30% cho toàn bộ khách hàng suốt cả 12 tháng.",
+            isCorrect: false,
+            feedback: "Giảm giá trong 4 tháng cao điểm đang đầy 98% sẽ làm mất trắng doanh thu mà không tăng thêm được lượng hàng nào."
+          },
+          {
+            label: "Tính thời gian khấu hao của xe nâng điện.",
+            isCorrect: false,
+            feedback: "Quá chi tiết nhỏ nhặt."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần xin dữ liệu nào để xác định điểm hòa vốn và kiểm chứng các giải pháp lấp trống 8 tháng thấp điểm?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách nhân viên bảo vệ làm việc theo 3 ca.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không đủ dữ liệu để tính BEP và chiến lược hàng trái mùa."
+          },
+          {
+            label: "Xin thông số công suất 4T cao điểm vs 8T thấp điểm, đơn giá/biến phí, định phí 15 tỷ/tháng, kèm dữ liệu nhu cầu hàng trái mùa tại ĐBSCL & biểu giá điện giờ cao điểm/thấp điểm.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chuẩn xác! Exhibit 1 & Exhibit 2 giúp tính ngay BEP 66.7% và lộ trình lội ngược dòng +34.68 tỷ."
+          },
+          {
+            label: "Xin sản lượng lúa gạo tỉnh An Giang năm 2020.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Lúa gạo bảo quản kho khô thông thường, không dùng kho lạnh -20°C."
+          },
+          {
+            label: "Xin chi phí thuê xe container của hãng tàu biển.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không nằm trong cấu trúc P&L kho lạnh."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, tính công suất bình quân hiện tại, ngưỡng BEP và tác động ròng của 2 giải pháp?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Công suất lấp đầy (%): Hiện tại vs BEP vs Sau tái cấu trúc",
+          unit: "%",
+          labels: ["4T Cao điểm", "8T Thấp điểm cũ", "BQ Năm cũ", "Ngưỡng BEP", "8T Thấp điểm mới"],
+          series: [
+            { name: "% Lấp đầy", data: [98, 38, 58, 66.7, 70] }
+          ]
+        },
+        choices: [
+          {
+            label: "Trung bình cộng (98% + 38%)/2 = 68% > BEP 66.7% nên kho đáng lẽ phải có lãi chứ không thể lỗ -23.4 tỷ.",
+            isCorrect: false,
+            feedback: "Bẫy trung bình giản đơn! Cao điểm chỉ dài 4 tháng còn thấp điểm kéo dài tận 8 tháng -> Trung bình gia quyền là (4×98 + 8×38)/12 = 58.0% < 66.7% BEP!"
+          },
+          {
+            label: "Công suất bình quân năm thực chất là 58.0% (< ngưỡng BEP 66.7% = 33,333 pallets) -> gây lỗ -23.4 tỷ/năm. Nếu nhận thêm +16k pallets hàng trái mùa (sữa, thực phẩm ĐBSCL, trái cây nhập) chỉ trong 8 tháng thấp điểm (CM 360k -> +46.08 tỷ) kết hợp tích nhiệt giờ thấp điểm (+12.0 tỷ điện), EBITDA đảo chiều mạnh lên +34.68 tỷ/năm.",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn chỉnh từng con số! Tránh trọn vẹn bẫy trung bình cộng (68% vs 58%) và định lượng rõ sức bật +58.1 tỷ từ hàng trái mùa + điện."
+          },
+          {
+            label: "Nếu giảm giá cả 12 tháng xuống còn 450k (CM = 300k), công suất bình quân vẫn 58% -> EBITDA được cải thiện.",
+            isCorrect: false,
+            feedback: "Giảm giá đồng loạt làm giảm CM ở 4 tháng đang đầy 98% xuống 300k mà không sinh thêm hàng trái mùa, khiến lỗ nặng hơn nữa!"
+          },
+          {
+            label: "Chỉ cần chạy tiết kiệm điện +12 tỷ/năm là đủ đưa EBITDA về dương +5 tỷ.",
+            isCorrect: false,
+            feedback: "-23.4 + 12.0 vẫn còn lỗ -11.4 tỷ/năm."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis chốt gốc rễ vấn đề cho HĐQT MekongCold?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Kho lạnh Cần Thơ thua lỗ -23.4 tỷ không vì thiếu nhu cầu nông sản mà vì công suất bình quân chỉ đạt 58.0% dưới ngưỡng hòa vốn 66.7% do phụ thuộc đơn độc mùa vụ thủy sản/sầu riêng (8 tháng trống 62% trong khi trả đủ 180 tỷ định phí); chìa khóa là bù lấp 8 tháng thấp điểm bằng hàng trái mùa & cắt đỉnh điện.",
+            isCorrect: true,
+            feedback: "Tổng hợp cực kỳ gãy gọn, đối chiếu đúng 58.0% vs 66.7% BEP."
+          },
+          {
+            label: "Phải tắt toàn bộ máy lạnh trong 8 tháng thấp điểm dù đang chứa 38% hàng của khách.",
+            isCorrect: false,
+            feedback: "Làm hỏng toàn bộ 19,000 pallets hàng thủy sản đang gửi."
+          },
+          {
+            label: "Bán rẻ 1/2 diện tích kho lạnh ngay lập tức.",
+            isCorrect: false,
+            feedback: "Mất khả năng phục vụ mùa cao điểm 98% (vốn là nguồn thu biên cao 450k/pallet) và lãng phí tài sản hạ tầng."
+          },
+          {
+            label: "Yêu cầu nông dân ĐBSCL thu hoạch sầu riêng đều quanh năm.",
+            isCorrect: false,
+            feedback: "Sinh trưởng cây trồng phụ thuộc tự nhiên, không thể áp đặt từ đơn vị logistics."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Lộ trình hành động 12 tháng xoay chuyển MekongCold từ -23.4 tỷ lên +34.7 tỷ EBITDA?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Giảm giá 25% suốt cả năm cho khách thủy sản hiện tại.",
+            isCorrect: false,
+            feedback: "Tự cắt biên lợi nhuận 4 tháng cao điểm mà không lấp được 8 tháng thấp điểm."
+          },
+          {
+            label: "(1) Cải tạo 35–40% số buồng sang chuẩn đa nhiệt độ (0–5°C / -20°C) và ký hợp đồng theo mùa với các hãng sữa, thực phẩm FMCG & nhà nhập khẩu trái cây cho riêng 8 tháng thấp điểm (+16k pallets ở mức giá ưu đãi CM 360k -> +46.1 tỷ); (2) Áp dụng hợp đồng 'Take-or-Pay' giữ chỗ + phụ phí cao điểm cho 4 tháng vụ; (3) Đầu tư hệ thống tích nhiệt Thermal Bank sạc lạnh ban đêm để giảm 1 tỷ điện/tháng (+12 tỷ/năm).",
+            isCorrect: true,
+            feedback: "Khuyến nghị đầy đủ cả vận hành buồng lạnh, chiến lược phân giá theo mùa (Yield Management) và kỹ thuật năng lượng!"
+          },
+          {
+            label: "Vay vốn mua thêm đội xe container lạnh chạy tuyến Bắc – Nam.",
+            isCorrect: false,
+            feedback: "Không trực tiếp tăng lấp đầy kho cố định tại Cần Thơ mà lại tăng định phí lãi vay."
+          },
+          {
+            label: "Đóng cửa vĩnh viễn kho Cần Thơ để chuyển về TP.HCM.",
+            isCorrect: false,
+            feedback: "Bỏ rơi lợi thế vị trí vùng nguyên liệu ĐBSCL trong khi kho có thể đạt +34.7 tỷ EBITDA nếu lấp hàng trái mùa."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Tách chiến lược theo mùa: giữ giá + ký Take-or-Pay 4 tháng cao điểm, thu hút +16k pallets hàng tiêu dùng/nhập khẩu vào 8 tháng thấp điểm (+46.1 tỷ CM) và triển khai tích nhiệt giờ thấp điểm (+12 tỷ điện) -> EBITDA đạt +34.7 tỷ/năm.",
+      reasoning: [
+        "Công suất bình quân năm = (4×98% + 8×38%)/12 = 58.0% < Ngưỡng hòa vốn BEP 66.7% (33,333 pallets) -> Gây lỗ -23.4 tỷ/năm.",
+        "Hàng trái mùa (sữa, hàng mát, thực phẩm chế biến) chỉ cần đóng góp CM 360k/pallet trong 8 tháng cũng mang lại +46.08 tỷ mà không tranh chỗ mùa vụ cao điểm 450k/pallet.",
+        "Tích nhiệt chạy máy nén giờ thấp điểm ban đêm tiết kiệm 1.0 tỷ/tháng (+12 tỷ/năm), đẩy tổng EBITDA lên +34.68 tỷ."
+      ],
+      risks: [
+        "Đầu tư bộ điều biến dải nhiệt & hệ thống tích nhiệt tốn CapEx ban đầu: thẩm định hoàn vốn trong <12 tháng từ khoản tiết kiệm +12 tỷ/năm.",
+        "Xung đột lịch giao hàng cuối tháng 4 khi chuyển giao từ hàng trái mùa sang vụ thủy sản: thiết kế điều khoản hợp đồng trống kho rõ theo tuần."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Time-Weighted Seasonality Math (4/8 Weighted Average vs Naive 50/50 Mean), Fixed-Asset Yield Management & Operating Leverage.",
+      commonTrap: "Lấy trung bình cộng (98%+38%)/2 = 68% tưởng trên BEP 66.7%, hoặc giảm giá đại trà làm mất doanh thu 4 tháng cao điểm đang cháy chỗ 98%.",
+      whyAlternativesFail: "Giảm giá suốt năm hay chỉ tiết kiệm điện 12 tỷ đều không lấp được hố thiếu công suất -23.4 tỷ trong 8 tháng thấp điểm."
+    }
+  },
+  {
+    id: "fin-09",
+    code: "FIN-09",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Tín dụng Doanh nghiệp / Banking Risk",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "Thẩm định hạn mức tín dụng 200 tỷ cho doanh nghiệp Thương mại Thép",
+    hook: "Base DSCR 1.27x vừa chạm ngưỡng chuẩn, nhưng khi giá thép giảm 20% & lãi suất tăng 2%, dòng tiền trả nợ sụp về 0.41x!",
+    prompt: "Ngân hàng xem xét đề nghị cấp khoản vay mới 200 tỷ VND (lãi suất 9.0%/năm, trả gốc Năm 1 là 30 tỷ) cho An Phát Steel — hiện đang có sẵn 100 tỷ nợ cũ (lãi 9%, trả gốc 10 tỷ/năm -> Tổng nợ sau vay = 300 tỷ). Doanh thu 2,000 tỷ, EBITDA Base = 100 tỷ, thuế & CapEx duy tu = 15 tỷ (CFADS Base = 85 tỷ). Tài sản đảm bảo (TSĐB) theo sổ sách/định giá gốc: 250 tỷ Tồn kho thép + 120 tỷ BĐS kho = 370 tỷ. Quy định ngân hàng: Base DSCR >= 1.25x, Stress DSCR >= 1.0x, LTV trên giá trị sau Haircut <= 100% (tối ưu <= 80%). Hãy thẩm định Stress Test (-20% giá thép, +200 bps lãi suất) và quyết định cấu trúc khoản vay.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Khả năng trả nợ (DSCR) — Base Case vs Stress Test (-20% Thép & +2% Lãi suất)",
+        headers: ["Chỉ tiêu dòng tiền (Tỷ VND)", "Kịch bản Cơ sở (Base)", "Stress Test (-20% giá thép, lãi 11%)", "Ghi chú đánh giá"],
+        rows: [
+          ["Doanh thu / Biên gộp", "2,000 tỷ / 9.0% (180 tỷ)", "1,600 tỷ / 7.5% (120 tỷ)", "Ép biên mạnh do giá thép giảm"],
+          ["EBITDA (OpEx cứng 80 tỷ)", "100 tỷ", "40 tỷ", "Giảm -60% EBITDA!"],
+          ["CFADS (trừ Thuế & Maint CapEx)", "85 tỷ (100 - 15)", "30 tỷ (40 - 10)", "Dòng tiền khả dụng trả nợ"],
+          ["Nghĩa vụ nợ Năm 1 (Lãi + Gốc 40 tỷ)", "67 tỷ (27 lãi + 40 gốc)", "73 tỷ (33 lãi @11% + 40 gốc)", "Gốc giữ nguyên 40 tỷ/năm"],
+          ["Tỷ lệ DSCR (CFADS / Debt Service)", "1.27x (Sát sàn 1.25x)", "0.41x (VỠ NỢ DÒNG TIỀN!)", "Độ nhạy chu kỳ thép cực cao"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Định giá Tài sản đảm bảo sau Haircut & Wrong-Way Risk",
+        headers: ["Tài sản đảm bảo", "Giá trị gốc", "Haircut Ngân hàng (Base -> Stress -20% Thép)", "Giá trị cho vay tối đa"],
+        rows: [
+          ["Hàng tồn kho Thép cuộn/cây", "250 tỷ", "Haircut 40% (Biến động hàng hóa)", "Base: 150 tỷ -> Khi thép -20%: 120 tỷ"],
+          ["Bất động sản Kho bãi", "120 tỷ", "Haircut 20%", "96 tỷ (ổn định)"],
+          ["Tổng Giá trị TSĐB sau Haircut", "370 tỷ (danh nghĩa)", "Base Lending Value = 246 tỷ", "Stress Lending Value = 216 tỷ"],
+          ["LTV nếu cho vay đủ 300 tỷ tổng nợ", "300 / 370 = 81% (Ảo)", "Base LTV = 300 / 246 = 122%!", "Stress LTV = 300 / 216 = 139% (Thiếu TSĐB nặng!)"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify đầu tiên của một Giám đốc Rủi ro Tín dụng khi thẩm định khoản vay ngành Thép?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận tiêu chuẩn giải ngân của Ủy ban Tín dụng: ngoài Base DSCR >= 1.25x, liệu ngân hàng có bắt buộc kiểm tra Stress DSCR >= 1.0x trong kịch bản giá thép giảm -20% và tính LTV dựa trên giá trị sau Haircut (thay vì giá sổ sách) không?",
+            isCorrect: true,
+            feedback: "Chuẩn mực Banking Credit! Doanh nghiệp thương mại hàng hóa chu kỳ (thép, xăng dầu, nông sản) luôn cần kiểm tra đồng thời Stress DSCR và Haircut TSĐB."
+          },
+          {
+            label: "Hỏi công ty sử dụng thép nhập khẩu từ Nhật hay Hàn Quốc.",
+            isCorrect: false,
+            feedback: "Xuất xứ không thay đổi cấu trúc DSCR và LTV nếu không có hợp đồng cố định giá bán đầu ra."
+          },
+          {
+            label: "Hỏi giám đốc tài chính của An Phát học đại học nào.",
+            isCorrect: false,
+            feedback: "Không thuộc thẩm định định lượng tín dụng."
+          },
+          {
+            label: "Hỏi số lượng xe nâng thép trong kho.",
+            isCorrect: false,
+            feedback: "Quá chi tiết vận hành kho."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung 3 trụ cột thẩm định khoản vay doanh nghiệp thương mại Thép?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ lấy tổng TSĐB 370 tỷ trừ 300 tỷ tổng nợ để thấy còn dư 70 tỷ là cho vay.",
+            isCorrect: false,
+            feedback: "Bỏ qua hoàn toàn Haircut (40% trên tồn kho thép), quên rủi ro mất thanh khoản dòng tiền (DSCR) và wrong-way risk khi giá thép giảm."
+          },
+          {
+            label: "(1) Khả năng trả nợ từ dòng tiền (Base DSCR & Stress DSCR -20% giá thép/+200 bps lãi); (2) Định giá Tài sản đảm bảo sau Haircut chuẩn ngành & LTV kịch bản xấu; (3) Cấu trúc lại hạn mức, tài trợ theo hợp đồng bao tiêu & điều khoản ràng buộc (Covenants/DSRA).",
+            isCorrect: true,
+            feedback: "Cấu trúc thẩm định chuẩn Khối Tín dụng Doanh nghiệp & Quản trị Rủi ro!"
+          },
+          {
+            label: "Chỉ kiểm tra Base EBITDA 100 tỷ chia cho lãi vay 27 tỷ = 3.7x rồi duyệt luôn.",
+            isCorrect: false,
+            feedback: "Lấy EBITDA / Interest bỏ qua gốc trả hàng năm (40 tỷ/năm!), thuế/Maint CapEx và bỏ qua chu kỳ giá thép."
+          },
+          {
+            label: "Kiểm tra lịch sử quảng cáo thương hiệu của An Phát Steel.",
+            isCorrect: false,
+            feedback: "Không có giá trị bảo vệ rủi ro mất vốn cho ngân hàng."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần yêu cầu dữ liệu nào để chạy đầy đủ bài test tín dụng cho khoản vay 200 tỷ này?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách nhân viên kinh doanh phụ trách khu vực miền Tây.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ tính DSCR hay LTV."
+          },
+          {
+            label: "Xin mô hình CFADS & Nghĩa vụ trả nợ (gốc + lãi) trong kịch bản Base vs Stress (-20% thép, +200 bps lãi), kèm danh mục TSĐB và tỷ lệ Haircut áp dụng cho tồn kho thép & BĐS.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 phơi bày đầy đủ rủi ro kép của thương vụ."
+          },
+          {
+            label: "Xin mức lương cơ bản của công nhân bốc xếp kho.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi phí lương đã gộp trong OpEx 80 tỷ."
+          },
+          {
+            label: "Xin biên bản họp hội đồng quản trị về việc sơn lại văn phòng.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không liên quan tới thẩm định tín dụng."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, nhận định nào phản ánh chính xác mức độ rủi ro của khoản vay mới 200 tỷ?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Stress Test: CFADS vs Nghĩa vụ trả nợ & Giá trị TSĐB sau Haircut (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["CFADS Base", "Nợ phải trả Base", "CFADS Stress", "Nợ phải trả Stress", "TSĐB Stress"],
+          series: [
+            { name: "Tỷ VND", data: [85, 67, 30, 73, 216] }
+          ]
+        },
+        choices: [
+          {
+            label: "Khoản vay hoàn toàn an toàn vì LTV danh nghĩa = 300 / 370 = 81% và Base DSCR = 1.27x.",
+            isCorrect: false,
+            feedback: "Cái bẫy cực nguy hiểm! Khi giá thép -20% & lãi +2%, DSCR sập về 0.41x và giá trị TSĐB sau Haircut chỉ còn 216 tỷ (< 300 tỷ tổng nợ -> LTV 139%)."
+          },
+          {
+            label: "Rủi ro kép 'Wrong-Way Risk': Base DSCR chỉ chạm sàn 1.27x (85/67), nhưng khi giá thép giảm -20% & lãi suất lên 11%, EBITDA sụt 60% kéo Stress DSCR sập xuống 0.41x (CFADS 30 tỷ < Debt Service 73 tỷ). Đồng thời sau Haircut 40% tồn kho thép, TSĐB thực chất chỉ còn 246 tỷ Base (216 tỷ Stress) -> Không đủ bảo đảm tổng nợ 300 tỷ (Stress LTV 139%).",
+            isCorrect: true,
+            feedback: "Tuyệt đỉnh thẩm định tín dụng! Chỉ rõ cả 'DSCR crash (1.27x -> 0.41x)' lẫn 'Wrong-Way Collateral Risk' (TSĐB tồn kho thép bốc hơi đúng lúc doanh nghiệp mất khả năng trả nợ)."
+          },
+          {
+            label: "Tổng nghĩa vụ nợ Base mỗi năm chỉ là 27 tỷ tiền lãi -> DSCR = 85 / 27 = 3.15x.",
+            isCorrect: false,
+            feedback: "Sai công thức DSCR! Phải chia cho (Lãi 27 + Gốc trả hàng năm 40 = 67 tỷ), không chỉ chia cho lãi vay."
+          },
+          {
+            label: "Không cần trừ Haircut tồn kho thép vì thép lúc nào cũng bán ngay được giá 100%.",
+            isCorrect: false,
+            feedback: "Khi thị trường thép giảm -20% và thanh khoản đóng băng, thanh lý gấp lô hàng lớn luôn chịu chiết khấu sâu 30–40%."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đanh thép trình Ủy ban Tín dụng Ngân hàng?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Không thể giải ngân nguyên trạng 200 tỷ vì dính rủi ro kép: dòng tiền phụ thuộc mạnh giá thép (Stress DSCR rơi xuống 0.41x) và tài sản tồn kho giảm giá đúng lúc xảy ra vỡ nợ (Stress LTV 139% sau Haircut); tuy nhiên khách hàng có Base EBITDA 100 tỷ và BĐS 96 tỷ sạch nên có thể tài trợ thu hẹp kèm cấu trúc tự thanh toán.",
+            isCorrect: true,
+            feedback: "Rất chuẩn mực: không cực đoan duyệt liều cũng không từ chối máy móc một doanh nghiệp có dòng tiền nền khá tốt nếu biết cấu trúc lại hạn mức."
+          },
+          {
+            label: "Duyệt luôn 250 tỷ để giúp An Phát Steel mua thêm thép đầu cơ chờ giá lên.",
+            isCorrect: false,
+            feedback: "Cho vay đầu cơ hàng hóa chu kỳ không phòng vệ là nguyên nhân hàng đầu dẫn tới nợ xấu ngân hàng."
+          },
+          {
+            label: "Bắt An Phát Steel bán hết nhà kho BĐS để trả nợ trước khi xem xét vay.",
+            isCorrect: false,
+            feedback: "Bán kho thì công ty mất cơ sở kinh doanh cốt lõi."
+          },
+          {
+            label: "Miễn trả gốc trong cả 5 năm cho An Phát Steel mà không thêm TSĐB.",
+            isCorrect: false,
+            feedback: "Chỉ hoãn trả gốc làm ngân hàng gánh rủi ro dư nợ cao 300 tỷ suốt 5 năm trong khi TSĐB thực chỉ ~216–246 tỷ."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Quyết định Tín dụng & Cấu trúc Điều kiện bảo vệ (Covenants/Mitigants) tối ưu trình Ủy ban Tín dụng?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Phê duyệt 100% khoản vay 200 tỷ không điều kiện ràng buộc bổ sung.",
+            isCorrect: false,
+            feedback: "Sẽ tạo lỗ hổng mất vốn tới ~84 tỷ nếu giá thép giảm -20% (300 tỷ nợ vs 216 tỷ Stress TSĐB)."
+          },
+          {
+            label: "Duyệt có điều kiện — Tái cấu trúc Hạn mức: (1) Giảm hạn mức mới từ 200 tỷ xuống trần 110–120 tỷ (khóa tổng nợ <= 210–220 tỷ để vừa khớp Stress TSĐB 216 tỷ & giữ Stress DSCR an toàn hơn); (2) Chuyển phần vốn lưu động sang tài trợ thương mại theo từng hợp đồng đầu ra đã ký sẵn (Back-to-back L/C & dòng tiền thu về qua tài khoản phong tỏa tại ngân hàng — tự thanh toán, cấm vay đầu cơ tồn kho); (3) Yêu cầu ký quỹ DSRA 3 tháng trả nợ + Covenant duy trì Tỷ lệ tồn kho không phòng vệ tối đa.",
+            isCorrect: true,
+            feedback: "Đỉnh cao nghệ thuật cấu trúc tín dụng doanh nghiệp! Giải quyết triệt để rủi ro Wrong-Way bằng cơ chế hạn mức theo Stress TSĐB + Self-liquidating cash sweep."
+          },
+          {
+            label: "Tăng lãi suất cho vay từ 9% lên 15%/năm và vẫn giải ngân đủ 200 tỷ.",
+            isCorrect: false,
+            feedback: "Lãi 15% đẩy Stress DSCR sập sâu hơn nữa xuống ~0.35x -> tăng lãi suất không thể thay thế chất lượng tín dụng và TSĐB!"
+          },
+          {
+            label: "Từ chối vĩnh viễn và đóng toàn bộ tài khoản thanh toán của khách hàng.",
+            isCorrect: false,
+            feedback: "Bỏ mất nguồn thu phí dịch vụ & cho vay thương mại an toàn khi doanh nghiệp vẫn có 96 tỷ BĐS sạch và Base EBITDA 100 tỷ."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Từ chối giải ngân nguyên trạng 200 tỷ; phê duyệt có điều kiện hạ trần hạn mức mới xuống 110–120 tỷ (tổng nợ <= 216 tỷ TSĐB Stress) kèm tài trợ thương mại theo hợp đồng bao tiêu đầu ra, dòng tiền thu qua tài khoản phong tỏa & DSRA 3 tháng.",
+      reasoning: [
+        "Ở kịch bản cơ sở (tổng nợ 300 tỷ), DSCR mới đạt 1.27x (85 / 67) rất mỏng; khi Stress Test (-20% giá thép, lãi 11%), EBITDA tụt 60% kéo Stress DSCR về 0.41x (mất khả năng trả nợ).",
+        "Tồn kho thép 250 tỷ chịu Haircut 40% còn 150 tỷ Base (120 tỷ Stress) -> cộng 96 tỷ BĐS chỉ đạt Lending Value 246 tỷ Base / 216 tỷ Stress -> vay 300 tỷ có Stress LTV = 139%.",
+        "Hạ tổng dư nợ trần về <= 210–220 tỷ kết hợp L/C tự thanh toán (cấm đầu cơ tồn kho mở) khóa chặt rủi ro Wrong-Way Collateral."
+      ],
+      risks: [
+        "Khách hàng chuyển sang ngân hàng đối thủ dễ dãi hơn: giữ khách bằng gói tài trợ L/C chiết khấu thương mại quay vòng nhanh với lãi suất cạnh tranh thay vì kỳ hạn dài 5 năm không kiểm soát.",
+        "Rủi ro kiểm đếm tồn kho thép cầm cố: thuê đơn vị giám sát kho độc lập (collateral management) và định giá lại hàng quý."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Corporate Credit Underwriting: DSCR (including Principal Amortization), Commodity Haircut LTV & Wrong-Way Risk Stress Testing.",
+      commonTrap: "Lấy CFADS chia mỗi tiền lãi (quên gốc trả hàng năm), hoặc tin vào LTV danh nghĩa 300/370 = 81% mà quên áp Haircut 40% cho hàng tồn kho thép chu kỳ.",
+      whyAlternativesFail: "Giải ngân 200 tỷ hoặc chỉ tăng lãi suất lên 15% đẩy xác suất vỡ nợ khi giá thép điều chỉnh lên cực cao; ngược lại từ chối sạch sẽ mất cơ hội tài trợ thương mại ngắn hạn an toàn."
+    }
+  },
+  {
+    id: "fin-10",
+    code: "FIN-10",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Công nghệ / Data Center — Capital Structure",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "CloudViet — Huy động 250 tỷ mở Data Center: Vay nợ hay Phát hành Cổ phần?",
+    hook: "Công ty hiện có 0 đồng nợ vay; nhiều cổ đông sợ nợ muốn phát hành cổ phần mới nhưng lại đánh mất lá chắn thuế và làm pha loãng EPS?",
+    prompt: "CloudViet (hiện 0 đồng nợ vay, 50 triệu cổ phiếu lưu hành, thị giá 25,000đ/cp, Ke = 13.5%, thuế TNDN = 20%) cần huy động 250 tỷ xây Trung tâm Dữ liệu mới (hệ thống vận hành tạo khấu hao 50 tỷ/năm). Dự phóng sau mở rộng: Base Case EBIT = 180 tỷ/năm, Downside Case EBIT = 80 tỷ/năm. Ngân hàng chào vay kỳ hạn 5 năm đủ 250 tỷ ở lãi suất 9.0%/năm (lãi vay 22.5 tỷ/năm). Hoặc phát hành 10 triệu cổ phiếu mới giá 25,000đ/cp (nâng tổng lên 60M cp). Chọn phương án nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Chi phí vốn & Điểm bàng quan EBIT-EPS (250 tỷ Huy động)",
+        headers: ["Thông số tài chính", "PA1: 100% Vay Nợ (250B @9%)", "PA2: 100% Phát hành CP (10M cp @25k)"],
+        rows: [
+          ["Chi phí vốn sau thuế", "Kd*(1-T) = 9.0% × 0.8 = 7.2%", "Ke = 13.5% (Đắt hơn +6.3%!)"],
+          ["Số cổ phiếu & Chi phí lãi vay/năm", "50M cp · Lãi vay = 22.5 tỷ/năm", "60M cp · Lãi vay = 0 tỷ"],
+          ["Lá chắn thuế hằng năm (22.5 × 20%)", "+4.5 tỷ VND / năm", "0 tỷ"],
+          ["Điểm bàng quan EBIT-EPS (EBIT*)", "(EBIT - 22.5)/50 = EBIT/60 -> EBIT* = 135.0 tỷ", "Nếu EBIT > 135 tỷ -> Nợ thắng EPS!"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Mô phỏng EPS & An toàn Đòn bẩy (Base EBIT 180B vs Downside EBIT 80B)",
+        headers: ["Kịch bản & Chỉ số", "PA1: 100% Vay Nợ (50M cp)", "PA2: 100% Cổ phần (60M cp)"],
+        rows: [
+          ["Base Case (EBIT = 180B · EBITDA = 230B)", "NI = (180-22.5)×0.8 = 126B -> EPS = 2,520đ", "NI = 180×0.8 = 144B -> EPS = 2,400đ"],
+          ["Downside Case (EBIT = 80B · EBITDA = 130B)", "NI = (80-22.5)×0.8 = 46B -> EPS = 920đ", "NI = 80×0.8 = 64B -> EPS = 1,067đ"],
+          ["Net Debt / EBITDA tại Downside (130B)", "250 / 130 = 1.92x (An toàn < 2.5x!)", "0.0x (Chưa tận dụng năng lực nợ)"],
+          ["EBIT / Interest Coverage tại Downside", "80 / 22.5 = 3.56x (Vẫn rất khỏe)", "N/A"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Trước khi kết luận Nợ hay Vốn cổ phần, câu hỏi Clarify nào giúp đánh giá đúng khả năng chịu rủi ro của Data Center?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận tỷ lệ công suất Data Center đã ký hợp đồng thuê dài hạn (pre-lease 3–5 năm) để đánh giá xác suất xảy ra kịch bản Downside (80B EBIT), đồng thời hỏi trần đòn bẩy Net Debt/EBITDA tối đa mà HĐQT chấp nhận.",
+            isCorrect: true,
+            feedback: "Rất chính xác! Độ ổn định doanh thu định kỳ của Data Center quyết định mức đòn bẩy nợ tối ưu."
+          },
+          {
+            label: "Hỏi thương hiệu máy chủ đặt bên trong Data Center.",
+            isCorrect: false,
+            feedback: "Không quyết định cấu trúc huy động vốn Nợ vs Cổ phần."
+          },
+          {
+            label: "Hỏi màu sắc nhận diện cổ phiếu trên bảng điện tử.",
+            isCorrect: false,
+            feedback: "Không có ý nghĩa tài chính."
+          },
+          {
+            label: "Hỏi CloudViet có bao nhiêu nhân viên bảo vệ trực ca đêm.",
+            isCorrect: false,
+            feedback: "Không tác động tới tính toán WACC và EBIT-EPS."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung 3 bước Tối ưu hóa Cấu trúc Vốn (Capital Structure Choice) cho CloudViet?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Tránh vay nợ tuyệt đối vì giữ 0 nợ giúp doanh nghiệp không bao giờ phải trả lãi.",
+            isCorrect: false,
+            feedback: "Tránh nợ hoàn toàn khiến công ty phải dùng vốn cổ phần đắt 13.5% và bỏ lỡ lá chắn thuế 7.2%, làm WACC cao phi lý."
+          },
+          {
+            label: "(1) So sánh Chi phí vốn sau thuế (Kd×(1-T) = 7.2% vs Ke = 13.5%) -> giảm WACC; (2) Tính Điểm bàng quan EBIT-EPS & so sánh EPS ở Base (180B) vs Downside (80B); (3) Kiểm tra Khả năng trả nợ (Net Debt/EBITDA & ICR) ngay ở kịch bản Downside.",
+            isCorrect: true,
+            feedback: "Cấu trúc chuẩn mực kinh điển Corporate Finance (Trade-off Theory + EBIT-EPS Analysis)!"
+          },
+          {
+            label: "Chỉ tính lợi nhuận kế toán chưa trừ thuế và chia đều cho 5 năm.",
+            isCorrect: false,
+            feedback: "Bỏ qua lá chắn thuế lãi vay (20%) và pha loãng EPS."
+          },
+          {
+            label: "Chọn phát hành cổ phần ngay vì thị giá 25,000đ đang chia hết cho 5.",
+            isCorrect: false,
+            feedback: "Không dựa trên cơ sở tài chính."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần xin dữ liệu nào để tính chính xác Điểm bàng quan EBIT-EPS và mức độ an toàn nợ ở Downside?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin giá điện trung bình giờ cao điểm khu công nghệ cao.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi phí điện đã phản ánh bên trong dự báo EBIT 180B / 80B."
+          },
+          {
+            label: "Xin thông số lãi suất nợ 9%, Ke 13.5%, thuế 20%, số cổ phiếu hiện tại/phát hành mới, và dự báo EBIT + Khấu hao trong 2 kịch bản Base vs Downside.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 giúp tính ra điểm bàng quan 135.0 tỷ và năng lực chịu nợ."
+          },
+          {
+            label: "Xin danh sách cổ đông nhỏ lẻ nắm dưới 100 cổ phiếu.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ phân tích cấu trúc vốn."
+          },
+          {
+            label: "Xin chi phí truyền thông lễ khánh thành Data Center.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Quá nhỏ so với quyết định huy động 250 tỷ."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, kết quả tính toán Điểm bàng quan EBIT-EPS và so sánh ở Base vs Downside là gì?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "So sánh EPS (VND/cổ phiếu): 100% Nợ vs 100% Cổ phần",
+          unit: "VND/cp",
+          labels: ["Base Case (EBIT 180B)", "Downside Case (EBIT 80B)"],
+          series: [
+            { name: "100% Nợ (50M cp)", data: [2520, 920] },
+            { name: "100% Cổ phần (60M cp)", data: [2400, 1067] }
+          ]
+        },
+        choices: [
+          {
+            label: "Ở Base Case (EBIT 180B), Phát hành cổ phần vẫn cho EPS cao hơn (2,520đ > 2,400đ) vì không tốn 22.5 tỷ lãi vay.",
+            isCorrect: false,
+            feedback: "Ngược hoàn toàn! Vì thêm tới 10M cổ phiếu (mẫu số tăng +20%), 100% Cổ phần EPS chỉ đạt 2,400đ < 2,520đ của Vay Nợ."
+          },
+          {
+            label: "Chi phí nợ sau thuế chỉ 7.2% (so với Ke 13.5%) và Điểm bàng quan EBIT* = 135.0 tỷ. Ở Base Case (EBIT 180B > 135B), Vay Nợ tạo EPS vượt trội (2,520đ vs 2,400đ). Tuy ở Downside (80B < 135B) Cổ phần thắng EPS (1,067đ vs 920đ), đòn bẩy khi vay đủ 250B ở Downside mới chỉ là 1.92x EBITDA (ICR = 3.56x) — rất an toàn.",
+            isCorrect: true,
+            feedback: "Xuất sắc 100%! Điểm bàng quan (EBIT - 22.5)/50 = EBIT/60 -> EBIT* = 135.0 tỷ chuẩn xác tuyệt đối và kiểm chứng luôn khả năng trả nợ ngay ở kịch bản xấu!"
+          },
+          {
+            label: "Điểm bàng quan EBIT* là 225 tỷ nên ngay cả Base Case 180 tỷ cũng nên phát hành cổ phần.",
+            isCorrect: false,
+            feedback: "Kiểm tra lại phương trình: 6×(EBIT - 22.5) = 5×EBIT -> EBIT* = 6 × 22.5 = 135.0 tỷ (chứ không phải 225 tỷ!). Base EBIT 180B > 135B rõ ràng!"
+          },
+          {
+            label: "Vay 250 tỷ đẩy Net Debt / EBITDA lên tới 5.0x khiến công ty phá sản ở Downside.",
+            isCorrect: false,
+            feedback: "Downside EBIT 80B + Khấu hao 50B = Downside EBITDA 130B -> Net Debt/EBITDA = 250 / 130 = 1.92x (rất lành mạnh!)."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis thuyết phục các cổ đông đang lo ngại rủi ro vay nợ?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Vì CloudViet đang có 0 nợ và Data Center có dòng tiền định kỳ ổn định, phát hành cổ phần giá 25k sẽ đánh mất lá chắn thuế (7.2% vs 13.5%) và pha loãng vĩnh viễn 16.7% quyền sở hữu dù Base Case vượt xa điểm bàng quan 135 tỷ và ngay cả Downside nợ mới ở mức 1.92x EBITDA.",
+            isCorrect: true,
+            feedback: "Lập luận chặt chẽ, xoa dịu nỗi sợ nợ cảm tính bằng con số an toàn đòn bẩy 1.92x & ICR 3.56x ngay trong kịch bản xấu."
+          },
+          {
+            label: "Nên vay ngân hàng rồi không trả gốc mãi mãi.",
+            isCorrect: false,
+            feedback: "Khoản vay kỳ hạn 5 năm có lịch trả gốc rõ ràng."
+          },
+          {
+            label: "Nên chọn 100% Cổ phần để đảm bảo năm nào cũng có EPS trên 1,000đ ngay cả khi suy thoái nặng.",
+            isCorrect: false,
+            feedback: "Hy sinh giá trị cổ đông và EPS trung bình trong mọi năm bình thường chỉ để chống một rủi ro Downside vốn vẫn an toàn thanh khoản (ICR 3.56x)."
+          },
+          {
+            label: "Chia tách cổ phiếu 1:2 để tăng số cổ phiếu lên 100 triệu trước khi gọi vốn.",
+            isCorrect: false,
+            feedback: "Chia tách cổ phiếu không tạo ra tiền mặt và không đổi bản chất pha loãng."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Phương án Cấu trúc Vốn & Quản trị rủi ro khuyến nghị cho CloudViet?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Phát hành 100% cổ phần (10M cổ phiếu) để bảng cân đối tiếp tục duy trì 0 nợ.",
+            isCorrect: false,
+            feedback: "Gây WACC cao phi lý và pha loãng EPS ở Base Case."
+          },
+          {
+            label: "Chọn tài trợ thiên Nợ — Vay 250 tỷ @9.0% (hoặc 200 tỷ Nợ + 50 tỷ tiền mặt nội bộ nếu có để tối ưu thêm chi phí lãi): (1) Khóa ngay chi phí nợ sau thuế 7.2% (rẻ hơn 6.3% so với Ke 13.5%) và tạo EPS vượt trội 2,520đ ở Base Case; (2) Ký trước hợp đồng pre-lease Data Center >= 50% công suất (nhằm giữ xác suất EBIT trên ngưỡng bàng quan 135 tỷ); (3) Cố định lãi suất vay hoặc dùng hoán đổi lãi suất (IRS) trong 3–5 năm đầu.",
+            isCorrect: true,
+            feedback: "Khuyến nghị tuyệt vời cả về tối ưu WACC/EPS lẫn khóa rủi ro vận hành (pre-lease >= 50%) và rủi ro lãi suất (fixed/IRS)!"
+          },
+          {
+            label: "Dùng nợ ngắn hạn 3 tháng lãi thả nổi để xây Data Center vòng đời 15 năm.",
+            isCorrect: false,
+            feedback: "Sai nguyên tắc tài trợ (Maturity Mismatch): tài sản dài hạn 15 năm không thể tài trợ bằng nợ ngắn hạn 3 tháng."
+          },
+          {
+            label: "Phát hành trái phiếu lãi suất 16%/năm cho đại chúng.",
+            isCorrect: false,
+            feedback: "Ngân hàng đã chào 9.0%/năm, vay 16% làm mất toàn bộ lợi ích lá chắn thuế và đẩy điểm bàng quan vượt lên."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Chọn phương án Vay Nợ (250 tỷ @9.0%, hoặc kết hợp 200 tỷ Nợ + 50 tỷ dòng tiền nội bộ) kèm ký pre-lease >=50% và cố định lãi suất; tránh phát hành cổ phần gây pha loãng 16.7% khi năng lực nợ đang hoàn toàn trống (0x).",
+      reasoning: [
+        "Chi phí nợ sau thuế = 9% × (1 - 20%) = 7.2%, thấp hơn tới 6.3 điểm % so với chi phí vốn chủ Ke 13.5% -> hạ mạnh WACC.",
+        "Điểm bàng quan EBIT-EPS là 135.0 tỷ: Base EBIT (180 tỷ) giúp Vay Nợ đạt EPS 2,520đ > 2,400đ (+120đ/cp) và không làm loãng quyền sở hữu.",
+        "Ngay ở kịch bản xấu nhất (Downside EBIT 80B / EBITDA 130B), Net Debt/EBITDA chỉ là 1.92x (<2.5x) và EBIT/Interest Coverage vẫn đạt 3.56x -> Rủi ro kiệt quệ tài chính rất thấp."
+      ],
+      risks: [
+        "Lãi suất thị trường biến động tăng sau năm đầu: đàm phán cố định lãi suất 3 năm đầu hoặc sử dụng hợp đồng hoán đổi lãi suất.",
+        "Tỷ lệ lấp đầy Data Center chậm hơn dự báo khiến EBIT < 135 tỷ: bắt buộc chốt khách hàng neo (anchor tenant / pre-lease >=50%) trước khi giải ngân toàn bộ."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Capital Structure Optimization (After-tax Debt Cost 7.2% vs Ke 13.5%), EBIT-EPS Indifference Point (135B) & Downside Leverage Capacity Check.",
+      commonTrap: "Sợ vay nợ vì nhìn EPS kịch bản xấu thấp hơn (920đ < 1,067đ) hoặc giải nhầm điểm bàng quan EBIT*, mà không kiểm tra Downside Net Debt/EBITDA thực tế mới chỉ 1.92x (quá an toàn trên nền 0 nợ).",
+      whyAlternativesFail: "Phát hành cổ phần trên nền tảng 0 nợ lãng phí lá chắn thuế 4.5 tỷ/năm và pha loãng vĩnh viễn cổ đông; ngược lại vay ngắn hạn thả nổi gây lệch kỳ hạn tài sản dài hạn."
+    }
+  }
+);
