@@ -2,8 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Business Case Mastery</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Case Mastery">
+<meta name="theme-color" content="#146b5e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e141d" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -44,30 +53,44 @@
   color-scheme: dark;
 }
 *{box-sizing:border-box;}
-html,body{margin:0;padding:0;}
+html,body{margin:0;padding:0;overflow-x:hidden;overflow-x:clip;}
 body{
   background:var(--bg); color:var(--ink); font-family:var(--font-body);
   font-size:15.5px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
 }
 h1,h2,h3,h4{font-family:var(--font-display); font-weight:800; margin:0; text-wrap:balance; letter-spacing:-.01em;}
 p{margin:0;}
 a{color:var(--accent); text-decoration:none;}
 button{font-family:inherit; cursor:pointer;}
+button, a, .qr-opt, .rstep, .fw-card, .acc-head, .pill-btn{-webkit-tap-highlight-color:transparent; touch-action:manipulation;}
 .mono{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
 ::selection{background:var(--accent-soft);}
 :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
 
 /* ============ APP SHELL ============ */
-#app{display:flex; min-height:100vh;}
+#app{display:flex; min-height:100vh; min-height:100dvh;}
 #sidebar{
   width:272px; flex:0 0 272px; background:var(--surface); border-right:1px solid var(--line);
-  display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:20;
+  display:flex; flex-direction:column; position:sticky; top:0; height:100vh; height:100dvh;
+  overflow-y:auto; -webkit-overflow-scrolling:touch; z-index:40;
+  padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px);
 }
-#brand{padding:22px 20px 16px; border-bottom:1px solid var(--line-soft);}
-#brand .mark{display:flex; align-items:center; gap:10px;}
+#brand{padding:22px 20px 16px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; justify-content:space-between; gap:8px;}
+#brand .mark{display:flex; align-items:center; gap:10px; min-width:0;}
 #brand .mark svg{width:30px;height:30px;flex:none;}
 #brand h1{font-size:16.5px; line-height:1.2;}
 #brand .sub{font-size:12px; color:var(--ink-faint); margin-top:2px;}
+#sidebar-close{
+  display:none; align-items:center; justify-content:center; width:34px; height:34px;
+  border-radius:9px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft);
+  font-size:15px; font-weight:800; flex:none;
+}
+#sidebar-backdrop{
+  display:none; position:fixed; inset:0; background:rgba(12,18,28,.45); z-index:35;
+  backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px);
+}
+#sidebar-backdrop.open{display:block;}
 
 #progress-wrap{padding:14px 20px; border-bottom:1px solid var(--line-soft);}
 #progress-label{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-faint); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
@@ -90,18 +113,79 @@ nav#navlist a.active{background:var(--accent-soft); color:var(--accent);}
 nav#navlist a.active .num{background:var(--accent); color:var(--accent-ink);}
 nav#navlist .navgap{height:8px;}
 
-#sidebar-foot{padding:14px 20px 18px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-faint);}
+#sidebar-foot{padding:14px 18px 18px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-faint); display:flex; flex-direction:column; gap:10px;}
+#auth-box{display:flex; flex-direction:column; gap:6px;}
+.auth-login-btn{
+  display:flex; align-items:center; justify-content:center; gap:7px; width:100%;
+  background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+  border-radius:99px; padding:8px 12px; font-size:12.2px; font-weight:800; min-height:38px;
+}
+.auth-login-btn:hover{background:var(--accent); color:var(--accent-ink);}
+.auth-hint{font-size:11px; color:var(--ink-faint); text-align:center;}
+.auth-card{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:12px;
+  padding:9px 10px; display:flex; flex-direction:column; gap:8px;
+}
+.auth-user{display:flex; align-items:center; gap:9px; min-width:0;}
+.auth-avatar,.auth-initials{
+  width:30px; height:30px; border-radius:50%; flex:none; object-fit:cover;
+  border:1px solid var(--line); background:var(--accent); color:var(--accent-ink);
+  display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800;
+}
+.auth-meta{flex:1; min-width:0;}
+.auth-name{font-size:12.3px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.auth-status{font-size:11px; color:var(--ink-faint); display:flex; align-items:center; gap:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.auth-status.ok{color:var(--good);}
+.auth-status.warn{color:var(--warn);}
+.auth-logout-btn{
+  background:var(--surface); border:1px solid var(--line); border-radius:99px;
+  padding:5px 10px; font-size:11.5px; font-weight:700; color:var(--ink-soft); width:100%;
+}
+.auth-logout-btn:hover{border-color:var(--bad); color:var(--bad);}
+
+/* Auth / Sync Modal */
+#auth-modal{
+  display:none; position:fixed; inset:0; z-index:100; align-items:center; justify-content:center;
+  background:rgba(12,18,28,.55); padding:16px;
+}
+#auth-modal.open{display:flex;}
+.auth-dialog{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); width:min(460px, 100%); max-height:90vh; max-height:90dvh;
+  overflow-y:auto; padding:22px; color:var(--ink);
+}
+.auth-dialog-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+.auth-dialog-head h3{font-size:17px;}
+.auth-close{
+  width:32px; height:32px; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface-2); color:var(--ink-soft); font-size:15px; font-weight:800;
+}
+.auth-steps{margin:10px 0 14px; padding-left:18px; font-size:13px; color:var(--ink-soft);}
+.auth-steps li{margin-bottom:5px;}
+.auth-steps code{font-family:var(--font-mono); font-size:12px; background:var(--surface-2); padding:1px 5px; border-radius:4px; color:var(--ink);}
+.demo-box{
+  margin-top:14px; padding-top:14px; border-top:1px dashed var(--line);
+  display:flex; flex-direction:column; gap:8px;
+}
+.demo-box h4{font-size:13.5px;}
+.demo-box input{
+  width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line);
+  background:var(--surface-2); color:var(--ink); font-size:14px;
+}
+.demo-err{font-size:12px; color:var(--bad); min-height:16px;}
+
 #theme-toggle{
   display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--line);
-  border-radius:99px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--ink-soft); width:100%; justify-content:center;
+  border-radius:99px; padding:7px 12px; font-size:12px; font-weight:700; color:var(--ink-soft); width:100%; justify-content:center; min-height:36px;
 }
 
 #mainwrap{flex:1; min-width:0; display:flex; flex-direction:column;}
 #topbar{
-  display:none; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px;
+  display:none; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 16px)) 10px max(16px, env(safe-area-inset-left, 16px));
   background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;
 }
-#topbar button{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);}
+#topbar button{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font-weight:700;font-size:13px;min-height:38px;}
 main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;}
 .section{display:none;}
 .section.active{display:block; animation:fade .35s ease;}
@@ -232,20 +316,30 @@ main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;
 .check-row input{width:18px;height:18px; accent-color:var(--accent);}
 .check-row label{font-size:13.5px; font-weight:700; color:var(--ink-soft);}
 
-.callout{background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius:var(--radius); padding:16px 18px; font-size:13.8px; color:var(--ink);}
+.callout{background:var(--accent-soft); border:1px solid var(--line); border-color:color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius:var(--radius); padding:16px 18px; font-size:13.8px; color:var(--ink);}
 .callout b{color:var(--accent);}
-.callout.gold{background:var(--gold-soft); border-color:color-mix(in srgb, var(--gold) 30%, var(--line));}
+.callout.gold{background:var(--gold-soft); border-color:var(--line); border-color:color-mix(in srgb, var(--gold) 30%, var(--line));}
 .callout.gold b{color:var(--gold);}
 
-/* mobile */
+/* tablet & mobile (iPad Landscape, iPad Portrait, iPhone) */
+@media (max-width:1100px){
+  main{padding:30px 28px 84px;}
+  footer.pagefoot{padding:0 28px 50px;}
+  .grid.c4{grid-template-columns:repeat(2,1fr);}
+}
 @media (max-width:900px){
-  #sidebar{position:fixed; left:0; top:0; height:100vh; transform:translateX(-100%); transition:transform .25s; box-shadow:0 0 40px rgba(0,0,0,.25);}
+  #sidebar{position:fixed; left:0; top:0; height:100vh; height:100dvh; transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.25);}
   #sidebar.open{transform:translateX(0);}
+  #sidebar-close{display:flex;}
   #topbar{display:flex;}
-  main{padding:26px 18px 90px;}
+  nav#navlist a{padding:10px 12px; min-height:42px;}
+  main{padding:24px 18px 84px;}
   .section > h2{font-size:24px;}
+  .qr-opt{padding:11px 12px; min-height:44px;}
+  .pill-btn{min-height:38px;}
 }
 footer.pagefoot{max-width:980px;margin:0 auto;padding:0 48px 50px;font-size:12px;color:var(--ink-faint);}
+@media (max-width:1100px){footer.pagefoot{padding:0 28px 50px;}}
 @media (max-width:900px){footer.pagefoot{padding:0 18px 50px;}}
 footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 
@@ -273,8 +367,8 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 .qr-opt input{accent-color:var(--accent);}
 .qr-opt.sel{border-color:var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:600;}
 .qr-q.graded .qr-opt{pointer-events:none;}
-.qr-q.graded .qr-opt.correct{border-color:var(--good); background:color-mix(in srgb, var(--good) 14%, var(--surface));}
-.qr-q.graded .qr-opt.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 14%, var(--surface));}
+.qr-q.graded .qr-opt.correct{border-color:var(--good); background:var(--accent-soft); background:color-mix(in srgb, var(--good) 14%, var(--surface));}
+.qr-q.graded .qr-opt.wrong{border-color:var(--bad); background:var(--gold-soft); background:color-mix(in srgb, var(--bad) 14%, var(--surface));}
 .qr-explain{display:none; font-size:12.6px; color:var(--ink-soft); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);}
 .qr-q.graded .qr-explain{display:block;}
 .qr-badge{font-size:11px; font-weight:800; padding:2px 8px; border-radius:7px; margin-left:8px;}
@@ -288,6 +382,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 </head>
 <body>
 
+<div id="sidebar-backdrop"></div>
 <div id="app">
   <!-- SIDEBAR -->
   <aside id="sidebar">
@@ -299,6 +394,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
           <div class="sub">Lộ trình từ zero đến thực chiến</div>
         </div>
       </div>
+      <button id="sidebar-close" aria-label="Đóng menu">✕</button>
     </div>
     <div id="progress-wrap">
       <div id="progress-label"><span>Tiến độ học</span><span id="progress-pct">0%</span></div>
@@ -317,8 +413,9 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
       <a href="#library" data-id="library"><span class="num">⌕</span>Tủ tài liệu (48 file)</a>
     </nav>
     <div id="sidebar-foot">
+      <div id="auth-box"></div>
       <button id="theme-toggle">🌓 <span id="theme-label">Theo hệ thống</span></button>
-      <div style="margin-top:10px;">Dựng từ chính tài liệu ôn thi của bạn.</div>
+      <div>Dựng từ chính tài liệu ôn thi của bạn.</div>
     </div>
   </aside>
 
@@ -596,6 +693,33 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
   </div>
 </div>
 
+<!-- AUTH / FIREBASE SETUP MODAL -->
+<div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+  <div class="auth-dialog">
+    <div class="auth-dialog-head">
+      <h3 id="auth-modal-title">☁️ Đồng bộ tiến độ đa thiết bị</h3>
+      <button class="auth-close" id="auth-modal-close" aria-label="Đóng">✕</button>
+    </div>
+    <p style="font-size:13.2px;color:var(--ink-soft);">Trang dùng <b>Firebase Authentication (Google)</b> + <b>Cloud Firestore</b> gói <b>Spark miễn phí</b> (chỉ client SDK, không cần backend hay Cloud Functions).</p>
+    <ol class="auth-steps">
+      <li>Tạo project miễn phí tại Firebase Console, bật <b>Authentication → Google</b> &amp; <b>Firestore Database</b>.</li>
+      <li>Dán nội dung file <code>firestore.rules</code> vào tab <b>Rules</b> của Firestore để bảo vệ dữ liệu theo từng tài khoản.</li>
+      <li>Dán <code>firebaseConfig</code> vào file <code>firebase-config.js</code> rồi tải lại trang. Xem chi tiết trong <code>README.md</code>.</li>
+    </ol>
+    <div id="auth-modal-msg" style="font-size:12.5px;color:var(--accent);min-height:18px;"></div>
+    <div class="demo-box">
+      <h4>🧪 Dùng thử đồng bộ giả lập (Demo cục bộ)</h4>
+      <p style="font-size:12.2px;color:var(--ink-soft);">Chưa cần tạo project Firebase vẫn có thể tạo tài khoản thử trên trình duyệt này để kiểm tra cơ chế merge &amp; tách tài khoản:</p>
+      <input id="demo-name" type="text" placeholder="Tên hiển thị (vd: Anh Đức)" maxlength="40">
+      <input id="demo-email" type="email" placeholder="Email (vd: ban@gmail.com)" maxlength="80">
+      <div class="demo-err" id="demo-err"></div>
+      <button class="btn" id="demo-submit" type="button" style="align-self:flex-start;">Tạo / Đăng nhập tài khoản demo</button>
+    </div>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script src="sync.js"></script>
 <script>
 /* ============================================================
    DATA
@@ -960,8 +1084,8 @@ function wireAptTabs(){
 const QUIZ_TYPE_LABEL = {numerical:"🔢 Numerical Reasoning", verbal:"📝 Verbal Reasoning", logical:"🧩 Logical Reasoning"};
 let quizType = "numerical";
 let quizActive = null; // {type, id}
-function getQuizScores(){ try{ return JSON.parse(localStorage.getItem("bcm_quiz_scores")||"{}"); }catch(e){ return {}; } }
-function setQuizScore(id, pct){ const s=getQuizScores(); s[id]=pct; try{ localStorage.setItem("bcm_quiz_scores", JSON.stringify(s)); }catch(e){} }
+function getQuizScores(){ return window.BCMSync ? BCMSync.getQuizScores() : {}; }
+function setQuizScore(id, pct){ if(window.BCMSync) BCMSync.setQuizScore(id, pct); }
 
 function renderQuizRoot(){
   if(quizActive){ renderQuizRunner(); return; }
@@ -1074,6 +1198,14 @@ function renderLibList(){
    ROUTER + PROGRESS + THEME
    ============================================================ */
 const SECTION_LABEL = {overview:"Trang chủ", whatiscase:"1. Business Case là gì", toolkit:"2. Khung tư duy giải case", marketing:"3. Case Marketing chuyên sâu", casetypes:"4. Các dạng case & ngành", practice:"5. Phòng luyện case thật", aptitude:"6. Luyện Aptitude Test", library:"Tủ tài liệu"};
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar-backdrop").classList.remove("open");
+}
+function openSidebar(){
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("sidebar-backdrop").classList.add("open");
+}
 function go(hash, fromUser){
   const id = (hash||"#overview").replace("#","");
   const target = document.getElementById("sec-"+id) ? id : "overview";
@@ -1082,9 +1214,9 @@ function go(hash, fromUser){
   if(sec) sec.classList.add("active");
   document.querySelectorAll("#navlist a").forEach(a=> a.classList.toggle("active", a.getAttribute("data-id")===target));
   window.scrollTo({top:0});
-  document.getElementById("sidebar").classList.remove("open");
-  if(target !== "library" && target !== "overview"){
-    try{ localStorage.setItem("bcm_last_section", target); }catch(e){}
+  closeSidebar();
+  if(target !== "library" && target !== "overview" && window.BCMSync){
+    BCMSync.setLastSection(target);
   }
   if(fromUser) renderContinueBanner();
 }
@@ -1093,8 +1225,7 @@ window.addEventListener("hashchange", ()=> go(location.hash, true));
 function renderContinueBanner(){
   const el = document.getElementById("continue-banner");
   if(!el) return;
-  let last = null;
-  try{ last = localStorage.getItem("bcm_last_section"); }catch(e){}
+  const last = window.BCMSync ? BCMSync.getLastSection() : null;
   if(!last || last === "overview" || !SECTION_LABEL[last]){ el.innerHTML = ""; return; }
   el.innerHTML = `<div class="callout" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;">
     <span><b>Tiếp tục học:</b> lần trước bạn đang ở "${esc(SECTION_LABEL[last])}".</span>
@@ -1102,8 +1233,8 @@ function renderContinueBanner(){
   </div>`;
 }
 
-function getDone(){ try{ return JSON.parse(localStorage.getItem("bcm_done")||"{}"); }catch(e){ return {}; } }
-function setDone(obj){ try{ localStorage.setItem("bcm_done", JSON.stringify(obj)); }catch(e){} }
+function getDone(){ return window.BCMSync ? BCMSync.getDone() : {}; }
+function setDone(obj){ if(window.BCMSync) BCMSync.setDone(obj); }
 function refreshProgress(){
   const done = getDone();
   const n = MODULES.filter(m=>done[m]).length;
@@ -1145,20 +1276,115 @@ function wireTheme(){
   });
 }
 function wireMobile(){
-  document.getElementById("hamburger").addEventListener("click", ()=> document.getElementById("sidebar").classList.toggle("open"));
+  document.getElementById("hamburger").addEventListener("click", ()=>{
+    const sb = document.getElementById("sidebar");
+    if(sb.classList.contains("open")) closeSidebar(); else openSidebar();
+  });
+  document.getElementById("sidebar-close").addEventListener("click", closeSidebar);
+  document.getElementById("sidebar-backdrop").addEventListener("click", closeSidebar);
+  document.querySelectorAll("#navlist a").forEach(a=> a.addEventListener("click", closeSidebar));
+}
+
+/* ============================================================
+   AUTH & CLOUD SYNC UI
+   ============================================================ */
+function getInitials(name){
+  const parts = String(name||"?").trim().split(/\s+/).filter(Boolean);
+  if(parts.length >= 2) return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+  return (parts[0]||"?").slice(0,2).toUpperCase();
+}
+function renderAuthUI(authState){
+  const box = document.getElementById("auth-box");
+  if(!box) return;
+  const st = authState || (window.BCMSync ? BCMSync.getState() : {user:null,status:"guest",configured:false});
+  if(!st.user){
+    const hint = st.lastError ? esc(st.lastError) : (st.configured ? "Lưu trên máy này · Google Sync sẵn sàng" : "Lưu trên máy này");
+    box.innerHTML = `<button class="auth-login-btn" id="auth-login-btn" type="button">☁️ Đăng nhập để đồng bộ</button>
+      <div class="auth-hint">${hint}</div>`;
+    document.getElementById("auth-login-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signIn(); });
+    return;
+  }
+  const u = st.user;
+  const statusMap = {
+    syncing: {text:"⏳ Đang đồng bộ...", cls:""},
+    synced:  {text:"✓ Đã đồng bộ cloud", cls:"ok"},
+    offline: {text:"⚠ Offline — lưu tạm trên máy", cls:"warn"},
+    demo:    {text:"🧪 Demo cục bộ · Đã đồng bộ", cls:"ok"}
+  };
+  const sm = statusMap[st.status] || {text:"✓ Đã đồng bộ", cls:"ok"};
+  const avatarHTML = u.photoURL
+    ? `<img class="auth-avatar" src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="auth-initials" style="display:none;">${esc(getInitials(u.displayName))}</div>`
+    : `<div class="auth-initials">${esc(getInitials(u.displayName))}</div>`;
+  box.innerHTML = `<div class="auth-card">
+    <div class="auth-user">
+      ${avatarHTML}
+      <div class="auth-meta">
+        <div class="auth-name" title="${esc(u.email || u.displayName)}">${esc(u.displayName)}</div>
+        <div class="auth-status ${sm.cls}">${esc(sm.text)}</div>
+      </div>
+    </div>
+    <button class="auth-logout-btn" id="auth-logout-btn" type="button">Đăng xuất</button>
+  </div>`;
+  document.getElementById("auth-logout-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signOut(); });
+}
+function openAuthModal(){
+  const modal = document.getElementById("auth-modal");
+  if(!modal) return;
+  document.getElementById("demo-err").textContent = "";
+  document.getElementById("auth-modal-msg").textContent = "";
+  modal.classList.add("open");
+}
+function closeAuthModal(){
+  const modal = document.getElementById("auth-modal");
+  if(modal) modal.classList.remove("open");
+}
+function wireAuthModal(){
+  const modal = document.getElementById("auth-modal");
+  document.getElementById("auth-modal-close").addEventListener("click", closeAuthModal);
+  modal.addEventListener("click", e=>{ if(e.target === modal) closeAuthModal(); });
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape" && modal.classList.contains("open")) closeAuthModal(); });
+  document.getElementById("demo-submit").addEventListener("click", ()=>{
+    const name = document.getElementById("demo-name").value;
+    const email = document.getElementById("demo-email").value;
+    if(!window.BCMSync) return;
+    const ok = BCMSync.signInDemo(name, email);
+    if(ok) closeAuthModal();
+  });
 }
 
 /* ============================================================
    INIT
    ============================================================ */
 function init(){
+  wireAuthModal();
+  if(window.BCMSync){
+    BCMSync.init({
+      onAuthChange: function(st){ renderAuthUI(st); },
+      onDataChange: function(){
+        refreshProgress();
+        renderContinueBanner();
+        if(!quizActive) renderQuizRoot();
+      },
+      onStatusMessage: function(msg, isError){
+        const errEl = document.getElementById("demo-err");
+        const modal = document.getElementById("auth-modal");
+        if(modal && modal.classList.contains("open") && isError && errEl){
+          errEl.textContent = msg;
+        } else {
+          const hint = document.querySelector("#auth-box .auth-hint");
+          if(hint) hint.textContent = msg;
+        }
+      },
+      onOpenConfigModal: openAuthModal
+    });
+  }
   renderRoadmap(); renderFunnel(); renderSkills(); renderFAQ();
   renderProcess(); renderFrameworks(); renderToolkitFiles();
   renderMkt4P(); renderBrandFunnel(); renderMarketingFiles();
   renderCaseTypes(); renderPractice(); renderAptitude(); wireAptTabs(); renderQuizRoot();
   renderLibPills(); renderLibList();
   document.getElementById("lib-search").addEventListener("input", renderLibList);
-  wireCheckboxes(); refreshProgress(); wireTheme(); wireMobile();
+  wireCheckboxes(); refreshProgress(); renderAuthUI(); wireTheme(); wireMobile();
   go(location.hash);
   renderContinueBanner();
 }
