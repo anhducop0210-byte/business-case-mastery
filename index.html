@@ -375,9 +375,149 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 .qr-badge.correct{background:var(--good); color:#fff;}
 .qr-badge.wrong{background:var(--bad); color:#fff;}
 .qr-submit-row{display:flex; align-items:center; gap:14px; margin-top:18px; flex-wrap:wrap;}
-.qr-score{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:18px; display:flex; align-items:center; gap:18px;}
+.qr-score{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:18px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
 .qr-score .big{font-family:var(--font-mono); font-size:34px; font-weight:800; color:var(--accent);}
-.qr-score .sub{font-size:12.5px; color:var(--ink-faint);}
+.qr-score .sub{font-size:13px; color:var(--ink-soft); flex:1; min-width:200px;}
+
+/* ============ PHASE B: PRO APTITUDE UPGRADES ============ */
+.mock-banner{
+  background:linear-gradient(135deg, var(--accent-soft), var(--surface));
+  border:1px solid var(--accent); border-radius:var(--radius); padding:18px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px;
+}
+.mock-banner h4{font-size:16px; margin-bottom:4px; color:var(--ink);}
+.mock-banner p{font-size:13px; color:var(--ink-soft);}
+.quiz-mode-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin-bottom:16px;
+}
+.quiz-mode-bar .lbl{font-size:12.5px; font-weight:800; color:var(--ink-soft);}
+.quiz-mode-pills{display:flex; gap:8px; flex-wrap:wrap;}
+
+.qr-bar{
+  position:sticky; top:0; z-index:15; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:12px 14px; margin-bottom:16px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:8px;
+}
+#quiz-root{scroll-margin-top:20px;}
+@media (max-width:900px){ .qr-bar{top:60px;} #quiz-root{scroll-margin-top:70px;} }
+.qr-bar-row{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.qr-bar .qr-back{margin-bottom:0;}
+.qr-bar-right{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.qr-mode-tag{font-size:11px; font-weight:800; padding:3px 9px; border-radius:99px; background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--line);}
+.qr-mode-tag.exam{background:var(--gold-soft); color:var(--gold); border-color:var(--gold);}
+.qr-timer{
+  font-family:var(--font-mono); font-size:14px; font-weight:800; padding:5px 12px;
+  border-radius:99px; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent);
+}
+.qr-timer.warn{background:var(--gold-soft); color:var(--warn); border-color:var(--warn);}
+.qr-timer.danger{background:var(--gold-soft); color:var(--bad); border-color:var(--bad); animation:pulse-timer 1s infinite;}
+@keyframes pulse-timer{50%{opacity:.72;}}
+.qr-timer-track{height:4px; border-radius:99px; background:var(--line-soft); overflow:hidden;}
+.qr-timer-fill{height:100%; background:var(--accent); transition:width .4s linear;}
+.qr-timer-fill.warn{background:var(--warn);}
+.qr-timer-fill.danger{background:var(--bad);}
+
+.qr-layout{display:grid; grid-template-columns:minmax(0, 1fr); gap:18px; align-items:start;}
+.qr-layout.has-calc{grid-template-columns:minmax(0, 1fr) 252px;}
+.qr-main{min-width:0;}
+.calc-col{position:sticky; top:96px;}
+@media (max-width:959px){
+  .qr-layout.has-calc{grid-template-columns:minmax(0, 1fr);}
+  .calc-col{position:static; order:-1; display:none; margin-bottom:14px;}
+  .calc-col.open{display:block;}
+}
+.calc-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; box-shadow:var(--shadow); width:100%;
+}
+.calc-title{display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:800; margin-bottom:10px; color:var(--ink);}
+.calc-sub{font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em;}
+.calc-screen{
+  background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+  padding:8px 10px; text-align:right; margin-bottom:10px; min-height:54px; display:flex; flex-direction:column; justify-content:center;
+}
+.calc-expr{font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); min-height:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.calc-val{font-size:21px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.calc-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;}
+.calc-btn{
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  border-radius:9px; font-size:14.5px; font-weight:700; min-height:38px; padding:6px 4px;
+}
+.calc-btn:hover{border-color:var(--accent);}
+.calc-btn.fn{color:var(--ink-soft); font-size:13px;}
+.calc-btn.op{background:var(--accent-soft); color:var(--accent); border-color:var(--line);}
+.calc-btn.eq{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+
+/* SVG Charts */
+.qr-chart-wrap{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px 16px; margin-bottom:18px;
+}
+.qr-chart-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:8px;}
+.qr-chart-head strong{font-size:14px; display:block;}
+.qr-chart-unit{font-size:12px; color:var(--ink-faint);}
+.qr-legend{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; font-weight:700; color:var(--ink-soft);}
+.qr-legend-item{display:inline-flex; align-items:center; gap:6px;}
+.qr-legend-dot{width:12px; height:8px; border-radius:3px; display:inline-block;}
+.qr-legend-dot.dashed{height:3px; border-top:2px dashed; background:transparent !important;}
+.qr-svg{width:100%; height:auto; display:block; overflow:visible;}
+
+/* Mock Exam sections & breakdown */
+.qr-sec-head{
+  margin:22px 0 10px; padding:9px 14px; border-radius:10px; background:var(--accent-soft);
+  color:var(--accent); font-size:13.5px; font-weight:800; display:flex; justify-content:space-between; align-items:center;
+}
+.qr-breakdown{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:18px;}
+@media (max-width:560px){.qr-breakdown{grid-template-columns:1fr;}}
+.qr-bd-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:12px 14px;}
+.qr-bd-card .l{font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; font-weight:700;}
+.qr-bd-card .v{font-family:var(--font-mono); font-size:20px; font-weight:800; color:var(--ink); margin-top:2px;}
+
+/* Progress Dashboard */
+.apt-dash{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; margin-top:20px;
+}
+.apt-dash-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+.apt-dash-sub{font-size:12px; color:var(--ink-faint);}
+.apt-kpis{display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-soft);}
+.apt-dash-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:700px){.apt-dash-grid{grid-template-columns:1fr;}}
+.apt-dash-card{background:var(--surface-2); border:1px solid var(--line-soft); border-radius:var(--radius-sm); padding:10px 12px;}
+.apt-dash-title{font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:6px;}
+
+.qr-seq-wrap{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+.qr-seq-wrap .qr-seq{margin-bottom:0; flex:1; min-width:180px;}
+#qr-print-header{display:none;}
+
+/* Print Stylesheet */
+@media print{
+  :root, :root[data-theme="dark"]{
+    --bg:#ffffff !important; --surface:#ffffff !important; --surface-2:#f7f8fa !important;
+    --ink:#111111 !important; --ink-soft:#333333 !important; --ink-faint:#555555 !important;
+    --line:#cccccc !important; --line-soft:#e2e2e2 !important;
+    --accent:#0f5c50 !important; --accent-soft:#eef6f4 !important; --gold:#9a6510 !important; --gold-soft:#faf4e8 !important;
+    --good:#166534 !important; --bad:#991b1b !important;
+  }
+  body{background:#fff !important; color:#111 !important; font-size:12pt;}
+  #sidebar, #topbar, #sidebar-backdrop, footer.pagefoot, #auth-modal,
+  .apt-tab, #sec-aptitude > .eyebrow, #sec-aptitude > h2, #sec-aptitude > .lede, #sec-aptitude > .grid,
+  #apt-pane-interactive > .callout, .qr-bar, .calc-col, .qr-submit-row, .check-row, .section:not(.active){
+    display:none !important;
+  }
+  #app{display:block !important;}
+  main{padding:0 !important; max-width:100% !important;}
+  #qr-print-header{
+    display:block !important; border-bottom:2px solid #111; padding-bottom:10px; margin-bottom:14px;
+  }
+  #qr-print-header h3{font-size:16pt; margin-bottom:4px;}
+  #qr-print-header .meta{font-size:10pt; color:#444;}
+  .qr-layout, .qr-layout.has-calc{display:block !important;}
+  .qr-q, .qr-score, .qr-chart-wrap, .qr-table-wrap, .apt-dash, .qr-bd-card{
+    break-inside:avoid; page-break-inside:avoid; box-shadow:none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -439,7 +579,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
     <div class="stat"><div class="n">6</div><div class="l">module học</div></div>
     <div class="stat"><div class="n">48</div><div class="l">tài liệu gắn sẵn</div></div>
     <div class="stat"><div class="n">14</div><div class="l">case thật có đáp án</div></div>
-    <div class="stat"><div class="n">6</div><div class="l">đề Aptitude tương tác</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">đề Aptitude + Mock Exam</div></div>
   </div>
 
   <div class="block">
@@ -720,6 +860,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
+<script src="aptitude.js"></script>
 <script>
 /* ============================================================
    DATA
@@ -859,7 +1000,7 @@ const BRAND_FUNNEL = [
    ============================================================ */
 const QUIZZES = {
  numerical: [
-  { id:"num1", title:"Đề 1 — Doanh thu 4 cửa hàng theo quý", time:"~8 phút",
+  { id:"num1", title:"Đề 1 — Doanh thu 4 cửa hàng theo quý", time:"~8 phút", minutes:8,
     tableHeaders:["Cửa hàng","Q1 (triệu)","Q2 (triệu)","Q3 (triệu)","Q4 (triệu)"],
     tableRows:[["A","420","465","480","510"],["B","310","298","340","355"],["C","550","600","590","640"],["D","275","300","330","368"]],
     questions:[
@@ -872,7 +1013,7 @@ const QUIZZES = {
       {q:"Tỉ trọng doanh thu Q4 của cửa hàng C trên tổng doanh thu Q4 của cả 4 cửa hàng là bao nhiêu (làm tròn)?",opts:["28%","31%","34%","37%"],correct:2,explain:"Tổng Q4 = 510+355+640+368 = 1.873. 640/1.873 ≈ 34.2%."},
       {q:"Xét cả giai đoạn Q1→Q4, cửa hàng nào có tỉ lệ tăng trưởng % cao nhất?",opts:["A","B","C","D"],correct:3,explain:"A:+21,4% · B:+14,5% · C:+16,4% · D:+33,8% → D cao nhất."},
     ]},
-  { id:"num2", title:"Đề 2 — Thị phần ngành cà phê chuỗi", time:"~8 phút",
+  { id:"num2", title:"Đề 2 — Thị phần ngành cà phê chuỗi", time:"~8 phút", minutes:8,
     tableHeaders:["Thương hiệu","Thị phần 2023","Thị phần 2024"],
     tableRows:[["Highlands","38%","36%"],["Phúc Long","22%","25%"],["The Coffee House","15%","13%"],["Trung Nguyên","12%","11%"],["Khác","13%","15%"]],
     questions:[
@@ -885,9 +1026,33 @@ const QUIZZES = {
       {q:"Giả sử quy mô thị trường 2023 là 18.000 tỷ và tăng trưởng 10% trong 2024, doanh thu Phúc Long tăng thêm bao nhiêu tỷ đồng?",opts:["870 tỷ","930 tỷ","990 tỷ","1.050 tỷ"],correct:2,explain:"2023: 22%×18.000=3.960 tỷ. 2024: thị trường=19.800 tỷ, 25%×19.800=4.950 tỷ. Chênh lệch = 990 tỷ."},
       {q:"Thị phần kết hợp của 'Khác' và Trung Nguyên thay đổi thế nào từ 2023 sang 2024?",opts:["Giảm 1 điểm %","Không đổi","Tăng 1 điểm %","Tăng 2 điểm %"],correct:2,explain:"2023: 13+12=25%. 2024: 15+11=26%. Tăng 1 điểm %."},
     ]},
+  { id:"num3", title:"Đề 3 — Doanh thu & Chi phí theo quý (Biểu đồ cột)", time:"~8 phút", minutes:8,
+    chart:{type:"bar", title:"Doanh thu & Chi phí công ty bán lẻ theo quý", unit:"tỷ đồng", labels:["Q1","Q2","Q3","Q4"], series:[{name:"Doanh thu", data:[120,150,140,190]},{name:"Chi phí", data:[90,105,112,133]}]},
+    questions:[
+      {q:"Quý nào có lợi nhuận (Doanh thu − Chi phí) cao nhất, và giá trị là bao nhiêu?",opts:["Q1, 30 tỷ","Q2, 45 tỷ","Q3, 28 tỷ","Q4, 57 tỷ"],correct:3,explain:"Q1=30, Q2=45, Q3=28, Q4=190−133=57 tỷ → Q4 cao nhất (57 tỷ)."},
+      {q:"Doanh thu quý Q2 tăng bao nhiêu % so với quý Q1?",opts:["20%","25%","30%","35%"],correct:1,explain:"(150−120)/120 = 30/120 = 25%."},
+      {q:"Biên lợi nhuận (Lợi nhuận / Doanh thu) của quý Q3 là bao nhiêu?",opts:["18%","20%","22%","25%"],correct:1,explain:"Lợi nhuận Q3 = 140−112 = 28 tỷ. 28/140 = 20%."},
+      {q:"Tổng doanh thu cả năm (Q1–Q4) là bao nhiêu tỷ đồng?",opts:["560 tỷ","580 tỷ","600 tỷ","620 tỷ"],correct:2,explain:"120 + 150 + 140 + 190 = 600 tỷ đồng."},
+      {q:"Trong quý Q1, chi phí chiếm bao nhiêu % doanh thu?",opts:["65%","70%","75%","80%"],correct:2,explain:"90/120 = 75%."},
+      {q:"Từ Q2 sang Q3, lợi nhuận thay đổi như thế nào?",opts:["Giảm 17 tỷ","Giảm 10 tỷ","Tăng 17 tỷ","Giảm 7 tỷ"],correct:0,explain:"Q2: 150−105 = 45 tỷ. Q3: 140−112 = 28 tỷ → Giảm 17 tỷ."},
+      {q:"Nếu Q1 năm sau doanh thu tăng 15% và chi phí tăng 10% so với Q4 năm nay, lợi nhuận Q1 năm sau là bao nhiêu?",opts:["68,5 tỷ","70,3 tỷ","72,2 tỷ","75,0 tỷ"],correct:2,explain:"Doanh thu mới = 190×1,15 = 218,5 tỷ. Chi phí mới = 133×1,10 = 146,3 tỷ. Lợi nhuận = 218,5−146,3 = 72,2 tỷ."},
+      {q:"Chi phí Q4 tăng bao nhiêu % so với chi phí Q2 (làm tròn 1 chữ số thập phân)?",opts:["21,1%","24,5%","26,7%","28,0%"],correct:2,explain:"(133−105)/105 = 28/105 ≈ 26,7%."},
+    ]},
+  { id:"num4", title:"Đề 4 — Người dùng hoạt động 2 ứng dụng (Biểu đồ đường)", time:"~8 phút", minutes:8,
+    chart:{type:"line", title:"Số người dùng hoạt động hàng tháng (MAU) 6 tháng đầu năm", unit:"nghìn người", labels:["T1","T2","T3","T4","T5","T6"], series:[{name:"App Alpha", data:[80,96,120,132,150,180]},{name:"App Beta", data:[100,105,110,108,115,120]}]},
+    questions:[
+      {q:"Từ tháng nào App Alpha chính thức vượt App Beta về số người dùng hoạt động?",opts:["T2","T3","T4","T5"],correct:1,explain:"T1 (80<100), T2 (96<105), T3 (120>110) → từ tháng T3 Alpha vượt Beta."},
+      {q:"Tốc độ tăng trưởng người dùng của App Alpha từ T1 sang T2 là bao nhiêu?",opts:["16%","20%","25%","30%"],correct:1,explain:"(96−80)/80 = 16/80 = 20%."},
+      {q:"Từ T1 đến T6, người dùng App Alpha tăng tổng cộng bao nhiêu %?",opts:["100%","115%","125%","150%"],correct:2,explain:"(180−80)/80 = 100/80 = 125%."},
+      {q:"Tháng nào App Beta bị sụt giảm người dùng so với tháng liền trước?",opts:["T2","T3","T4","T5"],correct:2,explain:"T3=110 nghìn giảm xuống T4=108 nghìn."},
+      {q:"Chênh lệch người dùng giữa App Alpha và App Beta tại T6 là bao nhiêu?",opts:["40 nghìn","50 nghìn","60 nghìn","70 nghìn"],correct:2,explain:"180 − 120 = 60 nghìn người."},
+      {q:"Người dùng App Beta tại T6 tăng bao nhiêu % so với T1?",opts:["15%","20%","25%","30%"],correct:1,explain:"(120−100)/100 = 20%."},
+      {q:"Nếu mỗi người dùng Alpha tạo doanh thu trung bình 50.000đ/tháng, doanh thu tháng T6 của Alpha là bao nhiêu?",opts:["7,5 tỷ đồng","9,0 tỷ đồng","10,5 tỷ đồng","12,0 tỷ đồng"],correct:1,explain:"180.000 × 50.000đ = 9.000.000.000đ = 9,0 tỷ đồng."},
+      {q:"Tại tháng T6, App Alpha chiếm bao nhiêu % tổng người dùng của cả 2 ứng dụng?",opts:["52%","56%","60%","64%"],correct:2,explain:"180 / (180 + 120) = 180 / 300 = 60%."},
+    ]},
  ],
  verbal: [
-  { id:"verb1", title:"Đề 1 — Mở rộng chuỗi bán lẻ ra Hà Nội", time:"~7 phút",
+  { id:"verb1", title:"Đề 1 — Mở rộng chuỗi bán lẻ ra Hà Nội", time:"~7 phút", minutes:7,
     passage:"Chuỗi siêu thị mini X hiện có 120 cửa hàng tại TP.HCM, chiếm 18% thị phần kênh bán lẻ hiện đại tại khu vực này. Ban lãnh đạo đang cân nhắc mở rộng ra Hà Nội, nơi thị trường kênh hiện đại tăng trưởng 12%/năm nhưng đã có hai đối thủ lớn chiếm 55% thị phần kết hợp. Nghiên cứu nội bộ cho thấy chi phí mặt bằng tại Hà Nội cao hơn TP.HCM khoảng 20%, trong khi mức chi tiêu trung bình mỗi đơn hàng tại Hà Nội chỉ thấp hơn 5% so với TP.HCM. X dự kiến mở 15 cửa hàng đầu tiên tại Hà Nội trong năm đầu, với ngân sách đầu tư ban đầu 80 tỷ đồng, thấp hơn 10% so với ngân sách ban đầu từng dùng khi X mới gia nhập thị trường TP.HCM 5 năm trước.",
     questions:[
       {q:"X hiện là thương hiệu dẫn đầu thị phần kênh bán lẻ hiện đại tại TP.HCM.",correct:2,explain:"Đoạn văn chỉ nêu X chiếm 18% thị phần, không cho biết đây có phải vị trí dẫn đầu hay không."},
@@ -899,7 +1064,7 @@ const QUIZZES = {
       {q:"Mức chi tiêu trung bình mỗi đơn hàng ở Hà Nội thấp hơn ở TP.HCM.",correct:0,explain:"Đoạn văn nêu trực tiếp: thấp hơn khoảng 5%."},
       {q:"Trong năm đầu tiên, X sẽ mở tại Hà Nội nhiều cửa hàng hơn số cửa hàng hiện có tại TP.HCM.",correct:1,explain:"15 cửa hàng (Hà Nội, năm đầu) ít hơn nhiều so với 120 cửa hàng hiện có tại TP.HCM — Sai."},
     ]},
-  { id:"verb2", title:"Đề 2 — Tái phân bổ ngân sách marketing", time:"~7 phút",
+  { id:"verb2", title:"Đề 2 — Tái phân bổ ngân sách marketing", time:"~7 phút", minutes:7,
     passage:"Một nhãn hàng FMCG hiện chi 60% ngân sách marketing cho quảng cáo truyền hình, 25% cho mạng xã hội, và 15% cho các hoạt động tại điểm bán (trade marketing). Sau khi phân tích, bộ phận marketing nhận thấy nhóm khách hàng dưới 30 tuổi — chiếm 45% tổng doanh số — tiếp xúc với quảng cáo truyền hình ít hơn 50% so với nhóm trên 30 tuổi. Đề xuất mới là giảm ngân sách truyền hình xuống 40%, tăng ngân sách mạng xã hội lên 40%, giữ nguyên trade marketing ở 15%. Đề xuất này dự kiến triển khai từ quý tới, song chưa được Ban Giám đốc phê duyệt chính thức.",
     questions:[
       {q:"Đề xuất mới đã được Ban Giám đốc phê duyệt chính thức.",correct:1,explain:"Đoạn văn nêu rõ đề xuất 'chưa được phê duyệt chính thức' — Sai."},
@@ -913,7 +1078,7 @@ const QUIZZES = {
     ]},
  ],
  logical: [
-  { id:"log1", title:"Đề 1 — Dãy số & chữ cái", time:"~6 phút",
+  { id:"log1", title:"Đề 1 — Dãy số & chữ cái", time:"~6 phút", minutes:6,
     questions:[
       {seq:"2, 6, 12, 20, 30, ?",opts:["36","40","42","48"],correct:2,explain:"Khoảng cách tăng dần: +4,+6,+8,+10 → tiếp theo +12 → 30+12=42."},
       {seq:"3, 9, 27, 81, ?",opts:["162","189","216","243"],correct:3,explain:"Mỗi số nhân 3: 81×3=243."},
@@ -924,7 +1089,7 @@ const QUIZZES = {
       {seq:"Z, Y, W, T, P, ?",opts:["K","L","M","J"],correct:0,explain:"Khoảng cách tăng dần −1,−2,−3,−4 (theo vị trí trong bảng chữ cái) → tiếp theo −5: P(16)−5=11=K."},
       {seq:"4, 9, 16, 25, 36, ?",opts:["42","45","47","49"],correct:3,explain:"Dãy bình phương của 2,3,4,5,6 → tiếp theo 7²=49."},
     ]},
-  { id:"log2", title:"Đề 2 — Dãy số & chữ cái nâng cao", time:"~6 phút",
+  { id:"log2", title:"Đề 2 — Dãy số & chữ cái nâng cao", time:"~6 phút", minutes:6,
     questions:[
       {seq:"5, 10, 20, 35, 55, ?",opts:["70","75","80","85"],correct:2,explain:"Khoảng cách tăng đều +5: +5,+10,+15,+20 → tiếp theo +25 → 55+25=80."},
       {seq:"7, 14, 28, 56, ?",opts:["84","98","105","112"],correct:3,explain:"Mỗi số nhân 2: 56×2=112."},
@@ -1079,103 +1244,392 @@ function wireAptTabs(){
 }
 
 /* ============================================================
-   QUIZ ENGINE
+   QUIZ ENGINE (Pro — Timer, Charts, Calc, Shuffle, Mock, Dashboard, Print)
    ============================================================ */
 const QUIZ_TYPE_LABEL = {numerical:"🔢 Numerical Reasoning", verbal:"📝 Verbal Reasoning", logical:"🧩 Logical Reasoning"};
 let quizType = "numerical";
-let quizActive = null; // {type, id}
+let quizMode = "practice"; // "practice" | "exam"
+let quizSession = null;
+let quizActive = false;
+let quizTimerId = null;
+let quizElapsedSec = 0;
+let quizRemainingSec = 0;
+let quizSubmitted = false;
+let calcOpen = false;
+
 function getQuizScores(){ return window.BCMSync ? BCMSync.getQuizScores() : {}; }
 function setQuizScore(id, pct){ if(window.BCMSync) BCMSync.setQuizScore(id, pct); }
+function getQuizHistory(){ return window.BCMSync ? BCMSync.getQuizHistory() : []; }
+
+function stopQuizTimer(){
+  if(quizTimerId){ clearInterval(quizTimerId); quizTimerId = null; }
+}
+
+function renderStimulusHTML(stim){
+  if(!stim) return "";
+  if(stim.kind === "passage"){
+    return `<div class="qr-passage"><b>Đoạn văn (${esc(stim.setTitle||"")}):</b><br>${esc(stim.passage)}</div>
+      <p style="font-size:12.5px;color:var(--ink-faint);margin-bottom:14px;">Với mỗi câu, chọn: <b>Đúng</b> (chắc chắn suy ra được từ đoạn văn) · <b>Sai</b> (trái với đoạn văn) · <b>Không đủ dữ kiện</b> (đoạn văn không đủ thông tin để kết luận).</p>`;
+  }
+  if(stim.kind === "chart" && window.BCMAptitude){
+    return BCMAptitude.renderQuizChart(stim.chart);
+  }
+  if(stim.kind === "table"){
+    let h = `<div class="qr-table-wrap"><table class="qr-table"><thead><tr>${stim.headers.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`;
+    h += stim.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    return h + `</tbody></table></div>`;
+  }
+  return "";
+}
 
 function renderQuizRoot(){
-  if(quizActive){ renderQuizRunner(); return; }
+  if(quizSession){ renderQuizRunner(); return; }
+  stopQuizTimer();
   const scores = getQuizScores();
+  const history = getQuizHistory();
+  const mockBest = scores.mock;
+
+  const mockBanner = `<div class="mock-banner">
+    <div>
+      <h4>🎯 Mock Exam — Thi thử tổng hợp</h4>
+      <p>15 câu (5 Numerical + 5 Verbal + 5 Logical) · 15 phút đếm ngược liên tục · Có máy tính · Chấm điểm từng mảng.</p>
+      ${mockBest!=null ? `<div style="font-size:12px;font-weight:800;color:var(--good);margin-top:4px;">Điểm Mock Exam cao nhất: ${mockBest}%</div>` : ""}
+    </div>
+    <button class="btn" id="start-mock-exam">Thi thử Mock Exam →</button>
+  </div>`;
+
+  const modeBar = `<div class="quiz-mode-bar">
+    <span class="lbl">Chế độ làm bài:</span>
+    <div class="quiz-mode-pills">
+      <button class="pill-btn ${quizMode==='practice'?'on':''}" data-qmode="practice">📝 Chế độ luyện (không giới hạn giờ)</button>
+      <button class="pill-btn ${quizMode==='exam'?'on':''}" data-qmode="exam">⏱ Chế độ thi thật (đếm ngược, nộp 1 lần)</button>
+    </div>
+  </div>`;
+
   const typeTabs = Object.keys(QUIZ_TYPE_LABEL).map(t=>
     `<button class="pill-btn ${t===quizType?'on':''}" data-qtype="${t}">${esc(QUIZ_TYPE_LABEL[t])}</button>`).join("");
+
   const sets = QUIZZES[quizType].map(set=>{
     const best = scores[set.id];
+    const kindTag = set.chart ? " · Biểu đồ SVG" : (set.tableRows ? " · Bảng số liệu" : "");
     return `<div class="qset-card">
       <h4>${esc(set.title)}</h4>
-      <div class="meta">${set.questions.length} câu · ${esc(set.time)}</div>
+      <div class="meta">${set.questions.length} câu · ${esc(set.time)}${kindTag}</div>
       ${best!=null ? `<div class="best">Điểm cao nhất: ${best}%</div>` : `<div class="meta">Chưa làm lần nào</div>`}
       <button class="btn" data-startquiz="${set.id}" style="align-self:flex-start;">Bắt đầu →</button>
     </div>`;
   }).join("");
-  mount("quiz-root", `<div class="quiz-type-tabs">${typeTabs}</div><div class="qset-grid">${sets}</div>`);
-  document.querySelectorAll("[data-qtype]").forEach(b=> b.addEventListener("click", ()=>{ quizType=b.getAttribute("data-qtype"); renderQuizRoot(); }));
+
+  const dashHTML = window.BCMAptitude ? BCMAptitude.renderAptitudeDashboard(history) : "";
+
+  mount("quiz-root", mockBanner + modeBar + `<div class="quiz-type-tabs">${typeTabs}</div><div class="qset-grid">${sets}</div>` + dashHTML);
+
+  document.getElementById("start-mock-exam").addEventListener("click", ()=>{
+    quizSession = BCMAptitude.buildMockExamSession(QUIZZES);
+    quizActive = true;
+    calcOpen = window.innerWidth >= 960;
+    renderQuizRunner();
+  });
+  document.querySelectorAll("[data-qmode]").forEach(b=> b.addEventListener("click", ()=>{
+    quizMode = b.getAttribute("data-qmode");
+    renderQuizRoot();
+  }));
+  document.querySelectorAll("[data-qtype]").forEach(b=> b.addEventListener("click", ()=>{
+    quizType = b.getAttribute("data-qtype");
+    renderQuizRoot();
+  }));
   document.querySelectorAll("[data-startquiz]").forEach(b=> b.addEventListener("click", ()=>{
-    quizActive = {type:quizType, id:b.getAttribute("data-startquiz")}; renderQuizRoot();
+    const id = b.getAttribute("data-startquiz");
+    quizSession = BCMAptitude.buildQuizSession(QUIZZES, quizType, id, quizMode);
+    quizActive = true;
+    calcOpen = quizSession.hasCalculator && window.innerWidth >= 960;
+    renderQuizRunner();
   }));
 }
 
-function renderQuizRunner(){
-  const set = QUIZZES[quizActive.type].find(s=>s.id===quizActive.id);
-  let html = `<div class="qr-back" data-qback>← Quay lại danh sách đề</div>`;
-  html += `<h3 style="margin-bottom:10px;">${esc(set.title)}</h3>`;
-  if(set.passage){
-    html += `<div class="qr-passage"><b>Đoạn văn:</b><br>${esc(set.passage)}</div>`;
-    html += `<p style="font-size:12.5px;color:var(--ink-faint);margin-bottom:14px;">Với mỗi câu, chọn: <b>Đúng</b> (chắc chắn suy ra được từ đoạn văn) · <b>Sai</b> (trái với đoạn văn) · <b>Không đủ dữ kiện</b> (đoạn văn không đủ thông tin để kết luận).</p>`;
+function updateTimerUI(){
+  const timerEl = document.getElementById("qr-timer");
+  const fillEl = document.getElementById("qr-timer-fill");
+  if(!timerEl || !quizSession) return;
+  if(quizSession.mode === "exam"){
+    timerEl.textContent = "⏱ " + BCMAptitude.formatMMSS(quizRemainingSec);
+    const pct = quizSession.limitSec > 0 ? Math.max(0, (quizRemainingSec / quizSession.limitSec) * 100) : 0;
+    const isDanger = quizRemainingSec <= 60;
+    const isWarn = !isDanger && pct <= 25;
+    timerEl.classList.toggle("danger", isDanger);
+    timerEl.classList.toggle("warn", isWarn);
+    if(fillEl){
+      fillEl.style.width = pct.toFixed(1) + "%";
+      fillEl.classList.toggle("danger", isDanger);
+      fillEl.classList.toggle("warn", isWarn);
+    }
+  } else {
+    timerEl.textContent = "⏱ " + BCMAptitude.formatMMSS(quizElapsedSec);
+    timerEl.classList.remove("warn","danger");
   }
-  if(set.tableRows){
-    html += `<div class="qr-table-wrap"><table class="qr-table"><thead><tr>${set.tableHeaders.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>`;
-    html += set.tableRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
-    html += `</table></div>`;
-  }
-  set.questions.forEach((q,i)=>{
-    const opts = q.opts ? q.opts : ["Đúng","Sai","Không đủ dữ kiện"];
-    html += `<div class="qr-q" data-qidx="${i}">`;
-    html += q.seq ? `<div class="qr-seq">${esc(q.seq)}</div>` : `<div class="qn">Câu ${i+1}. ${esc(q.q)}</div>`;
-    html += `<div class="qr-opts">`;
-    opts.forEach((o,oi)=>{
-      html += `<label class="qr-opt" data-oi="${oi}"><input type="radio" name="q${i}" value="${oi}"><span>${esc(o)}</span></label>`;
-    });
-    html += `</div><div class="qr-explain"></div></div>`;
-  });
-  html += `<div class="qr-submit-row"><button class="btn gold" id="qr-submit">Nộp bài</button><button class="btn ghost" id="qr-redo" style="display:none;">Làm lại</button><span id="qr-warn" style="font-size:12.5px;color:var(--ink-faint);"></span></div>`;
-  html += `<div id="qr-result"></div>`;
-  mount("quiz-root", html);
+}
 
-  document.querySelector("[data-qback]").addEventListener("click", ()=>{ quizActive=null; renderQuizRoot(); });
+function renderQuizRunner(){
+  if(!quizSession) return;
+  stopQuizTimer();
+  quizSubmitted = false;
+  quizElapsedSec = 0;
+  quizRemainingSec = quizSession.limitSec || 0;
+
+  const isExam = quizSession.mode === "exam";
+  const showCalcDesktop = quizSession.hasCalculator && (window.innerWidth >= 960 ? calcOpen : false);
+  const modeLabel = quizSession.isRetry ? "Ôn câu sai" : (isExam ? "Thi thật" : "Chế độ luyện");
+
+  let html = `<div id="qr-print-header"></div>`;
+  html += `<div class="qr-bar">
+    <div class="qr-bar-row">
+      <div class="qr-back" data-qback>← Quay lại danh sách đề</div>
+      <div class="qr-bar-right">
+        <span class="qr-mode-tag ${isExam?'exam':''}">${esc(modeLabel)} · Đã xáo đề</span>
+        <span class="qr-timer" id="qr-timer">⏱ ${isExam ? BCMAptitude.formatMMSS(quizRemainingSec) : "00:00"}</span>
+        ${quizSession.hasCalculator ? `<button type="button" class="pill-btn ${calcOpen?'on':''}" id="qr-calc-toggle">🧮 Máy tính</button>` : ""}
+      </div>
+    </div>
+    ${isExam ? `<div class="qr-timer-track"><div class="qr-timer-fill" id="qr-timer-fill" style="width:100%;"></div></div>` : ""}
+  </div>`;
+
+  html += `<h3 style="margin-bottom:12px;">${esc(quizSession.title)}</h3>`;
+
+  let mainHTML = "";
+  let lastStimKey = null;
+  let lastMockSection = null;
+  const MOCK_SEC_NAME = {
+    numerical: "Phần 1/3 — Numerical Reasoning",
+    verbal: "Phần 2/3 — Verbal Reasoning",
+    logical: "Phần 3/3 — Logical Reasoning"
+  };
+
+  quizSession.items.forEach((item, i)=>{
+    if(quizSession.isMock && !quizSession.isRetry && item.type !== lastMockSection){
+      lastMockSection = item.type;
+      mainHTML += `<div class="qr-sec-head"><span>${esc(MOCK_SEC_NAME[item.type] || item.type)}</span><span>5 câu</span></div>`;
+    }
+    if(item.stimulus && item.stimulusKey !== lastStimKey){
+      lastStimKey = item.stimulusKey;
+      mainHTML += renderStimulusHTML(item.stimulus);
+    }
+    mainHTML += `<div class="qr-q" data-qidx="${i}">`;
+    if(item.seq){
+      mainHTML += `<div class="qr-seq-wrap"><div class="qr-seq">${esc(item.seq)}</div><span class="qr-seq-status"></span></div>`;
+      mainHTML += `<div class="qn" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px;">Câu ${i+1}. Tìm số/chữ cái tiếp theo điền vào dấu ?</div>`;
+    } else {
+      mainHTML += `<div class="qn">Câu ${i+1}. ${esc(item.q)}</div>`;
+    }
+    mainHTML += `<div class="qr-opts">`;
+    item.options.forEach((opt, oi)=>{
+      mainHTML += `<label class="qr-opt" data-oi="${oi}"><input type="radio" name="q${i}" value="${oi}"><span>${esc(opt.text)}</span></label>`;
+    });
+    mainHTML += `</div><div class="qr-explain"></div></div>`;
+  });
+
+  mainHTML += `<div class="qr-submit-row">
+    <button class="btn gold" id="qr-submit">Nộp bài</button>
+    <button class="btn ghost" id="qr-redo" style="display:none;">Làm lại (đề xáo mới)</button>
+    <button class="btn" id="qr-retry-wrong" style="display:none;">🔁 Luyện lại các câu sai</button>
+    <button class="btn ghost" id="qr-print" style="display:none;">🖨 In kết quả / Lưu PDF</button>
+    <span id="qr-warn" style="font-size:12.5px;color:var(--ink-faint);"></span>
+  </div>`;
+  mainHTML += `<div id="qr-result"></div>`;
+
+  const calcColHTML = quizSession.hasCalculator
+    ? `<aside class="calc-col ${calcOpen?'open':''}" id="qr-calc-col">${BCMAptitude.renderCalculatorHTML()}</aside>`
+    : "";
+
+  html += `<div class="qr-layout ${showCalcDesktop || (quizSession.hasCalculator && calcOpen) ? 'has-calc' : ''}" id="qr-layout">
+    <div class="qr-main">${mainHTML}</div>
+    ${calcColHTML}
+  </div>`;
+
+  mount("quiz-root", html);
+  const qRootEl = document.getElementById("quiz-root");
+  if(qRootEl) qRootEl.scrollIntoView({ behavior:"auto", block:"start" });
+
+  if(quizSession.hasCalculator){
+    const calcCol = document.getElementById("qr-calc-col");
+    BCMAptitude.wireCalculator(calcCol);
+    const toggleBtn = document.getElementById("qr-calc-toggle");
+    toggleBtn.addEventListener("click", ()=>{
+      calcOpen = !calcOpen;
+      toggleBtn.classList.toggle("on", calcOpen);
+      calcCol.classList.toggle("open", calcOpen);
+      const layout = document.getElementById("qr-layout");
+      if(window.innerWidth >= 960){
+        layout.classList.toggle("has-calc", calcOpen);
+        calcCol.style.display = calcOpen ? "" : "none";
+      } else {
+        layout.classList.toggle("has-calc", true);
+        calcCol.style.display = "";
+      }
+    });
+    if(window.innerWidth >= 960 && !calcOpen){
+      calcCol.style.display = "none";
+    }
+  }
+
+  document.querySelector("[data-qback]").addEventListener("click", ()=>{
+    stopQuizTimer();
+    quizSession = null;
+    quizActive = false;
+    renderQuizRoot();
+  });
+
   document.querySelectorAll(".qr-opt").forEach(label=>{
     label.addEventListener("click", ()=>{
+      if(quizSubmitted) return;
       const qdiv = label.closest(".qr-q");
       if(qdiv.classList.contains("graded")) return;
       qdiv.querySelectorAll(".qr-opt").forEach(o=>o.classList.remove("sel"));
       label.classList.add("sel");
     });
   });
-  document.getElementById("qr-submit").addEventListener("click", ()=>{
+
+  function gradeActiveQuiz(opts){
+    if(quizSubmitted || !quizSession) return;
+    const autoSubmitted = Boolean(opts && opts.autoSubmitted);
+    quizSubmitted = true;
+    stopQuizTimer();
+
     const qdivs = document.querySelectorAll(".qr-q");
-    let answered = 0;
-    qdivs.forEach(d=>{ if(d.querySelector(".qr-opt.sel")) answered++; });
-    if(answered < qdivs.length){
-      document.getElementById("qr-warn").textContent = `Bạn mới trả lời ${answered}/${qdivs.length} câu — vẫn có thể nộp, câu chưa chọn sẽ tính là sai.`;
-    }
     let correctCount = 0;
-    qdivs.forEach((d,i)=>{
-      const q = set.questions[i];
+    const wrongItems = [];
+    const bd = {
+      numerical: {correct:0, total:0},
+      verbal: {correct:0, total:0},
+      logical: {correct:0, total:0}
+    };
+
+    qdivs.forEach((d, i)=>{
+      const item = quizSession.items[i];
       const selEl = d.querySelector(".qr-opt.sel");
       const selIdx = selEl ? +selEl.getAttribute("data-oi") : -1;
-      const isCorrect = selIdx === q.correct;
+      const isCorrect = selIdx === item.correctPos;
       if(isCorrect) correctCount++;
+      else wrongItems.push(item);
+
+      if(bd[item.type]){
+        bd[item.type].total++;
+        if(isCorrect) bd[item.type].correct++;
+      }
+
       d.classList.add("graded");
+      d.querySelectorAll("input[type='radio']").forEach(inp=>{ inp.disabled = true; });
       d.querySelectorAll(".qr-opt").forEach(o=>{
         const oi = +o.getAttribute("data-oi");
-        if(oi === q.correct) o.classList.add("correct");
+        if(oi === item.correctPos) o.classList.add("correct");
         else if(oi === selIdx) o.classList.add("wrong");
       });
+
+      const badge = `<span class="qr-badge ${isCorrect?'correct':'wrong'}">${isCorrect?'Đúng':'Sai'}</span>`;
       const qn = d.querySelector(".qn");
-      if(qn) qn.innerHTML = `Câu ${i+1}. ${esc(q.q)} <span class="qr-badge ${isCorrect?'correct':'wrong'}">${isCorrect?'Đúng':'Sai'}</span>`;
-      d.querySelector(".qr-explain").innerHTML = `<b>Giải thích:</b> ${esc(q.explain)}`;
+      if(item.seq){
+        const st = d.querySelector(".qr-seq-status");
+        if(st) st.innerHTML = badge;
+      } else if(qn){
+        qn.innerHTML = `Câu ${i+1}. ${esc(item.q)} ${badge}`;
+      }
+      d.querySelector(".qr-explain").innerHTML = `<b>Giải thích:</b> ${esc(item.explain)}`;
     });
-    const pct = Math.round(correctCount/qdivs.length*100);
-    setQuizScore(set.id, Math.max(pct, getQuizScores()[set.id]||0));
-    mount("qr-result", `<div class="qr-score"><div class="big">${correctCount}/${qdivs.length}</div><div class="sub">Đúng ${pct}% — ${pct>=75?'Rất tốt, giữ phong độ này!':pct>=50?'Khá ổn, xem lại các câu sai bên dưới.':'Cần luyện thêm — đọc kỹ phần giải thích từng câu.'}</div></div>`);
+
+    const total = qdivs.length || 1;
+    let answeredCount = 0;
+    qdivs.forEach(d=>{ if(d.querySelector(".qr-opt.sel")) answeredCount++; });
+    const unansweredCount = total - answeredCount;
+    const pct = Math.round((correctCount / total) * 100);
+    const attempt = {
+      attemptId: quizSession.sessionKey,
+      id: quizSession.id,
+      type: quizSession.type,
+      title: quizSession.title,
+      mode: quizSession.isRetry ? "retry" : quizSession.mode,
+      correct: correctCount,
+      total: total,
+      pct: pct,
+      durationSec: quizElapsedSec,
+      ts: Date.now()
+    };
+    if(quizSession.isMock && !quizSession.isRetry){
+      attempt.breakdown = bd;
+    }
+
+    if(!quizSession.isRetry){
+      setQuizScore(quizSession.id, Math.max(pct, getQuizScores()[quizSession.id] || 0));
+    }
+    const updatedHistory = window.BCMSync ? BCMSync.addQuizAttempt(attempt) : [];
+
+    // Print header metadata
+    const nowStr = new Date().toLocaleString("vi-VN");
+    const printHead = document.getElementById("qr-print-header");
+    if(printHead){
+      printHead.innerHTML = `<h3>Business Case Mastery — Báo cáo kết quả Aptitude Test</h3>
+        <div class="meta"><b>Đề:</b> ${esc(quizSession.title)} · <b>Chế độ:</b> ${esc(modeLabel)} · <b>Điểm:</b> ${correctCount}/${total} (${pct}%) · <b>Thời gian làm:</b> ${BCMAptitude.formatMMSS(quizElapsedSec)} · <b>Ngày:</b> ${esc(nowStr)}</div>`;
+    }
+
+    const timeNote = autoSubmitted ? `<div class="callout gold" style="margin-bottom:14px;"><b>⏰ Đã hết giờ!</b> Hệ thống tự động nộp bài của bạn.</div>` : "";
+    const unansweredNote = unansweredCount > 0 ? ` · Chưa chọn ${unansweredCount} câu (tính sai)` : "";
+    const bdHTML = (quizSession.isMock && !quizSession.isRetry)
+      ? `<div class="qr-breakdown">
+          <div class="qr-bd-card"><div class="l">🔢 Numerical</div><div class="v">${bd.numerical.correct}/${bd.numerical.total}</div></div>
+          <div class="qr-bd-card"><div class="l">📝 Verbal</div><div class="v">${bd.verbal.correct}/${bd.verbal.total}</div></div>
+          <div class="qr-bd-card"><div class="l">🧩 Logical</div><div class="v">${bd.logical.correct}/${bd.logical.total}</div></div>
+        </div>`
+      : "";
+    const dashAfter = BCMAptitude.renderAptitudeDashboard(updatedHistory);
+
+    mount("qr-result", `${timeNote}<div class="qr-score"><div class="big">${correctCount}/${total}</div><div class="sub">Đúng <b>${pct}%</b> (Thời gian: ${BCMAptitude.formatMMSS(quizElapsedSec)}${unansweredNote}) — ${pct>=75?'Rất tốt, giữ phong độ này!':pct>=50?'Khá ổn, xem lại các câu sai bên dưới.':'Cần luyện thêm — đọc kỹ phần giải thích từng câu.'}</div></div>${bdHTML}${dashAfter}`);
+
     document.getElementById("qr-submit").style.display = "none";
     document.getElementById("qr-redo").style.display = "";
+    document.getElementById("qr-print").style.display = "";
     document.getElementById("qr-warn").textContent = "";
+
+    const retryBtn = document.getElementById("qr-retry-wrong");
+    if(wrongItems.length > 0){
+      retryBtn.style.display = "";
+      retryBtn.textContent = `🔁 Luyện lại các câu sai (${wrongItems.length} câu)`;
+      retryBtn.onclick = ()=>{
+        quizSession = BCMAptitude.buildRetryWrongSession(quizSession, wrongItems);
+        calcOpen = quizSession.hasCalculator && window.innerWidth >= 960;
+        renderQuizRunner();
+      };
+    }
+    const resEl = document.getElementById("qr-result");
+    if(resEl) resEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+
+  document.getElementById("qr-submit").addEventListener("click", ()=> gradeActiveQuiz({autoSubmitted:false}));
+  document.getElementById("qr-redo").addEventListener("click", ()=>{
+    if(quizSession.isMock){
+      quizSession = BCMAptitude.buildMockExamSession(QUIZZES);
+    } else if(quizSession.isRetry){
+      quizSession = BCMAptitude.buildRetryWrongSession(quizSession, quizSession.items);
+    } else {
+      quizSession = BCMAptitude.buildQuizSession(QUIZZES, quizSession.type, quizSession.id, quizSession.mode);
+    }
+    calcOpen = quizSession.hasCalculator && window.innerWidth >= 960;
+    renderQuizRunner();
   });
-  document.getElementById("qr-redo").addEventListener("click", ()=>{ renderQuizRunner(); });
+  document.getElementById("qr-print").addEventListener("click", ()=> window.print());
+
+  // Start timer
+  updateTimerUI();
+  quizTimerId = setInterval(()=>{
+    if(quizSubmitted || !quizSession){ stopQuizTimer(); return; }
+    quizElapsedSec++;
+    if(quizSession.mode === "exam"){
+      quizRemainingSec = Math.max(0, quizRemainingSec - 1);
+      updateTimerUI();
+      if(quizRemainingSec <= 0){
+        gradeActiveQuiz({autoSubmitted:true});
+      }
+    } else {
+      updateTimerUI();
+    }
+  }, 1000);
 }
 
 /* ============================================================
@@ -1209,6 +1663,12 @@ function openSidebar(){
 function go(hash, fromUser){
   const id = (hash||"#overview").replace("#","");
   const target = document.getElementById("sec-"+id) ? id : "overview";
+  if(target !== "aptitude" && quizSession){
+    stopQuizTimer();
+    quizSession = null;
+    quizActive = false;
+    renderQuizRoot();
+  }
   document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
   const sec = document.getElementById("sec-"+target);
   if(sec) sec.classList.add("active");

@@ -3,6 +3,7 @@
 Trang học Business Case từ zero đến thực chiến — dựng từ tài liệu ôn thi Management Trainee cá nhân, hoàn toàn tĩnh (vanilla HTML/CSS/JS), deploy miễn phí qua GitHub Pages.
 
 - `index.html` — toàn bộ trang (6 module học, quiz Aptitude Test tương tác, tủ tài liệu).
+- `aptitude.js` — biểu đồ SVG Numerical, đồng hồ thi thật, máy tính nhanh, Mock Exam, biểu đồ tiến bộ, hỗ trợ in kết quả.
 - `sync.js` & `firebase-config.js` — đồng bộ tiến độ đa thiết bị qua Firebase Auth + Cloud Firestore (tùy chọn).
 - `firestore.rules` — quy tắc bảo mật Firestore theo từng `uid`.
 - `manifest.json` & `icons/` — hỗ trợ cài như app trên iPad / iPhone (Add to Home Screen).
