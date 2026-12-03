@@ -5952,3 +5952,926 @@ window.CASE_INTERVIEWS.push(
     }
   }
 );
+
+window.CASE_INTERVIEWS.push(
+  {
+    id: "gen-11",
+    code: "GEN-11",
+    track: "general",
+    subtrack: "general",
+    industry: "Bán lẻ Xăng dầu & EV",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "PetroRetail — Biên xăng dầu 2%, chuyển đổi Trạm sạc EV + Cửa hàng Tiện lợi",
+    hook: "Chỉ lắp trụ sạc EV đứng một mình mất 12 năm hoàn vốn, nhưng tận dụng 28 phút chờ sạc với Cửa hàng Tiện lợi 25% biên giúp hoàn vốn chỉ sau 2.5 năm.",
+    prompt: "PetroRetail vận hành 100 trạm xăng với doanh thu nhiên liệu 120 tỷ/trạm/năm, nhưng biên gộp xăng dầu chỉ 2.0% (= 2.4 tỷ GP, trừ chi phí 2.0 tỷ -> EBITDA trạm xăng chỉ đạt +0.4 tỷ/năm). Ban điều hành cân nhắc PA1: Lắp 4 trụ sạc nhanh EV ở tất cả 100 trạm (CapEx 3.0 tỷ/trạm -> EBITDA điện chỉ +0.25 tỷ/năm = hoàn vốn 12 năm!). Nhóm chiến lược đề xuất PA2: Chọn 30 điểm cửa ngõ/cao tốc rộng đầu tư Hub 4 trụ sạc nhanh + Cửa hàng Tiện lợi Cafe 25% biên gộp (tổng CapEx 4.5 tỷ/trạm). Hãy định lượng và ra quyết định.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Kinh tế 1 Trạm Xăng vs PA1 (Chỉ gắn Trụ sạc EV thuần)",
+        headers: ["Mô hình (tính trên 1 trạm / năm)", "CapEx thêm", "EBITDA gia tăng / năm", "Thời gian hoàn vốn"],
+        rows: [
+          ["Bán xăng dầu truyền thống (Hiện tại)", "0 (nền 120B DT @ 2% GM)", "0.40 tỷ/năm (GP 2.4B - OpEx 2.0B)", "Biên quá mỏng, rủi ro xe điện"],
+          ["PA1 — Chỉ gắn 4 trụ sạc EV đơn thuần", "3.0 tỷ / trạm", "+0.25 tỷ/năm (chênh lệch điện 0.50B - phí 0.25B)", "3.0 / 0.25 = 12.0 năm (Quá chậm!)"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Mô hình Hub 30 Trạm Cao tốc/Cửa ngõ (EV + Cửa hàng Tiện lợi)",
+        headers: ["Thành phần Hub (CapEx = 3.0B EV + 1.5B Store = 4.5B)", "Cơ chế chuyển đổi", "Đóng góp EBITDA / năm"],
+        rows: [
+          ["Thời gian dừng sạc EV vs đổ xăng", "Tăng từ 3 phút lên 28 phút/lượt", "60% tài xế EV ghé mua cà phê & đồ ăn nhẹ"],
+          ["Bán lẻ Cửa hàng Tiện lợi (Doanh thu 8.0 tỷ @ 25% GM)", "GP = 2.00 tỷ - OpEx nhân sự/thuê thêm 0.80 tỷ", "+1.20 tỷ EBITDA / năm"],
+          ["Trụ sạc EV tại trục cao tốc/cửa ngõ mật độ cao", "Tần suất sạc cao gấp 2.4 lần trạm nội đô lẻ", "+0.60 tỷ EBITDA / năm"],
+          ["Tổng Hub (4.5 tỷ CapEx)", "1.20 tỷ + 0.60 tỷ", "+1.80 tỷ/năm -> Hoàn vốn 2.5 năm!"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify đầu tiên mở ra góc nhìn hệ sinh thái thay vì nhìn đơn lẻ giá bán điện kWh?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận tiêu chuẩn chọn phương án dựa trên Tỷ suất hoàn vốn trên toàn bộ diện tích trạm đất vàng (EBITDA tổng hợp cả bán lẻ phi xăng dầu), đồng thời hỏi diện tích mặt bằng & lưu lượng xe của 100 trạm có đồng đều không.",
+            isCorrect: true,
+            feedback: "Chuẩn xác! Đất trạm xăng là bất động sản vị trí vàng — thước đo phải là tổng EBITDA/trạm (Năng lượng + Tiện lợi), không phải biên bán điện riêng lẻ."
+          },
+          {
+            label: "Hỏi công ty dùng thương hiệu ống bơm xăng nào.",
+            isCorrect: false,
+            feedback: "Không quyết định mô hình chuyển đổi EV + bán lẻ."
+          },
+          {
+            label: "Hỏi màu sắc áo bảo hộ nhân viên bơm xăng.",
+            isCorrect: false,
+            feedback: "Không có ý nghĩa chiến lược."
+          },
+          {
+            label: "Hỏi giá xăng thế giới tuần trước biến động bao nhiêu %.",
+            isCorrect: false,
+            feedback: "Biên phân phối xăng dầu trong nước bị khống chế cố định ~2%, biến động giá dầu thế giới không đổi chiến lược phi xăng dầu."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung đánh giá Chiến lược Chuyển đổi Trạm năng lượng thế hệ mới?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Tính xem cần tăng giá bán điện kWh lên gấp 5 lần để thu hồi vốn trong 2 năm.",
+            isCorrect: false,
+            feedback: "Tài xế xe điện sẽ sạc tại nhà hoặc đối thủ nếu giá điện đắt bất thường."
+          },
+          {
+            label: "Phân tích 3 tầng: (1) So sánh Kinh tế Đứng một mình (PA1: Sạc EV thuần) vs Kinh tế Hệ sinh thái (PA2: Sạc EV kéo 28 phút Dwell-time nuôi Cửa hàng Tiện lợi 25% GM); (2) Phân loại điểm trạm (30 Hub Cao tốc/Cửa ngõ rộng rãi vs 70 trạm nội đô hẹp); (3) Tính thời gian hoàn vốn & lộ trình nhân rộng.",
+            isCorrect: true,
+            feedback: "Cấu trúc hoàn mỹ kết hợp Cross-subsidy Economics & Site Tiering!"
+          },
+          {
+            label: "Đóng cửa ngay 100 trạm xăng để chuyển thành showroom bán ô tô điện.",
+            isCorrect: false,
+            feedback: "Từ bỏ lưu lượng xe hiện hữu và mất toàn bộ chuyên môn vận hành hạ tầng năng lượng."
+          },
+          {
+            label: "Chỉ tính chi phí sơn lại mái che 100 trạm xăng.",
+            isCorrect: false,
+            feedback: "Quá chi tiết mỹ quan."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần xin bộ dữ liệu nào để chứng minh vì sao PA2 thắng áp đảo PA1?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách tất cả nhà máy lọc dầu trên thế giới.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không liên quan tới kinh tế bán lẻ tại trạm PetroRetail."
+          },
+          {
+            label: "Xin P&L và CapEx so sánh giữa PA1 (Sạc EV thuần) vs PA2 (Hub Cao tốc kết hợp Cửa hàng Tiện lợi 25% GM), kèm dữ liệu thời gian dừng chân 28 phút và phân loại vị trí 100 trạm.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 chứng minh sức mạnh phi thường của việc kiếm tiền từ 28 phút chờ sạc."
+          },
+          {
+            label: "Xin số lượng khách hàng trả tiền mặt vs chuyển khoản khi đổ xăng.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không giải quyết thời gian hoàn vốn 12 năm của trụ sạc."
+          },
+          {
+            label: "Xin tuổi thọ trung bình của xe máy xăng tại Việt Nam.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không đủ dữ liệu để tính CapEx/EBITDA cho từng trạm."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & 2, so sánh thời gian hoàn vốn và đóng góp EBITDA giữa PA1 (Sạc thuần) và PA2 (30 Hub EV + Tiện lợi)?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "EBITDA gia tăng / trạm / năm (Tỷ VND) & Thời gian hoàn vốn",
+          unit: "tỷ VND / năm",
+          labels: ["Xăng dầu truyền thống", "PA1: EV Thuần (12y)", "PA2: EV Cao tốc", "PA2: Store 25% GM", "PA2: Tổng Hub (2.5y)"],
+          series: [
+            { name: "EBITDA (Tỷ/năm)", data: [0.4, 0.25, 0.6, 1.2, 1.8] }
+          ]
+        },
+        choices: [
+          {
+            label: "PA1 (gắn 4 trụ sạc ở 100 trạm) tạo +0.25 tỷ/năm nên nên ưu tiên làm trên cả 100 trạm trước khi xây cửa hàng.",
+            isCorrect: false,
+            feedback: "3.0 tỷ CapEx / 0.25 tỷ = 12 năm hoàn vốn — quá rủi ro khi công nghệ pin & sạc nhanh đổi mới liên tục."
+          },
+          {
+            label: "PA1 chỉ thu +0.25 tỷ/năm (hoàn vốn 12 năm). Ngược lại tại 30 Hub cửa ngõ/cao tốc (PA2, tổng CapEx 4.5 tỷ), thời gian chờ sạc 28 phút chuyển đổi 60% tài xế vào Cửa hàng Tiện lợi 25% biên gộp -> tạo +1.20 tỷ EBITDA bán lẻ + 0.60 tỷ từ EV = +1.80 tỷ EBITDA/năm (gấp 4.5 lần lợi nhuận bán xăng!), rút ngắn hoàn vốn xuống chỉ 2.5 năm.",
+            isCorrect: true,
+            feedback: "Chính xác tuyệt đối! Bạn biến trụ sạc từ thiết bị hoàn vốn 12 năm thành 'mồi thu hút lưu lượng 28 phút' sinh +1.20 tỷ/năm từ cà phê & đồ ăn nhẹ."
+          },
+          {
+            label: "Nếu mở Cửa hàng Tiện lợi tại 30 trạm cao tốc, tổng EBITDA tăng thêm chỉ đạt +0.60 tỷ/năm.",
+            isCorrect: false,
+            feedback: "0.60 tỷ mới là phần trụ sạc EV cao tốc; phần Cửa hàng Tiện lợi tạo thêm tới +1.20 tỷ EBITDA -> tổng +1.80 tỷ/năm."
+          },
+          {
+            label: "Xăng dầu có doanh thu tới 120 tỷ/trạm nên vẫn lãi nhiều hơn Cửa hàng Tiện lợi 8 tỷ/trạm.",
+            isCorrect: false,
+            feedback: "Cạm bẫy doanh thu ảo: 120 tỷ xăng dầu biên 2% chỉ còn 0.40 tỷ EBITDA, thua xa 8 tỷ cửa hàng tiện lợi biên 25% mang về +1.20 tỷ EBITDA!"
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đắt giá trình HĐQT PetroRetail?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Trong kỷ nguyên chuyển dịch xe điện, trụ sạc EV thuần chỉ là dịch vụ mồi hoàn vốn chậm (12 năm); giá trị thật nằm ở việc khai thác 28 phút chờ sạc của tài xế bằng chuỗi Cửa hàng Tiện lợi/Cafe 25% biên tại 30 điểm cửa ngõ rộng — tăng gấp 4.5 lần EBITDA mỗi trạm và hoàn vốn trong 2.5 năm.",
+            isCorrect: true,
+            feedback: "Tư duy chiến lược xuất sắc: tái định nghĩa hẳn vai trò kinh tế của trạm xăng thành Trạm Dịch vụ Di chuyển (Mobility Convenience Hub)."
+          },
+          {
+            label: "Bỏ hoàn toàn việc bán xăng dầu trong năm nay và cắt trụ sạc vì lợi nhuận thấp.",
+            isCorrect: false,
+            feedback: "Xăng dầu vẫn giữ lưu lượng đều đặn và đóng góp nền 40 tỷ EBITDA/năm cho toàn chuỗi trong giai đoạn chuyển tiếp."
+          },
+          {
+            label: "Dựng cửa hàng tiện lợi tại cả 70 trạm nội đô chật hẹp dù không có chỗ đỗ xe sạc điện.",
+            isCorrect: false,
+            feedback: "Trạm nội đô hẹp chỉ dừng đổ xăng 3 phút và không đủ diện tích đỗ 4 xe sạc 28 phút sẽ thất bại mô hình Dwell-time."
+          },
+          {
+            label: "Yêu cầu tài xế xe máy vào trạm xăng phải ngồi chờ đủ 28 phút.",
+            isCorrect: false,
+            feedback: "Phi lý về trải nghiệm khách hàng."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Lộ trình đầu tư & triển khai chuyển đổi trạm cho PetroRetail?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Dùng 300 tỷ rải đều lắp trụ sạc thuần ở toàn bộ 100 trạm xăng.",
+            isCorrect: false,
+            feedback: "Chôn 300 tỷ vốn vào dự án hoàn vốn 12 năm."
+          },
+          {
+            label: "(1) Bác bỏ rải 100 trụ sạc thuần; dồn 135 tỷ CapEx đầu tư chọn lọc 30 Hub Cửa ngõ/Cao tốc có diện tích >=1,000m² (Combo 4 trụ sạc nhanh + Cửa hàng Tiện lợi Cafe 80m² -> hoàn vốn 2.5 năm, tổng +54 tỷ EBITDA/năm); (2) Với 70 trạm nội đô hẹp, chỉ hợp tác chia sẻ doanh thu (revenue-share) trạm đổi pin xe máy điện & nhận đơn hàng giao nhận không chiếm diện tích đỗ ô tô; (3) Triển khai ứng dụng Loyalty chung tặng voucher cà phê khi cắm sạc >15 phút.",
+            isCorrect: true,
+            feedback: "Hoàn mỹ từ lựa chọn địa điểm (30 Hub vs 70 trạm nội đô), phân bổ vốn CapEx tập trung đến cơ chế app loyalty khóa conversion 60%!"
+          },
+          {
+            label: "Tự sản xuất ô tô điện bán tại các trạm xăng để tăng doanh thu.",
+            isCorrect: false,
+            feedback: "Vượt quá năng lực cốt lõi bán lẻ năng lượng & hạ tầng mặt bằng."
+          },
+          {
+            label: "Cho thuê trắng toàn bộ đất 100 trạm xăng làm bãi giữ xe tải.",
+            isCorrect: false,
+            feedback: "Đánh mất biên lợi nhuận cao của hệ sinh thái EV + Tiện lợi (+1.80B + 0.40B xăng = 2.20B/trạm Hub)."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Không gắn trụ sạc EV thuần ở 100 trạm (hoàn vốn 12 năm); đầu tư chọn lọc 30 Hub Cửa ngõ/Cao tốc kết hợp Trụ sạc EV + Cửa hàng Tiện lợi 25% biên gộp (CapEx 4.5B/trạm -> +1.80B EBITDA/năm, hoàn vốn 2.5 năm), còn 70 trạm nội đô hẹp triển khai tủ đổi pin xe máy điện.",
+      reasoning: [
+        "120 tỷ doanh thu xăng biên 2% chỉ tạo 0.40 tỷ EBITDA/năm; nếu chỉ gắn 4 trụ sạc thuần (3.0B CapEx) chỉ thu thêm +0.25B/năm (12 năm hoàn vốn).",
+        "Tại 30 điểm cao tốc/cửa ngõ, tài xế sạc EV dừng chân trung bình 28 phút -> 60% ghé Cửa hàng Tiện lợi (8.0B doanh thu @25% GM -> +1.20B EBITDA) cộng EV mật độ cao (+0.60B) = +1.80B EBITDA/năm -> Hoàn vốn 2.5 năm.",
+        "Trạm nội đô chật hẹp chuyển sang tủ đổi pin xe máy điện (ít tốn chỗ đỗ ô tô) theo mô hình chia sẻ doanh thu."
+      ],
+      risks: [
+        "Quá tải hạ tầng lưới điện trung thế & chi phí nâng cấp trạm biến áp tại điểm cao tốc: khảo sát EVN và phối hợp lắp pin đệm (BESS)/điện mặt trời mái trạm.",
+        "Vận hành F&B/tiện lợi kém hiệu quả làm tồn hỏng hàng tươi: ký nhượng quyền vận hành hoặc liên doanh với chuỗi Cửa hàng Tiện lợi sẵn có."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Ecosystem Cross-Subsidy Economics (Monetizing 28-Min Dwell Time), Margin vs Revenue Illusion & Geographic Site Tiering.",
+      commonTrap: "Đánh giá dự án trụ sạc EV tách rời (thấy 12 năm hoàn vốn rồi hủy) hoặc nhìn doanh thu xăng 120 tỷ to hơn cửa hàng tiện lợi 8 tỷ mà quên tính EBITDA thực tế (0.4B vs 1.2B).",
+      whyAlternativesFail: "Rải 100 trạm đều nhau chôn vốn 12 năm vào các điểm nội đô thiếu chỗ đỗ; ngược lại bỏ qua EV hoàn toàn sẽ tụt hậu khi xe điện phổ cập."
+    }
+  },
+  {
+    id: "gen-12",
+    code: "GEN-12",
+    track: "general",
+    subtrack: "general",
+    industry: "Hàng không Giá rẻ / Aviation",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "SkyViet LCC — Có nên mở đường bay đêm TP.HCM – Đài Bắc?",
+    hook: "Nhìn giá vé gốc 1.60 triệu/khách cần lấp tới 93.75% ghế mới hòa vốn, nhưng thực tế mô hình LCC có khả thi nếu tính đủ doanh thu phụ trợ?",
+    prompt: "Hãng hàng không giá rẻ SkyViet có 2 tàu bay A321 (200 ghế) đang đỗ qua đêm không khai thác khung 23:00–06:00 tại TP.HCM. Ban thương mại đề xuất mở đường bay đêm TP.HCM – Đài Bắc (SGN–TPE). Chi phí biến đổi/tăng thêm trực tiếp mỗi chuyến 1 chiều = 300 triệu VND (nhiên liệu Jet A1: 160M, phí sân bay/điều hành: 60M, tổ bay & bảo dưỡng theo giờ: 50M, dịch vụ/khác: 30M — không phát sinh thêm chi phí thuê tàu bay cố định). Giá vé cơ sở trung bình ròng bán được 1.60 triệu/khách, kèm doanh thu phụ trợ (Ancillary: hành lý ký gửi, chọn ghế, suất ăn) = 0.40 triệu/khách. Khảo sát Load Factor dự báo 84% (168 khách). Tuyến bay có nên mở không?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Chi phí tăng thêm & Cấu trúc Doanh thu trên mỗi chuyến bay (200 ghế)",
+        headers: ["Khoản mục (1 chuyến một chiều)", "Giá trị", "Ghi chú Kinh tế Hàng không LCC"],
+        rows: [
+          ["Chi phí tăng thêm trực tiếp / chuyến", "300.0 triệu VND", "Nhiên liệu 160M + Sân bay 60M + Tổ bay/BD 50M + Khác 30M"],
+          ["Chi phí thuê tàu bay cố định tăng thêm", "0 triệu (Sunk/Idle)", "Tận dụng tàu bay đang nằm bãi rảnh khung 23:00–06:00"],
+          ["Giá vé cơ sở ròng (Base Fare) / khách", "1.60 triệu VND", "Nếu chỉ tính Base Fare: BELF = 300 / 1.60 = 187.5 khách (93.75%!)"],
+          ["Doanh thu phụ trợ (Ancillary) / khách", "+0.40 triệu VND", "Hành lý 20kg, chọn chỗ, suất ăn -> Tổng thu = 2.00M/khách"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Tính toán BELF & Độ nhạy Cú sốc Giá xăng (+15% Jet A1)",
+        headers: ["Kịch bản vận hành (Tổng ghế = 200)", "Số khách hòa vốn & BELF", "Lãi đóng góp / chuyến ở LF dự báo 84% (168 khách)"],
+        rows: [
+          ["Cơ sở Base Fare ONLY (1.60M/khách)", "187.5 khách -> BELF = 93.75%", "Lỗ nếu chỉ bán vé trơn (vì 168 < 187.5)!"],
+          ["LCC Chuẩn Base + Ancillary (2.00M/khách)", "150.0 khách -> BELF = 75.0%", "(168 × 2.00M) - 300M = +36 triệu/chuyến (~+25.9 tỷ/năm!)"],
+          ["Stress Test Giá xăng +15% (+24M -> Cost 324M)", "162.0 khách -> BELF = 81.0%", "Lãi mỏng xuống còn +12 triệu/chuyến (biên an toàn chỉ 3% LF)"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify cốt lõi của kinh tế hàng không trước khi đặt bút tính điểm hòa vốn tuyến SGN–TPE?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận việc mở chuyến bay đêm sử dụng tàu bay đang đỗ nhàn rỗi qua đêm (do đó chi phí thuê máy bay là chi phí chìm, chỉ tính chi phí biến đổi tăng thêm 300M) và kiểm tra xem slot giờ đêm tại sân bay Đào Viên (Đài Bắc) có sẵn sàng không.",
+            isCorrect: true,
+            feedback: "Chuẩn xác tuyệt đối! Phân biệt Incremental Operating Cost vs Fully Allocated Aircraft Lease Cost là nền tảng định giá đường bay tăng tần suất/đêm."
+          },
+          {
+            label: "Hỏi màu đồng phục của tiếp viên hàng không trên chuyến bay đêm.",
+            isCorrect: false,
+            feedback: "Không tác động tới Load Factor hòa vốn."
+          },
+          {
+            label: "Hỏi xem phi công thích bay ban ngày hay ban đêm hơn.",
+            isCorrect: false,
+            feedback: "Phụ cấp bay đêm đã được tính vào 50M chi phí tổ bay."
+          },
+          {
+            label: "Hỏi năm sản xuất của ghế ngồi trong khoang máy bay.",
+            isCorrect: false,
+            feedback: "Không liên quan tới phân tích RASK/CASK của tuyến bay mới."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung đánh giá Đường bay mới của Hàng không Giá rẻ (LCC) gồm những trụ cột nào?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ lấy Giá vé cơ sở 1.60M nhân 200 ghế rồi trừ 300M.",
+            isCorrect: false,
+            feedback: "Nhân với 200 ghế (100% Load Factor) là giả định phi thực tế và lại bỏ sót doanh thu phụ trợ Ancillary."
+          },
+          {
+            label: "(1) Xác định Chi phí tăng thêm/chuyến (300M); (2) Tính Break-even Load Factor (BELF) trong 2 trường hợp (chỉ Vé gốc vs Vé gốc + Ancillary); (3) So sánh với Load Factor dự báo (84%) & chạy Stress Test biến động giá nhiên liệu Jet A1 (+15%).",
+            isCorrect: true,
+            feedback: "Cấu trúc Airline Economics cực kỳ gọn, chuẩn và thực chiến!"
+          },
+          {
+            label: "Phỏng vấn khách du lịch xem họ có thích ăn mì gói trên máy bay không.",
+            isCorrect: false,
+            feedback: "Quá chi tiết sản phẩm phụ trước khi biết tuyến bay có hòa vốn hay không."
+          },
+          {
+            label: "Tính lại toàn bộ vốn hóa thị trường của các sân bay Đài Loan.",
+            isCorrect: false,
+            feedback: "Không liên quan tới tuyến SGN–TPE."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bộ dữ liệu nào giúp bạn giải mã vì sao ban Kế hoạch tưởng cần tới 93.75% ghế, trong khi đường bay thực chất có lãi?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách tất cả các hãng taxi đứng đón ngoài sân bay Tân Sơn Nhất.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ tính BELF của chuyến bay."
+          },
+          {
+            label: "Xin bảng bóc tách Chi phí tăng thêm/chuyến (nhiên liệu, sân bay, tổ bay), doanh thu trên mỗi hành khách gồm Base Fare + Ancillary, dự báo Load Factor và Stress Test giá xăng.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 cho thấy tác động xoay chuyển cục diện của 0.40M Ancillary trên tàu bay nhàn rỗi."
+          },
+          {
+            label: "Xin lịch sử giá cổ phiếu Boeing 10 năm qua.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Tàu bay là A321 và không ảnh hưởng tới biến phí từng chuyến bay."
+          },
+          {
+            label: "Xin kích thước vali xách tay tiêu chuẩn tại châu Âu.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không giúp tính toán BELF."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & 2, các chỉ số Break-even Load Factor (BELF) chính xác và mức độ nhạy với giá dầu là gì?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Hệ số Lấp đầy Hòa vốn (BELF %) vs Dự báo Thực tế",
+          unit: "% Ghế",
+          labels: ["BELF Vé gốc (93.8%)", "BELF LCC + Ancillary (75%)", "BELF Xăng +15% (81%)", "LF Dự báo (84%)"],
+          series: [
+            { name: "Load Factor (%)", data: [93.75, 75.0, 81.0, 84.0] }
+          ]
+        },
+        choices: [
+          {
+            label: "BELF chỉ có 60% ngay cả khi không bán hành lý ký gửi.",
+            isCorrect: false,
+            feedback: "300M / 1.60M = 187.5 khách / 200 ghế = 93.75%, hoàn toàn không phải 60%!"
+          },
+          {
+            label: "Chỉ tính vé gốc (1.60M) đòi hỏi BELF bất khả thi 93.75% (187.5/200 ghế). Nhưng khi cộng +0.40M Ancillary (2.00M/khách), BELF hạ xuống 75.0% (150 ghế) -> Tại dự báo 84% LF (168 khách), mỗi chuyến lãi +36 triệu (~+25.9 tỷ/năm từ tàu bay nhàn rỗi). Nếu giá Jet A1 tăng +15% (chi phí 324M), BELF nâng lên 81.0%.",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn chỉnh tuyệt đối! Mọi con số 93.75%, 75.0%, +36M/chuyến và 81.0% khi xăng +15% đều chính xác 100%."
+          },
+          {
+            label: "Khi giá xăng tăng +15%, tổng chi phí tăng lên 345M và BELF vọt qua 90%.",
+            isCorrect: false,
+            feedback: "Kiểm tra lại: 15% chỉ tính trên phần Nhiên liệu 160M (= +24M -> 324M), chứ không nhân +15% lên cả phí sân bay & tổ bay! 324M / 2.00M = 162 ghế = 81.0%."
+          },
+          {
+            label: "Lãi mỗi chuyến ở LF 84% là +72 triệu VND một chiều.",
+            isCorrect: false,
+            feedback: "36 triệu là cho 1 chiều (168×2.00 - 300 = +36M); 72 triệu là cho cả cặp khứ hồi!"
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đắt giá trình Ban điều hành SkyViet?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Bác bỏ tuyến bay vì nhìn vé gốc 1.60M (BELF 93.75%) là rơi vào bẫy kế toán hàng không truyền thống; với tàu bay nhàn rỗi đêm + doanh thu phụ trợ 20% (2.00M/khách), BELF thực tế chỉ còn 75.0% giúp sinh +25.9 tỷ/năm — nhưng cần phòng vệ trước độ nhạy giá dầu (+15% kéo BELF lên 81%).",
+            isCorrect: true,
+            feedback: "Tóm tắt rất bản lĩnh: nắm vững bản chất kinh tế LCC và cảnh báo rủi ro nhạy cảm giá xăng."
+          },
+          {
+            label: "Mua thêm 2 máy bay A321 mới tinh để chuyên bay chuyến đêm TP.HCM – Đài Bắc.",
+            isCorrect: false,
+            feedback: "Mua tàu bay mới phát sinh định phí thuê/khấu hao cực lớn, phá vỡ hoàn toàn bài toán chi phí tăng thêm 300M."
+          },
+          {
+            label: "Cấm hành khách mang hành lý để tiết kiệm nhiên liệu và nâng vé lên 3 triệu.",
+            isCorrect: false,
+            feedback: "Hành lý ký gửi (Ancillary) chính là thứ kéo BELF từ 93.75% xuống 75.0%, đồng thời vé 3 triệu mất sức cạnh tranh trên đường bay đêm."
+          },
+          {
+            label: "Chỉ bay 1 tuần 1 chuyến cho đỡ tốn tiền sân bay.",
+            isCorrect: false,
+            feedback: "Tần suất quá thấp không giữ được khách công vụ/lao động thường xuyên và khó đàm phán slot cố định."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Khuyến nghị vận hành & quản trị rủi ro tuyến bay SGN–TPE?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Từ chối mở đường bay và tiếp tục để 2 tàu bay A321 đỗ bãi qua đêm.",
+            isCorrect: false,
+            feedback: "Bỏ phí +25.9 tỷ/năm lợi nhuận đóng góp tăng thêm từ tài sản cố định đang nằm im."
+          },
+          {
+            label: "(1) Chấp thuận mở tuyến bay đêm SGN–TPE (BELF 75% vs dự báo 84% -> +36M/chuyến); (2) Đẩy gói bán kèm hành lý 20–30kg + chọn chỗ hướng tới nhóm lao động/du lịch Đài Loan để nâng Ancillary từ 0.40M lên >= 0.50M (hạ tiếp BELF về ~71.4%); (3) Ký hợp đồng bao tiêu 25% ghế mùa thấp điểm với các công ty du lịch/xuất khẩu lao động + đặt cơ chế Stop-Loss nếu LF 3 tháng liên tiếp <78% hoặc giá dầu tăng >20%.",
+            isCorrect: true,
+            feedback: "Hoàn hảo: tối đa hóa Utilization, đẩy Ancillary tăng thêm biên an toàn, bao tiêu mùa thấp điểm và khóa rủi ro Stop-Loss."
+          },
+          {
+            label: "Bán toàn bộ ghế ở mức giá 1.00 triệu để chắc chắn đạt 100% Load Factor.",
+            isCorrect: false,
+            feedback: "Kể cả đầy 200 ghế (1.40M tổng thu/khách), 200 × 1.40M = 280M vẫn lỗ -20M/chuyến!"
+          },
+          {
+            label: "Chuyển sang dùng máy bay nhỏ 50 chỗ để giảm chi phí nhiên liệu.",
+            isCorrect: false,
+            feedback: "Chi phí thuê thêm dòng máy bay khác (mất tính đồng bộ đội tàu A321 của LCC) phá vỡ kinh tế bảo dưỡng."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Phê duyệt mở đường bay đêm SGN–TPE tận dụng tàu bay nhàn rỗi (BELF 75.0% khi tính đủ Ancillary vs LF dự báo 84% -> +25.9 tỷ/năm), kết hợp đẩy Ancillary >=0.50M, bao tiêu 25% ghế với đối tác du lịch/lao động và đặt ngưỡng Stop-Loss giá dầu.",
+      reasoning: [
+        "Nếu chỉ nhìn vé gốc 1.60M, BELF = 300M / 1.60M = 187.5 ghế (93.75%) bất khả thi; nhưng LCC có +0.40M Ancillary (hành lý/chỗ/ăn) nâng thu/khách lên 2.00M -> BELF chỉ còn 150 ghế = 75.0%.",
+        "Tàu bay đang nằm bãi qua đêm nên không đội định phí thuê tàu; ở 84% LF (168 khách), mỗi chuyến đóng góp +36 triệu (+72M khứ hồi ~ 25.9 tỷ/năm).",
+        "Stress Test +15% giá xăng Jet A1 (+24M trên nền 160M xăng -> tổng 324M) đẩy BELF lên 81.0%, chỉ còn biên an toàn 3 điểm % so với 84% nên cần tăng Ancillary & hợp đồng bao tiêu."
+      ],
+      risks: [
+        "Sức cạnh tranh giá thấp điểm mùa tháng 9–11 kéo LF xuống dưới 78%: ký cam kết block-seat 25% với công ty xuất khẩu lao động & lữ hành từ trước.",
+        "Giá nhiên liệu tăng sốc >20%: dùng cơ chế phụ phí nhiên liệu (nếu cạnh tranh cho phép) hoặc rà soát cắt tần suất khung ngày giữa tuần (Thứ 3–4)."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Aviation LCC Economics: Break-even Load Factor (Base Fare vs Total Revenue w/ Ancillary), Sunk Aircraft Lease vs Incremental Utilization & Fuel Sensitivity.",
+      commonTrap: "Loại bỏ tuyến bay vì nhẩm BELF theo mỗi Base Fare (93.75%), hoặc nhân +15% cú sốc giá xăng lên toàn bộ chi phí 300M thay vì chỉ phần nhiên liệu 160M.",
+      whyAlternativesFail: "Để tàu bay nằm không mất cơ hội +25.9 tỷ/năm; ngược lại mua tàu bay mới hoặc giảm giá vé trơn xuống 1.0M đều dẫn đến lỗ ròng."
+    }
+  },
+  {
+    id: "fin-11",
+    code: "FIN-11",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "FMCG / Commercial Brand P&L",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "PureCare — Xây dựng Brand P&L 3 năm: API Index, Trade Term & Front-loaded A&P",
+    hook: "Quên trừ Trade Term theo kênh hoặc cắt A&P năm đầu để ép 'có lãi ngay Năm 1' sẽ làm sai lệch hoàn toàn Brand P&L.",
+    prompt: "Hãng FMCG PureCare tung dòng sữa rửa mặt mới. Đối thủ dẫn đầu bán lẻ (chưa VAT) 200,000đ/tuýp; PureCare chọn chỉ số giá API = 90 (RSP = 180,000đ/tuýp) bán qua 3 kênh: Modern Trade (50% sản lượng, Trade Term 26%), E-commerce (25%, Trade Term 18%) và General Trade (25%, Trade Term 10%). Giá vốn COGS = 54,000đ/tuýp; chi phí bán hàng & vận chuyển biến đổi = 18,000đ/tuýp. Ngân sách A&P đổ nặng năm ra mắt (Front-loaded): Năm 1 = 34.8 tỷ, Năm 2 = 22.4 tỷ, Năm 3 = 20.8 tỷ cho sản lượng [400k, 700k, 900k] tuýp. Thuế TNDN 20% (tính riêng từng năm có EBIT dương, bỏ qua chuyển lỗ). Hãy lập Brand P&L 3 năm và đánh giá ROI.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Cầu giá bán lẻ (RSP via API) -> Doanh thu thuần (NTO) & Biên đóng góp",
+        headers: ["Khoản mục (đồng / tuýp)", "Giá trị / Công thức", "Tỷ lệ / Ghi chú"],
+        rows: [
+          ["Giá bán lẻ PureCare (API = 90 vs 200k)", "180,000đ", "180k / 200k = API Index 90"],
+          ["Trade Term gia quyền 3 kênh", "(50%×26%) + (25%×18%) + (25%×10%) = 20.0%", "MT chiết khấu cao nhất (26%)"],
+          ["Doanh thu thuần NSX (NTO / tuýp)", "180,000 × (1 - 20%) = 144,000đ", "Không bao giờ lấy RSP nhân thẳng ra doanh thu!"],
+          ["COGS & Gross Profit / tuýp", "144k - 54k = 90,000đ", "Gross Margin = 62.5% trên NTO"],
+          ["Sales & Logistics trừ tiếp (-18k)", "90k - 18k = 72,000đ / tuýp", "Đóng góp trước A&P = 50.0% NTO!"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Brand P&L 3 năm (Tỷ VND) & Kịch bản Cắt A&P Năm 1",
+        headers: ["Chỉ tiêu (Tỷ VND)", "Năm 1 (400k)", "Năm 2 (700k)", "Năm 3 (900k)", "Tổng 3 năm (2.0M)"],
+        rows: [
+          ["Doanh thu thuần (NTO @144k)", "57.6", "100.8", "129.6", "288.0"],
+          ["Đóng góp trước A&P (@72k/tuýp)", "28.8", "50.4", "64.8", "144.0"],
+          ["Ngân sách A&P (Front-loaded)", "-34.8", "-22.4", "-20.8", "-78.0"],
+          ["EBIT Thương hiệu", "-6.0 (Lỗ đầu tư)", "+28.0", "+44.0", "+66.0"],
+          ["Thuế TNDN 20% & NOP 3 năm", "0.0 -> NOP -6.0", "-5.6 -> NOP +22.4", "-8.8 -> NOP +35.2", "Lũy kế NOP = +51.6 tỷ (ROI 66.2%)"]
+        ],
+        note: "Nếu ép cắt A&P Năm 1 xuống 26 tỷ để 'lãi +2.8 tỷ năm đầu', nhận diện sụt khiến sản lượng Y2-Y3 tụt 40% -> Tổng NOP 3 năm rơi xuống dưới 25 tỷ!"
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify thương mại & kế toán đầu tiên khi lập Brand P&L ngành FMCG?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận giá bán lẻ (RSP) có tính chưa VAT không, toàn bộ Trade Term kênh MT/E-com/GT được trừ thẳng khỏi giá niêm yết để tính Doanh thu thuần (NTO), và ban lãnh đạo chấp nhận lỗ năm đầu theo chuẩn đầu tư A&P đa năm.",
+            isCorrect: true,
+            feedback: "Chuẩn FMCG Commercial Finance (Unilever/P&G)! Khẳng định RSP -> Trade Term -> NTO và khung thời gian đánh giá 3 năm ngay từ đầu."
+          },
+          {
+            label: "Hỏi màu sắc bao bì tuýp sữa rửa mặt có in tiếng Anh không.",
+            isCorrect: false,
+            feedback: "Không thuộc tham số tài chính Brand P&L."
+          },
+          {
+            label: "Hỏi số lượng nhân viên lễ tân ở nhà máy sản xuất.",
+            isCorrect: false,
+            feedback: "Chi phí gián tiếp nhà máy đã phân bổ vào COGS 54,000đ/tuýp."
+          },
+          {
+            label: "Hỏi tổng tài sản của công ty đối thủ.",
+            isCorrect: false,
+            feedback: "Với định giá API, chỉ cần RSP dẫn đầu (200k) của đối thủ."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Thứ tự thác đổ (Brand P&L Waterfall) chuẩn xác từ thị trường bán lẻ về Lợi nhuận ròng 3 năm?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Lấy Sản lượng × Giá bán lẻ (180k) trừ luôn A&P.",
+            isCorrect: false,
+            feedback: "Lỗi nặng: quên trừ 20% Trade Term cho nhà phân phối/siêu thị, quên COGS 54k, quên Sales/Logistics 18k và quên thuế TNDN 20%."
+          },
+          {
+            label: "(1) Competitor RSP × API Index -> PureCare RSP; (2) Trừ Trade Term gia quyền theo kênh (MT/E-com/GT) -> NTO/đơn vị; (3) Trừ COGS & Sales/Logistics -> Đóng góp trước A&P; (4) Nhân sản lượng 3 năm trừ Front-loaded A&P -> EBIT -> Thuế 20% -> NOP lũy kế & Marketing ROI (NOP / A&P).",
+            isCorrect: true,
+            feedback: "Thác đổ chuẩn mực tuyệt đối của Brand Finance FMCG!"
+          },
+          {
+            label: "Chỉ cộng tổng Doanh thu NTO 3 năm rồi chia cho 3 để xem tốc độ tăng trưởng.",
+            isCorrect: false,
+            feedback: "Thiếu toàn bộ cấu trúc chi phí biến đổi, A&P và lợi nhuận sau thuế."
+          },
+          {
+            label: "Lấy trung bình cộng giản đơn Trade Term (26%+18%+10%)/3 = 18%.",
+            isCorrect: false,
+            feedback: "Sai phương pháp: phải lấy trung bình GIA QUYỀN theo tỷ trọng kênh (50% MT, 25% E-com, 25% GT)!"
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần xin những thông số nào để điền đầy đủ bảng Brand P&L 3 năm và đánh giá chiến lược đầu tư A&P?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách tất cả tiệm tạp hóa tại 63 tỉnh thành.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không cần chi tiết danh bạ cửa hàng để lập mô hình Brand P&L."
+          },
+          {
+            label: "Xin giá đối thủ & chỉ số API, cơ cấu sản lượng & Trade Term 3 kênh, giá thành COGS/Sales, và lịch sản lượng kèm ngân sách A&P 3 năm + tác động nếu cắt A&P năm đầu.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Tuyệt vời! Exhibit 1 & Exhibit 2 chứa đủ toàn bộ dữ liệu tính chính xác NTO 144k và NOP +51.6 tỷ."
+          },
+          {
+            label: "Xin hóa đơn tiền nước của dây chuyền chiết rót tuýp.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Đã nằm trong COGS 54,000đ/tuýp."
+          },
+          {
+            label: "Xin số lượng bài đăng Facebook năm ngoái của hãng.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ tính NOP và ROI 3 năm."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, giá NTO/tuýp, Brand EBIT từng năm và Lũy kế NOP / Marketing ROI 3 năm là bao nhiêu?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "PureCare Brand P&L 3 năm (Tỷ VND): Đóng góp sau Sales, A&P & NOP",
+          unit: "tỷ VND",
+          labels: ["Năm 1 EBIT (-6B)", "Năm 2 NOP (+22.4B)", "Năm 3 NOP (+35.2B)", "Tổng NOP 3 năm (+51.6B)"],
+          series: [
+            { name: "Tỷ VND", data: [-6.0, 22.4, 35.2, 51.6] }
+          ]
+        },
+        choices: [
+          {
+            label: "NTO = 144k/tuýp, nhưng tổng NOP 3 năm chỉ khoảng +20 tỷ vì Năm 1 lỗ quá nặng.",
+            isCorrect: false,
+            feedback: "Kiểm tra lại: Năm 2 (+22.4B) + Năm 3 (+35.2B) trừ Năm 1 (-6.0B) = +51.6 tỷ NOP (ROI 51.6 / 78.0 = 66.2%!)."
+          },
+          {
+            label: "Trade Term gia quyền = 20.0% -> NTO = 144k/tuýp, đóng góp trước A&P = 72k/tuýp (50% NTO). Brand P&L đạt EBIT = [-6.0B, +28.0B, +44.0B]; sau thuế 20% ra NOP = [-6.0B, +22.4B, +35.2B] -> Lũy kế 3 năm đạt +51.6 tỷ NOP trên 78.0 tỷ A&P (ROI = 66.2%).",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn chỉnh từng con số từ tỷ trọng kênh 20.0%, NTO 144k, 72k/tuýp cho tới +51.6 tỷ NOP (66.2% ROI)!"
+          },
+          {
+            label: "Lấy RSP 180k trừ COGS 54k trừ Sales 18k ra đóng góp 108k/tuýp -> tổng NOP > 100 tỷ.",
+            isCorrect: false,
+            feedback: "Sai lầm kinh điển trong FMCG! Bạn quên trừ 20% Trade Term (= 36k/tuýp trả chiết khấu cho siêu thị/sàn/đại lý)!"
+          },
+          {
+            label: "Trade Term trung bình cộng là 18%, NTO = 147.6k/tuýp.",
+            isCorrect: false,
+            feedback: "MT chiếm tới 50% sản lượng với Trade Term 26%, nên gia quyền đúng phải là 20.0% (0.5×26 + 0.25×18 + 0.25×10 = 20.0%)."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis bảo vệ ngân sách Front-loaded A&P 34.8 tỷ Năm 1 trước câu hỏi 'tại sao năm đầu lại âm -6 tỷ?'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Khoản âm -6.0 tỷ ở Năm 1 là khoản đầu tư xây nhận diện & thử dùng có chủ đích (Front-loaded A&P), giúp đẩy sản lượng gấp 2.25x lên 900k tuýp ở Năm 3 và sinh tổng +51.6 tỷ NOP sau thuế trong 3 năm (ROI 66.2%); cắt A&P năm đầu để ép hòa vốn sớm sẽ làm gãy đà tăng trưởng Năm 2–3.",
+            isCorrect: true,
+            feedback: "Trả lời chuẩn phong thái Brand Finance Manager: nhìn theo vòng đời 3 năm thay vì tối ưu ngắn hạn Năm 1."
+          },
+          {
+            label: "Đề nghị nâng giá bán lẻ lên 250k/tuýp (API = 125) cho năm đầu có lãi ngay.",
+            isCorrect: false,
+            feedback: "Nhãn hàng mới định giá đắt hơn đối thủ dẫn đầu 25% mà chưa có độ nhận diện sẽ không đạt nổi sản lượng 400k–900k tuýp."
+          },
+          {
+            label: "Bỏ hoàn toàn kênh Modern Trade vì Trade Term tới 26%, chỉ bán ở General Trade.",
+            isCorrect: false,
+            feedback: "Bỏ MT mất 50% quy mô sản lượng và khả năng xây uy tín hình ảnh thương hiệu mỹ phẩm."
+          },
+          {
+            label: "Giấu khoản chi 34.8 tỷ A&P vào tài sản cố định dài hạn 10 năm cho Năm 1 thành lãi.",
+            isCorrect: false,
+            feedback: "Vi phạm chuẩn mực kế toán VAS/IFRS: chi phí quảng cáo tiếp thị phải ghi nhận chi phí trong kỳ."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Khuyến nghị phê duyệt & các điều kiện kiểm soát thương mại cho chiến dịch tung PureCare?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Cắt giảm A&P Năm 1 xuống còn 26.0 tỷ để báo cáo P&L năm đầu lãi dương +2.8 tỷ.",
+            isCorrect: false,
+            feedback: "Thiếu đầu tư nhận diện năm đầu làm sụp đổ phễu tái mua, kéo tụt NOP lũy kế 3 năm xuống dưới 25 tỷ."
+          },
+          {
+            label: "Phê duyệt chiến lược tung hàng API=90 & Front-loaded A&P (lũy kế 3 năm +51.6 tỷ NOP, ROI 66.2%) kèm 3 rào chắn quản trị: (1) Khóa trần Trade Term MT <= 26% (ưu tiên dồn tăng trưởng E-com 18% & GT 10% để giữ NTO >= 144k); (2) Chia giải ngân A&P 34.8 tỷ theo cổng kiểm soát độ phủ điểm bán & tỷ lệ mua lại >=35% sau 6 tháng; (3) Đàm phán chốt giá nguyên liệu bao bì cho lô Năm 2 bảo vệ COGS 54k.",
+            isCorrect: true,
+            feedback: "Khuyến nghị quá xuất sắc: dung hòa giữa sự táo bạo tăng trưởng thương hiệu và kỷ luật kiểm soát Trade Term/Stage-gate!"
+          },
+          {
+            label: "Tăng Trade Term lên 40% ở cả 3 kênh để nhân viên siêu thị đẩy hàng thay cho quảng cáo A&P.",
+            isCorrect: false,
+            feedback: "Trade Term 40% đẩy NTO rơi xuống còn 108k (CM trước A&P chỉ còn 36k — cắt đôi lợi nhuận gộp) mà khách hàng cuối vẫn không biết tới thương hiệu."
+          },
+          {
+            label: "Chỉ sản xuất 100k tuýp/năm và không chi đồng nào cho A&P.",
+            isCorrect: false,
+            feedback: "Không tạo được quy mô thương hiệu."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Phê duyệt đầu tư Front-loaded A&P (34.8 tỷ Năm 1) ở định vị giá API=90 để đạt +51.6 tỷ NOP lũy kế 3 năm (ROI 66.2%), đi kèm khóa trần Trade Term MT <= 26% và chia cổng giải ngân A&P theo milestone tỷ lệ tái mua.",
+      reasoning: [
+        "Từ RSP 180k, trừ Trade Term gia quyền 20.0% (50% MT×26% + 25% Ecom×18% + 25% GT×10%) cho NTO = 144k/tuýp; sau COGS (54k) và Sales/Log (18k) còn Đóng góp trước A&P = 72k/tuýp (50% NTO).",
+        "Theo đà sản lượng [400k, 700k, 900k], Đóng góp đạt [28.8B, 50.4B, 64.8B] -> trừ A&P [34.8B, 22.4B, 20.8B] ra EBIT [-6.0B, +28.0B, +44.0B] -> Sau thuế 20% đạt NOP = +51.6 tỷ VND (ROI 66.2% trên 78B A&P).",
+        "Cắt A&P Năm 1 để ép lãi ngắn hạn sẽ làm gãy độ nhận diện và sản lượng Năm 2–3."
+      ],
+      risks: [
+        "Siêu thị MT đòi tăng phí trưng bày/chiết khấu vượt 26%: thiết kế SKU kích cỡ/bundle riêng cho kênh E-com (18%) & GT (10%) giữ Trade Term tổng không vượt 20%.",
+        "Hiệu quả chuyển đổi chiến dịch A&P Năm 1 thấp hơn kỳ vọng: áp Stage-gate giữ lại 35% ngân sách A&P nửa cuối Năm 1 gắn với KPI phân phối & repeat rate."
+      ]
+    },
+    intentReveal: {
+      skillTested: "FMCG Brand P&L Waterfall (API -> RSP -> Channel-Weighted Trade Term -> NTO -> Front-loaded A&P -> NOP ROI).",
+      commonTrap: "Nhầm RSP với Doanh thu NSX (quên trừ Trade Term), lấy trung bình cộng Trade Term 18% thay vì gia quyền 20%, hoặc đòi cắt A&P năm đầu để ép EBIT dương ngay Năm 1.",
+      whyAlternativesFail: "Ép Năm 1 dương bằng cách cắt A&P phá hủy tăng trưởng Năm 2–3; còn buông lỏng Trade Term lên 40% triệt tiêu hẳn biên lợi nhuận NSX."
+    }
+  },
+  {
+    id: "fin-12",
+    code: "FIN-12",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Tập đoàn Đa ngành / Portfolio Divestiture",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "VinaGroup Holdings — Thoái vốn mảng doanh thu 50% nhưng phá hủy giá trị (EVA & SOTP)",
+    hook: "Unit C đóng góp 50% doanh thu (1,200 tỷ) và vẫn có lãi kế toán +60 tỷ NOPAT, nhưng CEO có biết nó đang đốt -40 tỷ giá trị kinh tế mỗi năm?",
+    prompt: "Tập đoàn đa ngành VinaGroup Holdings (WACC = 10.0%) có tổng doanh thu 2,400 tỷ và NOPAT 210 tỷ, đang giao dịch ở bội số chiết khấu tập đoàn 8.5x EV/NOPAT = 1,785 tỷ VND. Gồm 3 mảng: Unit A (Cloud: DT 400B, NOPAT 80B, Vốn đầu tư IC 400B -> định giá độc lập 12x = 960B); Unit B (Logistics: DT 800B, NOPAT 70B, IC 500B -> 10x = 700B); Unit C (Vật liệu cũ: DT 1,200B = 50% tập đoàn, NOPAT 60B, IC 1,000B). Một nhà đầu tư trả mua đứt Unit C giá 650 tỷ tiền mặt. Tuy nhiên CEO phản đối vì 'Unit C đóng góp nửa doanh thu và vẫn lãi +60 tỷ!', ngoài ra bán Unit C sẽ làm lộ ra 20 tỷ/năm chi phí trụ sở kẹt lại (Stranded Overhead sau thuế). Hãy phân tích ROIC/EVA, Stranded Overhead & SOTP.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Đánh giá Hiệu quả Sử dụng Vốn (ROIC vs WACC 10%) & Giá trị kinh tế tăng thêm EVA",
+        headers: ["Mảng kinh doanh", "Doanh thu / IC", "NOPAT / ROIC", "EVA = (ROIC - 10%) × IC", "Định giá độc lập SOTP"],
+        rows: [
+          ["Unit A (Cloud / Tech)", "400B / 400B", "80B / 20.0% (>10%)", "+40 tỷ / năm", "12x NOPAT = 960 tỷ"],
+          ["Unit B (Logistics)", "800B / 500B", "70B / 14.0% (>10%)", "+20 tỷ / năm", "10x NOPAT = 700 tỷ"],
+          ["Unit C (Vật liệu cũ)", "1,200B / 1,000B", "60B / 6.0% (<10%!)", "-40 tỷ / năm (PHÁ HỦY!)", "Giá chào mua = 650 tỷ cash"],
+          ["Tổng Tập đoàn hiện tại", "2,400B / 1,900B", "210B / 11.1%", "+20 tỷ (bị Unit C kéo tụt!)", "Định giá 8.5x = 1,785 tỷ"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Cầu giá trị SOTP & Xử lý Stranded Overhead sau khi bán Unit C",
+        headers: ["Thành phần Sum-of-the-Parts (SOTP)", "Giá trị (Tỷ VND)", "Ghi chú tái cấu trúc"],
+        rows: [
+          ["Unit A & Unit B định giá độc lập (Pure-play)", "960 + 700 = 1,660 tỷ", "Xóa chiết khấu tập đoàn đa ngành"],
+          ["(+) Tiền mặt thu về từ bán Unit C", "+650 tỷ", "Chưa kể dùng tái đầu tư vào Unit A (ROIC 20%)"],
+          ["(-) PV Stranded Overhead nếu cắt từ 20B -> 5B/năm", "-50 tỷ (= 5B / 10%)", "Bắt buộc tái cấu trúc HQ trong 12T (nếu không cắt sẽ mất -200B!)"],
+          ["Tổng SOTP hậu thoái vốn vs Hiện tại", "2,260 tỷ vs 1,785 tỷ", "Tăng giá trị cổ đông +475 tỷ (+26.6%)!"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify cốt lõi của chiến lược danh mục đầu tư giúp phá bỏ tư duy 'bám doanh thu 50%' của CEO?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận mục tiêu HĐQT là tối đa hóa Giá trị Kinh tế tăng thêm (EVA) và Vốn hóa cổ đông (SOTP) vượt chi phí vốn WACC 10%, thay vì duy trì quy mô doanh thu danh nghĩa 2,400 tỷ; đồng thời làm rõ phần chi phí tập đoàn kẹt lại (Stranded Overhead) có thể tái cấu trúc cắt giảm không.",
+            isCorrect: true,
+            feedback: "Chuẩn mực Corporate Strategy Finance (BCG/McKinsey Portfolio Strategy)! Chỉ ra ngay thước đo thật là ROIC vs WACC và xử lý Stranded Overhead."
+          },
+          {
+            label: "Hỏi năm thành lập của nhà máy gạch đá Unit C.",
+            isCorrect: false,
+            feedback: "Lịch sử không thay đổi bài toán phân bổ 1,000 tỷ vốn hiện tại."
+          },
+          {
+            label: "Hỏi trụ sở tập đoàn đặt ở quận nào.",
+            isCorrect: false,
+            feedback: "Không quyết định EVA và định giá SOTP."
+          },
+          {
+            label: "Hỏi liệu đối tác mua Unit C có đổi tên thương hiệu không.",
+            isCorrect: false,
+            feedback: "Không phải yếu tố định giá chính của thương vụ thoái vốn."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung đánh giá Portfolio Divestiture chuẩn M&A Tập đoàn gồm 3 bước nào?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Lập bảng so sánh Doanh thu từng mảng — mảng nào lớn nhất (1,200 tỷ) thì tuyệt đối không bán.",
+            isCorrect: false,
+            feedback: "Rơi thẳng vào bẫy 'Doanh thu lớn = Mảng tốt' bất chấp ROIC dưới WACC."
+          },
+          {
+            label: "(1) Đo lường Tạo hay Phá hủy giá trị bằng ROIC vs WACC & EVA từng đơn vị; (2) Kiểm tra tác động Stranded Overhead khi tách bán Unit C; (3) Định giá Sum-of-the-Parts (SOTP) hậu thoái vốn và kế hoạch tái phân bổ 650 tỷ tiền mặt.",
+            isCorrect: true,
+            feedback: "Khung đánh giá Portfolio Review đẳng cấp Partner tư vấn!"
+          },
+          {
+            label: "Chỉ lấy giá bán 650 tỷ chia cho doanh thu 1,200 tỷ rồi kết luận bán bị lỗ.",
+            isCorrect: false,
+            feedback: "Định giá theo giá trị dòng tiền kinh tế & tài sản vốn (IC 1,000B chỉ sinh 6% ROIC), không thể lấy EV/Sales thô giữa các ngành biên khác nhau."
+          },
+          {
+            label: "Tính xem nếu cắt giảm cổ tức của cổ đông thì giữ Unit C có sao không.",
+            isCorrect: false,
+            feedback: "Không giải quyết nguyên nhân gốc phá hủy -40 tỷ EVA/năm trên 1,000 tỷ vốn bị chôn."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần yêu cầu dữ liệu tài chính nào để chứng minh với CEO rằng giữ Unit C đang làm cổ đông nghèo đi?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin số lượng nhân viên hành chính của từng công ty con trong 10 năm qua.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chưa đủ để tính ROIC, EVA và SOTP."
+          },
+          {
+            label: "Xin Doanh thu, NOPAT, Vốn đầu tư (Invested Capital) & Bội số định giá độc lập của 3 mảng (đối chiếu WACC 10%), kèm giá chào mua 650 tỷ và cấu trúc Stranded Corporate Overhead.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 phơi bày sự thật: Unit C đang đốt -40 tỷ EVA/năm và kìm hãm tới +475 tỷ SOTP."
+          },
+          {
+            label: "Xin hợp đồng vận tải biển nội địa của Unit B.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ bài toán thoái vốn Unit C."
+          },
+          {
+            label: "Xin báo cáo chi phí tiếp khách của Ban giám đốc.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Quá nhỏ nhặt so với 1,000 tỷ vốn đầu tư."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, tính EVA của Unit C và giá trị tăng thêm SOTP ròng nếu bán Unit C & cắt Stranded Overhead xuống còn 5 tỷ/năm?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "EVA từng mảng (Tỷ VND/năm) & Bước nhảy Định giá SOTP (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["Unit A EVA (+40B)", "Unit B EVA (+20B)", "Unit C EVA (-40B)", "EV Hiện tại (1785B)", "SOTP Mới (2260B)"],
+          series: [
+            { name: "Tỷ VND", data: [40, 20, -40, 1785, 2260] }
+          ]
+        },
+        choices: [
+          {
+            label: "Unit C vẫn tạo ra +60 tỷ NOPAT (ROIC 6%) nên EVA là +60 tỷ/năm — bán đi sẽ mất lợi nhuận.",
+            isCorrect: false,
+            feedback: "Lỗ hổng lớn nhất về Lợi nhuận Kế toán vs Lợi nhuận Kinh tế (EVA): chôn 1,000 tỷ vốn có chi phí vốn 10% tốn 100 tỷ/năm, chỉ thu về 60 tỷ -> EVA = (6% - 10%) × 1,000 = -40 tỷ/năm!"
+          },
+          {
+            label: "Unit C có ROIC chỉ 6.0% (< WACC 10%) -> Phá hủy EVA = -40 tỷ/năm dù lãi kế toán +60 tỷ và chiếm 50% doanh thu! Bán Unit C giá 650 tỷ kèm cắt Stranded Overhead từ 20 tỷ xuống <=5 tỷ/năm (PV -50 tỷ) giúp SOTP Pure-Play (960 + 700 + 650 - 50) đạt 2,260 tỷ vs 1,785 tỷ hiện tại -> Tăng giá trị cổ đông tới +475 tỷ (+26.6%).",
+            isCorrect: true,
+            feedback: "Xuất sắc 100%! Phân biệt hoàn hảo giữa lợi nhuận kế toán vs EVA, đồng thời định lượng chuẩn xác Stranded Overhead (PV 50B) và Pure-Play SOTP Uplift (+475 tỷ = +26.6%)."
+          },
+          {
+            label: "SOTP sau bán chỉ là 960 + 700 = 1,660 tỷ, thấp hơn 1,785 tỷ hiện tại nên không nên bán.",
+            isCorrect: false,
+            feedback: "Bạn quên cộng +650 tỷ tiền mặt thu về từ người mua Unit C!"
+          },
+          {
+            label: "Không cần cắt 20 tỷ Stranded Overhead vì chi phí trụ sở không ảnh hưởng tới SOTP.",
+            isCorrect: false,
+            feedback: "20 tỷ Stranded Overhead nếu để nguyên không cắt sẽ bị định giá âm -20 / 10% = -200 tỷ trong SOTP (triệt tiêu một phần lớn lợi ích thương vụ)!"
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đanh thép nhất giúp thay đổi tư duy CEO về 'Lãi kế toán dương vs Phá hủy giá trị kinh tế'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Doanh thu 1,200 tỷ và lãi kế toán +60 tỷ của Unit C là ảo giác 'size over value': thực chất mảng này chôn 1,000 tỷ vốn ở suất sinh lời 6% dưới WACC 10%, phá hủy -40 tỷ EVA/năm và buộc cả tập đoàn chịu chiết khấu 8.5x. Thoái vốn giá 650 tỷ + tinh gọn Stranded Overhead giải phóng ngay +475 tỷ giá trị (+26.6%).",
+            isCorrect: true,
+            feedback: "Lập luận sắc bén bậc nhất của tư vấn chiến lược cấp HĐQT!"
+          },
+          {
+            label: "Giữ nguyên Unit C và chỉ vay thêm nợ cho Unit C để giảm vốn chủ sở hữu.",
+            isCorrect: false,
+            feedback: "Hiệu quả tài sản gốc (ROIC trên Invested Capital 1,000B = 6%) không tự cải thiện nhờ đòn bẩy nợ."
+          },
+          {
+            label: "Bán luôn Unit A (Cloud) lấy 960 tỷ về nuôi Unit C cho doanh thu vượt 3,000 tỷ.",
+            isCorrect: false,
+            feedback: "Tự sát chiến lược: bán gà đẻ trứng vàng ROIC 20% để bơm tiền vào mảng ROIC 6%."
+          },
+          {
+            label: "Đặt giá chào bán Unit C tối thiểu 1,500 tỷ và từ chối mọi thương lượng.",
+            isCorrect: false,
+            feedback: "Tài sản ROIC 6% (<WACC 10%) không người mua lý trí nào trả 1.5x Invested Capital; giá 650 tỷ (~10.8x NOPAT) đã là mức giá rất tốt để thoát vốn!"
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Khuyến nghị Quyết định Thoái vốn & Tái phân bổ Vốn (Capital Allocation) trình HĐQT VinaGroup Holdings?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Từ chối bán Unit C để bảo toàn vị thế tập đoàn doanh thu 2,400 tỷ đồng.",
+            isCorrect: false,
+            feedback: "Tiếp tục đánh mất -40 tỷ EVA/năm và kẹt ở định giá 1,785 tỷ."
+          },
+          {
+            label: "(1) Chấp thuận thoái vốn Unit C ở mức giá 650 tỷ (~10.8x NOPAT của mảng ROIC 6%); (2) Khởi động song song chương trình cắt giảm >=75% Stranded Corporate Overhead trong 12 tháng (từ 20 tỷ xuống <=5 tỷ/năm via chuyển giao nhân sự HQ sang bên mua & tinh gọn shared-service) để bảo toàn +475 tỷ SOTP Uplift; (3) Tái phân bổ ~400–500 tỷ tiền mặt mở rộng Unit A (Cloud/Tech ROIC 20%) và trả cổ tức đặc biệt/mua lại cổ phiếu bằng phần vốn dư để thị trường định giá lại tập đoàn (Pure-play Rerating).",
+            isCorrect: true,
+            feedback: "Hoàn mỹ đến từng mảnh ghép: vừa chốt thoái vốn, xử lý Stranded Cost, vừa hoàn thiện vòng lặp tái phân bổ vốn vào Unit A (20% ROIC)!"
+          },
+          {
+            label: "Dùng 650 tỷ thu được mua lại một nhà máy xi măng khác cũng có ROIC 6%.",
+            isCorrect: false,
+            feedback: "Lặp lại đúng sai lầm phân bổ vốn dưới WACC 10%."
+          },
+          {
+            label: "Giữ Unit C thêm 5 năm rồi mới tính chuyện cắt giảm nhân sự.",
+            isCorrect: false,
+            feedback: "Mỗi năm trì hoãn cổ đông tiếp tục mất thêm -40 tỷ EVA và lỡ thời cơ mở rộng Unit A."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Phê duyệt thoái vốn Unit C thu 650 tỷ, kết hợp tinh gọn Stranded Overhead từ 20 tỷ -> <=5 tỷ/năm và tái phân bổ vốn vào Unit A (20% ROIC) để mở khóa +475 tỷ SOTP Uplift (+26.6% giá trị tập đoàn).",
+      reasoning: [
+        "Unit C chiếm 50% doanh thu (1,200B) và lãi kế toán +60B NOPAT, nhưng chôn 1,000B Invested Capital -> ROIC = 6.0% < WACC 10% -> EVA = -40 tỷ/năm phá hủy giá trị.",
+        "Giá chào mua 650 tỷ (~10.8x NOPAT của mảng 6% ROIC) cao hơn giá trị nội tại đứng yên và cho phép chuyển sang tái đầu tư ở 20% ROIC.",
+        "Sau thoái vốn, tái cấu trúc Stranded Overhead xuống <=5 tỷ (PV = 50B) đưa SOTP Pure-Play (960 + 700 + 650 - 50) đạt 2,260 tỷ vs 1,785 tỷ hiện tại (+475 tỷ = +26.6%)."
+      ],
+      risks: [
+        "Stranded Overhead 20 tỷ không tự mất sau ngày bán: đàm phán chuyển giao trực tiếp nhân sự chức năng sang bên mua và đóng/ghép phòng ban dùng chung trong 12 tháng.",
+        "Rủi ro phân bổ lại 650 tỷ tiền mặt kém hiệu quả ('cash burn'): khóa trần chuẩn đầu tư tái phân bổ bắt buộc ROIC >= 15% (ưu tiên Unit A), phần dư chia cổ tức đặc biệt."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Economic Value Added (EVA = (ROIC - WACC) × IC), Sum-of-the-Parts (SOTP) Valuation & Stranded Corporate Overhead Management.",
+      commonTrap: "Nhầm lẫn giữa Lãi kế toán dương (+60B) và Quy mô doanh thu lớn (50%) với Tạo giá trị kinh tế; hoặc quên trừ PV của Stranded Overhead khi tính SOTP hậu thoái vốn.",
+      whyAlternativesFail: "Giữ Unit C tiếp tục làm mất -40 tỷ/năm; ngược lại bán Unit C mà bỏ quên xử lý 20 tỷ Stranded Overhead hoặc đem 650 tỷ mua tài sản 6% ROIC sẽ không tạo được tăng trưởng giá trị ròng."
+    }
+  }
+);
