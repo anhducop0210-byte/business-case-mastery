@@ -3169,3 +3169,933 @@ window.CASE_INTERVIEWS.push(
     }
   }
 );
+
+window.CASE_INTERVIEWS.push(
+  {
+    id: "gen-05",
+    code: "GEN-05",
+    track: "general",
+    subtrack: "general",
+    industry: "Ngân hàng Bán lẻ",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "VietTrust Bank — Chiến lược Zero-Fee kéo CASA giữa lúc NIM bị ép",
+    hook: "Tung gói miễn phí chuyển khoản trọn đời tốn 450 tỷ/năm; thí điểm 200k khách lại phát sinh 40% 'free-rider' kéo lợi nhuận ròng xuống âm.",
+    prompt: "VietTrust Bank phục vụ 2.0 triệu khách hàng cá nhân với tổng tiền gửi không kỳ hạn (CASA) 16,000 tỷ (bình quân 8 triệu/khách). Ngân hàng đang thu phí chuyển khoản & thanh toán 180,000đ/khách/năm (360 tỷ/năm). Trong bối cảnh chi phí vốn tăng (lãi suất tiền gửi kỳ hạn 5.5%/năm vs CASA 0.5%/năm -> spread tiết kiệm vốn 5.0%), CEO đề xuất miễn 100% phí giao dịch trọn đời ('Zero-Fee') với chi phí IT & cashback bổ sung 90 tỷ/năm. Bạn đánh giá hiệu quả tài chính và thiết kế lại chương trình này thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Thông số Chi phí vốn (CoF) & Chi phí chiến lược Zero-Fee",
+        headers: ["Chỉ tiêu tài chính (Năm)", "Quy mô hiện tại", "Tác động tài chính"],
+        rows: [
+          ["Tổng khách hàng cá nhân hoạt động", "2.0 triệu khách", "CASA bình quân 8 triệu -> Tổng CASA 16,000 tỷ"],
+          ["Lãi suất Tiền gửi kỳ hạn vs CASA", "5.5% vs 0.5% / năm", "Spread tiết kiệm chi phí vốn = 5.0% / năm"],
+          ["Thu phí giao dịch mất đi nếu Zero-Fee", "180,000đ / khách / năm", "-360 tỷ VND / năm"],
+          ["Chi phí nâng cấp IT & Cashback bổ sung", "Cố định hàng năm", "-90 tỷ VND / năm"],
+          ["Tổng chi phí chương trình Zero-Fee", "—", "450 tỷ VND / năm"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Kết quả thí điểm 6 tháng trên 200,000 khách (10% danh mục)",
+        headers: ["Nhóm khách hàng (Tỷ trọng)", "CASA tăng thêm / khách", "Tổng CASA tăng & Tiết kiệm vốn (5%)", "Chi phí (mất phí + IT) & Lãi ròng"],
+        rows: [
+          ["Lương cao & SME (40k = 20%)", "+15.0 triệu/khách", "+600 tỷ -> Tiết kiệm +30 tỷ", "Chi phí 9 tỷ -> Lãi ròng +21 tỷ"],
+          ["Khách đại chúng Mass (80k = 40%)", "+3.0 triệu/khách", "+240 tỷ -> Tiết kiệm +12 tỷ", "Chi phí 18 tỷ -> Lỗ ròng -6 tỷ"],
+          ["Free-rider săn miễn phí (80k = 40%)", "+0.5 triệu/khách", "+40 tỷ -> Tiết kiệm +2 tỷ", "Chi phí 18 tỷ -> Lỗ ròng -16 tỷ"],
+          ["Tổng cộng 200k khách Pilot", "+4.4 triệu/khách BQ", "+880 tỷ -> Tiết kiệm +44 tỷ", "Chi phí 45 tỷ -> Ròng -1 tỷ"]
+        ],
+        note: "Để bù đủ 450 tỷ/năm toàn hàng, CASA toàn ngân hàng cần tăng tối thiểu 450 / 5.0% = +9,000 tỷ (+56%). Nhóm Free-rider nạp tiền qua ví rồi rút ngay không giữ số dư bình quân."
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify nào giúp bạn chốt đúng mục tiêu trước khi đánh giá đề xuất Zero-Fee của CEO?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận mục tiêu cuối cùng là mở rộng NIM & lợi nhuận ròng ngân hàng bán lẻ (lấy phần tiết kiệm chi phí vốn 5.0% bù đắp vượt chi phí mất phí & IT), thay vì chỉ chạy theo số lượng tài khoản mở mới.",
+            isCorrect: true,
+            feedback: "Chính xác! Rất nhiều ngân hàng sa vào bẫy chạy số lượng tài khoản ảo ('account openings') mà quên đo phần chênh lệch P&L ròng từ CASA."
+          },
+          {
+            label: "Hỏi xem đối thủ lớn nhất có màu nhận diện thương hiệu là gì.",
+            isCorrect: false,
+            feedback: "Không ảnh hưởng tới kinh tế đơn vị của chính danh mục VietTrust."
+          },
+          {
+            label: "Hỏi số lượng cây ATM đang đặt tại các trường đại học.",
+            isCorrect: false,
+            feedback: "Chi phí ATM chỉ là một phần nhỏ, không phải trọng tâm chiến lược Zero-Fee."
+          },
+          {
+            label: "Hỏi tổng dư nợ cho vay bất động sản của ngân hàng.",
+            isCorrect: false,
+            feedback: "Đây là câu hỏi bên phía Tài sản (Asset); trọng tâm bài toán nằm ở Chi phí vốn (Funding/Liabilities)."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích MECE chuẩn mực cho bài toán Zero-Fee kéo CASA?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ nhìn vào tăng trưởng tỷ lệ % số giao dịch chuyển khoản trên mobile app.",
+            isCorrect: false,
+            feedback: "Giao dịch nhiều nhưng số dư để qua đêm bằng 0đ chỉ làm tăng chi phí server chứ không tạo CASA."
+          },
+          {
+            label: "Đối chiếu Cân bằng Kinh tế (P&L vs Balance Sheet): Điểm hòa vốn CASA = Tổng chi phí [Phí mất + IT/Marketing] ÷ CoF Spread (5%), rồi phân rã kết quả Pilot theo 3 phân khúc hành vi (Lương/SME vs Mass vs Free-rider) để chặn lỗ.",
+            isCorrect: true,
+            feedback: "Cấu trúc quá sắc: nối thẳng giữa P&L (450 tỷ chi phí) và Bảng cân đối (CASA × 5% spread), sau đó cô lập rủi ro free-rider."
+          },
+          {
+            label: "So sánh tỷ lệ nợ xấu thẻ tín dụng theo độ tuổi.",
+            isCorrect: false,
+            feedback: "Lệch sang rủi ro tín dụng thay vì huy động vốn."
+          },
+          {
+            label: "Liệt kê các tính năng UX của app ngân hàng đối thủ.",
+            isCorrect: false,
+            feedback: "Thiếu định lượng tài chính điểm hòa vốn."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bộ dữ liệu nào cho phép bạn tính ngay ngưỡng hòa vốn CASA và bóc trần rủi ro từ Pilot?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin chi phí thuê văn phòng hội sở chính trong 5 năm.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Định phí trụ sở không đổi theo quyết định Zero-Fee."
+          },
+          {
+            label: "Xin thông số lãi suất TD vs CASA, tổng thu phí & chi phí IT dự kiến, kèm bảng phân rã kết quả thí điểm 200k khách chia theo nhóm hành vi.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chuẩn xác! Exhibit 1 & Exhibit 2 mở ra toàn bộ số liệu hòa vốn và cơ cấu 3 nhóm khách."
+          },
+          {
+            label: "Xin danh sách nhân viên chi nhánh xuất sắc quý gần nhất.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ tính toán tài chính chương trình."
+          },
+          {
+            label: "Xin tỷ lệ sở hữu cổ phần của ban điều hành.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không liên quan tới phân tích CASA."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & 2, con số định lượng nào mô tả chính xác điểm hòa vốn và kết quả Pilot?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Kết quả Pilot 6 tháng theo phân khúc (Lãi/Lỗ ròng — Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["Lương cao & SME", "Mass", "Free-rider", "Tổng Pilot"],
+          series: [
+            { name: "Tác động ròng (Tỷ VND)", data: [21, -6, -16, -1] }
+          ]
+        },
+        choices: [
+          {
+            label: "Chỉ cần CASA tăng thêm +2,000 tỷ là đủ hoàn vốn 450 tỷ/năm.",
+            isCorrect: false,
+            feedback: "2,000 tỷ × 5.0% chỉ tiết kiệm 100 tỷ — thiếu tới 350 tỷ so với 450 tỷ chi phí."
+          },
+          {
+            label: "Điểm hòa vốn đòi hỏi +9,000 tỷ CASA (+56% từ nền 16,000 tỷ). Tuy nhiên trong Pilot 200k khách, dù tăng +880 tỷ CASA (+44 tỷ CoF), 40% nhóm Free-rider chỉ tăng 0.5M CASA (lỗ ròng -16 tỷ), kéo tổng kết Pilot xuống âm nhẹ -1 tỷ thay vì có lãi như kỳ vọng.",
+            isCorrect: true,
+            feedback: "Chính xác từng con số! 450 tỷ / 5% = 9,000 tỷ CASA cần thêm; nhóm Lương/SME sinh +21 tỷ bị nhóm Free-rider (-16 tỷ) và Mass (-6 tỷ) nuốt sạch."
+          },
+          {
+            label: "Pilot sinh lời lớn vì nhóm Lương/SME mang lại +600 tỷ tiền mặt thẳng vào P&L.",
+            isCorrect: false,
+            feedback: "+600 tỷ là số dư tiền gửi (Balance Sheet), không phải doanh thu! P&L chỉ hưởng chênh lệch lãi suất 5% × 600 = 30 tỷ."
+          },
+          {
+            label: "Nên giảm lãi suất tiền gửi kỳ hạn xuống 0.5% thay vì làm Zero-Fee.",
+            isCorrect: false,
+            feedback: "Khách hàng sẽ rút sạch tiền gửi kỳ hạn sang ngân hàng khác."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Tổng hợp theo kiểu So-What cho Ban điều hành VietTrust?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Zero-Fee vô điều kiện sẽ không tự hoàn vốn vì 40% khách Free-rider ăn mòn +21 tỷ lãi của nhóm Lương/SME; chìa khóa nằm ở việc khóa điều kiện số dư/giao dịch tối thiểu để giữ phần +21 tỷ và loại bỏ hố đen -16 tỷ.",
+            isCorrect: true,
+            feedback: "Sắc bén! Tránh việc hủy cả chương trình (mất cạnh tranh) lẫn triển khai mù quáng không điều kiện."
+          },
+          {
+            label: "Ngừng hoàn toàn mọi chương trình thu hút CASA và tăng phí chuyển khoản lên gấp đôi.",
+            isCorrect: false,
+            feedback: "Làm khách hàng rời bỏ sang các ngân hàng số cạnh tranh."
+          },
+          {
+            label: "Triển khai Zero-Fee không điều kiện trên 2 triệu khách ngay lập tức để lấy tiếng vang truyền thông.",
+            isCorrect: false,
+            feedback: "Nhân rộng lỗ từ pilot (-1 tỷ × 10 = -10 tỷ, thậm chí nặng hơn nếu free-rider kéo vào thêm)."
+          },
+          {
+            label: "Đóng cửa tài khoản của toàn bộ nhóm Mass ngay trong tuần này.",
+            isCorrect: false,
+            feedback: "Nhóm Mass vẫn là nguồn bán chéo (thẻ, vay tiêu dùng); chỉ cần điều kiện kích hoạt hoặc giữ phí hợp lý thay vì đuổi khách."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Thiết kế chiến lược Zero-Fee thông minh trình CEO VietTrust?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Miễn phí vô điều kiện cho tất cả 2 triệu khách hàng và cấp thêm 200 tỷ chạy TVC.",
+            isCorrect: false,
+            feedback: "Càng làm tăng lỗ từ nhóm free-rider."
+          },
+          {
+            label: "Triển khai 'Tiered Conditional Zero-Fee': (1) Chỉ miễn phí cho khách đạt điều kiện giữ CASA bình quân >= 5 triệu hoặc nhận lương / thanh toán hóa đơn >= 3 lần/tháng (khách không đạt vẫn thu 11k–15k/tháng -> triệt tiêu lỗ -16 tỷ từ Free-rider); (2) Tập trung gói Payroll doanh nghiệp, QR Merchant tiểu thương SME & tính năng Auto-sweep để đẩy sâu nhóm Lương/SME (+21 tỷ/40k khách).",
+            isCorrect: true,
+            feedback: "Thiết kế đúng chuẩn ngân hàng bán lẻ hàng đầu: giữ nguyên lực hút với khách tạo CASA thật và thu phí trở lại từ nhóm ăn bám."
+          },
+          {
+            label: "Giảm lãi suất CASA từ 0.5% xuống 0% và không thay đổi điều kiện miễn phí.",
+            isCorrect: false,
+            feedback: "Chỉ tăng thêm 0.5% spread không bù được hố lỗ phí giao dịch của nhóm Free-rider, lại gây phản cảm."
+          },
+          {
+            label: "Chỉ áp dụng Zero-Fee vào thứ Ba hàng tuần.",
+            isCorrect: false,
+            feedback: "Gây trải nghiệm tệ và không khuyến khích chuyển khoản lương hay dòng tiền kinh doanh vào VietTrust."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Không tung Zero-Fee vô điều kiện; áp dụng 'Conditional Zero-Fee' (miễn phí khi duy trì CASA >= 5M hoặc nhận lương/thanh toán >= 3 giao dịch/tháng) kết hợp đẩy Payroll & QR Merchant cho SME.",
+      reasoning: [
+        "Tổng chi phí 450 tỷ/năm đòi hỏi tăng thêm +9,000 tỷ CASA (+56% nền hiện hữu) mới hòa vốn ở mức spread 5.0%.",
+        "Thí điểm 200k khách cho thấy nhóm Lương/SME tạo +21 tỷ ròng (+15M CASA/khách), nhưng 40% Free-rider chỉ nạp 0.5M gây lỗ -16 tỷ, kéo cả pilot về -1 tỷ.",
+        "Đặt điều kiện số dư >= 5M hoặc giao dịch lương khóa chặt được khoản lỗ -16 tỷ mà vẫn giữ hấp lực kéo tiền nhàn rỗi."
+      ],
+      risks: [
+        "Phản ứng truyền thông khi có điều kiện 'ngầm': truyền thông khéo thành 'Gói Tài khoản Chính — Đặc quyền Zero-Fee khi đồng hành'.",
+        "Đứt luồng chuyển đổi từ Mass lên Lương/SME: tặng miễn phí 3 tháng đầu làm quen trước khi áp dụng tiêu chí số dư."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Banking Funding Economics (CoF Spread × Balance Sheet vs P&L Fee Sacrifice) & Behavioral Cohort Segmentation.",
+      commonTrap: "Nhầm con số tăng trưởng số dư (Balance Sheet +600B) thành doanh thu P&L, hoặc nhìn Pilot tăng +880 tỷ CASA mà quên kiểm tra lợi nhuận ròng theo 3 nhóm hành vi.",
+      whyAlternativesFail: "Miễn phí toàn dân tạo nam châm hút free-rider làm âm P&L; ngược lại đứng im không Zero-Fee sẽ mất dần khách hàng trẻ và dòng tiền giao dịch."
+    }
+  },
+  {
+    id: "gen-06",
+    code: "GEN-06",
+    track: "general",
+    subtrack: "general",
+    industry: "Viễn thông / Telecom",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "VinaConnect — Triển khai 5G tại 5 đô thị lớn: ARPU vs CapEx & Churn Defense",
+    hook: "Kỹ thuật xin 2,800 tỷ phủ 5G toàn bộ 5 thành phố nhưng ARPU trực tiếp chỉ thêm +160 tỷ/năm; CFO đòi bác bỏ toàn bộ dự án.",
+    prompt: "Đối thủ viễn thông #1 vừa bật thương mại hóa 5G. VinaConnect đang giữ 2.0 triệu thuê bao trả sau tại 5 đô thị lớn (ARPU 200k/tháng). Khối Kỹ thuật đề xuất phủ kín 5G toàn bộ 5 đô thị với tổng CapEx 2,800 tỷ VND và OpEx vận hành/điện tăng thêm 280 tỷ/năm. Tuy nhiên bộ phận Thương mại dự báo doanh thu gói cước nâng cấp 5G trực tiếp chỉ tăng +160 tỷ/năm, khiến CFO đòi bác bỏ hoàn toàn vì lỗ nặng. Bạn đánh giá và thiết kế phương án thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: So sánh Phủ kín (Blanket) vs Phủ trọng điểm (Targeted + B2B)",
+        headers: ["Chỉ tiêu (Tỷ VND)", "Phương án Không làm 5G", "PA1: Phủ kín Blanket 5 đô thị", "PA2: Targeted CBD + 20 KCN + DSS"],
+        rows: [
+          ["CapEx đầu tư ban đầu (Năm 0)", "0", "2,800 tỷ", "900 tỷ (-68% CapEx)"],
+          ["Incremental OpEx (Điện, trạm, bảo trì/năm)", "0", "-280 tỷ/năm", "-90 tỷ/năm"],
+          ["Tăng ARPU trực tiếp từ gói 5G B2C", "0", "+160 tỷ/năm", "+135 tỷ/năm"],
+          ["Giá trị Churn Defense (Giữ khách ARPU cao)", "-140 tỷ/năm (bị mất khách!)", "+140 tỷ/năm (giữ lại)", "+125 tỷ/năm (giữ 90%)"],
+          ["B2B Private 5G (20 Khu công nghiệp)", "0", "0 (chưa đóng gói)", "+100 tỷ/năm"],
+          ["EBITDA gia tăng ròng / năm & Payback", "Mất dần thị phần trả sau", "+20 tỷ/năm (>100 năm!)", "+270 tỷ/năm (~3.3 năm)"]
+        ],
+        note: "Công nghệ DSS (Dynamic Spectrum Sharing) tận dụng trạm 4G hiện hữu ở vùng dân cư rìa; trạm 5G thực chỉ đặt tại lõi CBD mật độ cao & 20 KCN có nhu cầu Smart Factory."
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Chi tiết bài toán Churn Defense & B2B Khu công nghiệp",
+        headers: ["Hạng mục giá trị ẩn", "Định lượng chi tiết"],
+        rows: [
+          ["Nhóm trả sau ARPU cao (>=250k/tháng)", "800k thuê bao, biên đóng góp 2.4M/năm; nếu chậm 5G sẽ rời mạng thêm ~50k thuê bao/năm -> +120–140 tỷ/năm giá trị bảo vệ."],
+          ["Phân bổ lưu lượng 5 đô thị", "72% lưu lượng dữ liệu tốc độ cao tập trung chỉ ở 22% diện tích (Lõi CBD, sân bay, trung tâm thương mại & KCN)."],
+          ["Doanh thu B2B Private 5G", "20 KCN (nhà máy FDI điện tử/xe hơi) sẵn sàng trả ~5 tỷ/KCN/năm cho mạng riêng độ trễ thấp (~100 tỷ EBITDA/năm)."]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Trước khi kết luận 5G là lỗ hay lãi theo ý CFO, bạn cần Clarify điểm chiến lược nào đầu tiên?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Làm rõ thước đo đánh giá phải tính cả giá trị phòng thủ rời mạng (Churn Defense — nếu không có 5G sẽ mất bao nhiêu thuê bao trả sau cao cấp) và doanh thu B2B KCN, chứ không chỉ đếm tiền bán lẻ nâng gói B2C.",
+            isCorrect: true,
+            feedback: "Chuẩn xác! Trong kinh doanh thuê bao (subscription/telecom), bỏ qua Churn Defense luôn khiến các khoản đầu tư nâng cấp chất lượng trông như âm NPV."
+          },
+          {
+            label: "Hỏi màu sắc trạm phát sóng BTS trên mái nhà.",
+            isCorrect: false,
+            feedback: "Không ảnh hưởng tới tài chính dự án."
+          },
+          {
+            label: "Hỏi xem khách hàng dùng điện thoại Android hay iPhone nhiều hơn.",
+            isCorrect: false,
+            feedback: "Tỷ lệ máy hỗ trợ 5G chỉ là biến đầu vào nhỏ trong dự báo ARPU."
+          },
+          {
+            label: "Hỏi tổng số nhân viên tổng đài CSKH toàn quốc.",
+            isCorrect: false,
+            feedback: "Không giải quyết bài toán đầu tư CapEx 5G."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung đánh giá bài toán CapEx Công nghệ Viễn thông 5G gồm những thành phần nào?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ tính Doanh thu nâng gói 5G trừ CapEx.",
+            isCorrect: false,
+            feedback: "Thiếu Incremental OpEx (trạm 5G rất tốn điện), Churn Defense và kiến trúc phân kỳ CapEx theo cụm lưu lượng."
+          },
+          {
+            label: "Khung 3 lớp: (1) Tổng giá trị tạo ra = Direct ARPU Uplift + Defensive Churn Value + B2B Private 5G; (2) Tối ưu mật độ đầu tư (Blanket vs Targeted Clusters 80/20 + DSS); (3) So sánh EBITDA ròng & thời gian hoàn vốn.",
+            isCorrect: true,
+            feedback: "Cấu trúc chuẩn McKinsey Telecom: kết hợp kinh tế phòng thủ (Churn Defense), nguyên lý tập trung 80/20 hạ tầng và mở nguồn thu mới B2B."
+          },
+          {
+            label: "Khảo sát xem có bao nhiêu người thích tải video 4K ngoài công viên.",
+            isCorrect: false,
+            feedback: "Dữ liệu khảo sát cảm tính, không thay thế phân tích hoàn vốn đầu tư."
+          },
+          {
+            label: "So sánh cổ tức của các hãng viễn thông châu Âu.",
+            isCorrect: false,
+            feedback: "Không giúp ra quyết định CapEx tại 5 đô thị Việt Nam."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần xin bộ dữ liệu nào để tìm ra lối thoát giữa 'bác bỏ hoàn toàn' và 'đầu tư 2,800 tỷ dàn trải'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin lịch sử giá cước tin nhắn SMS từ 10 năm trước.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Dữ liệu lịch sử SMS không có giá trị cho 5G."
+          },
+          {
+            label: "Xin mô hình tài chính so sánh Blanket vs Targeted Cluster (CBD/KCN + DSS), kèm phân bổ lưu lượng 80/20, dự báo Churn Defense và hợp đồng B2B Khu công nghiệp.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 phơi bày sự chênh lệch khổng lồ giữa 2 cách triển khai CapEx."
+          },
+          {
+            label: "Xin báo cáo chi phí quảng cáo bảng billboard trên đường cao tốc.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi phí truyền thông không phải nút thắt chính của bài toán hạ tầng."
+          },
+          {
+            label: "Xin số lượng sim rác bị khóa trong quý vừa rồi.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không liên quan tới phân khúc trả sau đô thị và KCN."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Tính toán EBITDA ròng và thời gian hoàn vốn từ Exhibit 1 cho Blanket 5G vs Targeted 5G?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "So sánh CapEx & EBITDA ròng/năm (Tỷ VND): Blanket vs Targeted 5G",
+          unit: "tỷ VND",
+          labels: ["Blanket CapEx", "Blanket EBITDA/năm", "Targeted CapEx", "Targeted EBITDA/năm"],
+          series: [
+            { name: "Tỷ VND", data: [2800, 20, 900, 270] }
+          ]
+        },
+        choices: [
+          {
+            label: "Blanket 5G lãi +300 tỷ/năm nên hoàn vốn trong 9.3 năm, chấp nhận được.",
+            isCorrect: false,
+            feedback: "Bạn quên trừ 280 tỷ/năm Incremental OpEx (điện & thuê cột phát)! EBITDA ròng thực tế chỉ còn 300 - 280 = +20 tỷ/năm."
+          },
+          {
+            label: "Dù cộng thêm +140 tỷ Churn Defense, PA1 Blanket vẫn chỉ tạo 300 - 280 = +20 tỷ EBITDA ròng/năm (hoàn vốn >100 năm trên 2,800 tỷ CapEx). Ngược lại, PA2 Targeted (900 tỷ CapEx, 90 tỷ OpEx) giữ được 260 tỷ B2C (ARPU + Churn) và thêm +100 tỷ B2B KCN -> tạo +270 tỷ EBITDA ròng/năm, hoàn vốn chỉ ~3.3 năm.",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn xác 100%! Nhờ nguyên lý 80/20 (72% nhu cầu nằm ở 22% diện tích lõi & KCN), Targeted giảm 68% CapEx/OpEx mà vẫn thu trọn 85-90% giá trị cộng thêm nguồn thu B2B."
+          },
+          {
+            label: "Không làm 5G vẫn là lựa chọn tốt nhất vì tiết kiệm toàn bộ CapEx.",
+            isCorrect: false,
+            feedback: "Không làm 5G sẽ mất dần ~140 tỷ/năm giá trị từ nhóm trả sau ARPU cao bỏ sang đối thủ."
+          },
+          {
+            label: "Targeted 5G có EBITDA ròng +360 tỷ/năm và hoàn vốn trong 2.5 năm.",
+            isCorrect: false,
+            feedback: "Quên trừ -90 tỷ OpEx/năm: 360 - 90 = +270 tỷ/năm (hoàn vốn 900 / 270 = 3.33 năm)."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis giúp thống nhất quan điểm giữa CFO (muốn cắt) và Kỹ thuật (muốn phủ kín)?",
+        exhibit: null,
+        choices: [
+          {
+            label: "CFO đúng khi bác bỏ gói phủ kín 2,800 tỷ (chỉ lãi +20 tỷ/năm), nhưng đứng im sẽ mất -140 tỷ/năm do rời mạng; giải pháp Targeted 900 tỷ đánh trúng 22% vùng lõi + 20 KCN giúp hoàn vốn trong 3.3 năm.",
+            isCorrect: true,
+            feedback: "Trung dung đầy bản lĩnh: công nhận lý lẽ kỷ luật vốn của CFO, nhưng giải bài toán bằng kiến trúc triển khai 80/20 thay vì đóng dự án."
+          },
+          {
+            label: "Phải thuyết phục CFO rằng 5G không cần hoàn vốn tài chính vì là trách nhiệm xã hội.",
+            isCorrect: false,
+            feedback: "Không thuyết phục được ban điều hành doanh nghiệp niêm yết/thương mại."
+          },
+          {
+            label: "Cắt toàn bộ ngân sách bảo trì mạng 4G để bù sang 2,800 tỷ 5G.",
+            isCorrect: false,
+            feedback: "Làm sập trải nghiệm mạng 4G lõi vốn đang tạo doanh thu chính."
+          },
+          {
+            label: "Đầu tư 2,800 tỷ trước rồi tăng giá cước 4G lên gấp đôi để thu hồi vốn.",
+            isCorrect: false,
+            feedback: "Tăng giá 4G gấp đôi sẽ đẩy thuê bao chạy sạch sang đối thủ."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Lộ trình triển khai 5G chuẩn xác trình HĐQT VinaConnect?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Từ chối hoàn toàn 5G trong 3 năm tới và chỉ cạnh tranh bằng giảm giá gói 4G.",
+            isCorrect: false,
+            feedback: "Giảm giá gây chiến tranh giá và mất sạch phân khúc ARPU >=250k vào tay đối thủ."
+          },
+          {
+            label: "Phê duyệt PA2 Targeted 5G (CapEx trần 900 tỷ): (1) Triển khai trạm 5G thực tại các lõi CBD, sân bay, TTTM mật độ cao (nơi tập trung 72% nhu cầu) kết hợp DSS trên hạ tầng 4G ở vùng rìa; (2) Ký hợp đồng neo với 20 KCN cho giải pháp B2B Private 5G (+100 tỷ EBITDA/năm); (3) Đặt cổng kiểm soát vốn theo giai đoạn (Stage-gate): chỉ mở rộng vùng tiếp theo khi tỷ lệ thiết bị 5G đạt >= 45%.",
+            isCorrect: true,
+            feedback: "Xuất sắc! Hoàn vốn nhanh 3.3 năm, chặn được rời mạng cao cấp và khóa chặt kỷ luật đầu tư bằng Stage-gate."
+          },
+          {
+            label: "Phát sóng 5G miễn phí toàn quốc ở vùng nông thôn trước khi phủ 5 đô thị.",
+            isCorrect: false,
+            feedback: "Nông thôn có mật độ máy 5G và ARPU thấp, hoàn vốn cực chậm."
+          },
+          {
+            label: "Mua lại toàn bộ điện thoại 5G phát miễn phí cho 2 triệu khách hàng.",
+            isCorrect: false,
+            feedback: "Chi phí trợ giá thiết bị đầu cuối hàng nghìn tỷ đồng sẽ phá vỡ hoàn toàn bài toán hoàn vốn."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Không phủ kín 2,800 tỷ; phê duyệt phương án Targeted 5G (900 tỷ CapEx) tại các lõi CBD + 20 Khu công nghiệp kết hợp DSS vùng rìa để đạt +270 tỷ EBITDA ròng/năm (hoàn vốn ~3.3 năm).",
+      reasoning: [
+        "Phương án phủ kín Blanket 2,800 tỷ tiêu tốn 280 tỷ OpEx/năm nên chỉ lãi ròng +20 tỷ/năm dù đã cộng +140 tỷ Churn Defense.",
+        "72% lưu lượng dữ liệu tập trung tại 22% diện tích lõi và KCN -> phương án Targeted cắt giảm 68% CapEx & OpEx nhưng giữ 85-90% lợi ích B2C (+260 tỷ) và bổ sung +100 tỷ B2B Smart Factory.",
+        "Tổng đóng góp 360 tỷ trừ 90 tỷ OpEx tạo +270 tỷ EBITDA/năm, vừa chặn mất thuê bao cao cấp vừa kỷ luật vốn chặt chẽ."
+      ],
+      risks: [
+        "Khách hàng ở vùng rìa phản ánh sóng 5G chưa phủ đều: minh bạch bản đồ vùng lõi Ultra-5G và đảm bảo trải nghiệm mượt trên DSS/4G+.",
+        "Chu kỳ chốt hợp đồng B2B KCN kéo dài hơn 12 tháng: ưu tiên triển khai KCN đã có MOU sẵn từ các khách thuê FDI lớn."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Defensive Investment Valuation (Avoided Churn), 80/20 CapEx Clustering & B2B Commercialization.",
+      commonTrap: "Hai thái cực sai: hoặc bỏ qua Churn Defense & B2B như CFO (chỉ thấy +160B B2C nên cắt bỏ), hoặc bỏ qua chi phí điện/trạm OpEx 280B/năm để duyệt phủ kín 2,800 tỷ dàn trải.",
+      whyAlternativesFail: "Phủ kín 2,800 tỷ không bao giờ hoàn vốn (+20B/năm), còn đứng yên làm chảy máu nhóm thuê bao trả sau biên cao (-140B/năm)."
+    }
+  },
+  {
+    id: "fin-05",
+    code: "FIN-05",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Hạ tầng & Logistics / Debt Restructuring",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "Nam Việt Infra — Tái cấu trúc trái phiếu 600 tỷ đáo hạn trong 12 tháng",
+    hook: "Công ty thiếu 512 tỷ thanh khoản trước ngày đáo hạn trái phiếu; CEO định đảo toàn bộ ở lãi suất 14% nhưng có nguy cơ kích hoạt vỡ nợ chéo ngân hàng.",
+    prompt: "Nam Việt Infra đạt EBITDA 240 tỷ/năm (CapEx duy tu 30 tỷ, thuế tiền mặt 10 tỷ) và có 120 tỷ tiền mặt. Tổng nợ vay hiện tại = 1,400 tỷ gồm: 800 tỷ nợ ngân hàng cấp cao (lãi 9% = 72 tỷ/năm, trả gốc 100 tỷ/năm; hợp đồng tín dụng bắt buộc EBITDA/Lãi vay >= 2.0x và Net Debt/EBITDA <= 4.5x) và 600 tỷ trái phiếu (lãi 10% = 60 tỷ/năm) đáo hạn sau 12 tháng. CEO dự định phát hành trái phiếu mới 600 tỷ đảo toàn bộ nợ ở lãi suất 14%/năm. Trong khi đó, một đối tác chiến lược chào mua cụm Kho bãi vệ tinh không cốt lõi (đang tạo 30 tỷ EBITDA) với giá 420 tỷ (14x EV/EBITDA). Bạn tư vấn phương án nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Thanh khoản 12 tháng tới & Khung kiểm tra Covenant",
+        headers: ["Chỉ tiêu (Tỷ VND)", "Hiện tại (Status Quo)", "Ghi chú / Điều khoản Ngân hàng"],
+        rows: [
+          ["EBITDA / Dòng tiền hoạt động trước lãi", "240 tỷ / 200 tỷ", "240 - Thuế 10 - Maint CapEx 30 = 200 tỷ"],
+          ["Chi phí lãi vay hiện tại (72 NH + 60 TP)", "132 tỷ/năm", "FCF trước trả gốc = 200 - 132 = +68 tỷ"],
+          ["Tiền mặt + FCF khả dụng 12T tới", "188 tỷ (120 + 68)", "Nghĩa vụ gốc phải trả = 600 TP + 100 NH = 700 tỷ"],
+          ["Lỗ hổng thanh khoản (Liquidity Gap)", "-512 tỷ VND", "Bắt buộc tái cấu trúc trong 12 tháng"],
+          ["Tỷ lệ Covenant Ngân hàng cấp cao", "Net Debt/EBITDA: 5.33x · EBITDA/Int: 1.82x", "Yêu cầu bắt buộc: Net Debt/EBITDA <= 4.5x & EBITDA/Int >= 2.0x"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: So sánh PA Đảo nợ 100% (@14%) vs Bán Kho bãi 420B + Tái cấp vốn",
+        headers: ["Chỉ tiêu sau phương án", "PA1: Đảo 600B TP @14%", "PA2: Bán Kho 420B + Tái cấp vốn 380B @11.5%"],
+        rows: [
+          ["EBITDA sau phương án", "240 tỷ", "210 tỷ (240 - 30 kho bán)"],
+          ["Tổng Nợ vay còn lại (Tiền mặt dự phòng)", "1,400 tỷ (Cash 120B)", "980 tỷ (NH 600B @9% + TP 380B @11.5%; Cash 100B)"],
+          ["Net Debt sau phương án", "1,280 tỷ", "880 tỷ"],
+          ["Net Debt / EBITDA (Chuẩn <= 4.5x)", "5.33x -> VI PHẠM", "4.19x -> ĐẠT CHUẨN"],
+          ["Tổng Lãi vay/năm & EBITDA/Interest (>=2.0x)", "156 tỷ -> 1.54x (VI PHẠM!)", "97.7 tỷ (54 + 43.7) -> 2.15x (ĐẠT CHUẨN!)"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Với hồ sơ nợ căng thẳng như Nam Việt Infra, câu hỏi Clarify nào quyết định khung xử lý?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Làm rõ điều kiện kích hoạt thu hồi nợ sớm (Cross-default / Covenant breach) của khoản vay ngân hàng 800 tỷ và liệu cụm Kho bãi 30 tỷ EBITDA có phải tài sản thế chấp hoặc tách bán độc lập được không.",
+            isCorrect: true,
+            feedback: "Chuẩn xác tuyệt đối! Trong tái cấu trúc nợ, vi phạm covenant ngân hàng cấp cao có thể làm sụp đổ toàn bộ phương án phát hành trái phiếu."
+          },
+          {
+            label: "Hỏi năm thành lập của công ty kiểm toán báo cáo tài chính.",
+            isCorrect: false,
+            feedback: "Không quyết định bài toán thanh khoản và covenant."
+          },
+          {
+            label: "Hỏi dự báo giá cổ phiếu thị trường chứng khoán tuần sau.",
+            isCorrect: false,
+            feedback: "Cần giải bài toán nghĩa vụ nợ và dòng tiền nội tại trong 12 tháng."
+          },
+          {
+            label: "Hỏi số lượng xe tải hiện tại của công ty.",
+            isCorrect: false,
+            feedback: "Quá chi tiết trước khi kiểm tra cấu trúc nợ & thanh khoản."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích Restructuring Finance cho trường hợp đáo hạn 600 tỷ trái phiếu?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ tính tiền lãi phải trả của lô trái phiếu mới 600 tỷ.",
+            isCorrect: false,
+            feedback: "Bỏ sót kiểm tra Liquidity Gap toàn công ty và tác động lên cả 2 covenant của khoản vay ngân hàng 800 tỷ."
+          },
+          {
+            label: "(1) Lập Cầu thanh khoản 12M (Sources vs Uses -> xác định Liquidity Gap); (2) Stress-test cả 2 Debt Covenants (Net Debt/EBITDA & EBITDA/Interest) cho PA Đảo nợ 14%; (3) Định lượng tác động Deleverage của Bán tài sản bội số cao (420 tỷ = 14x EV/EBITDA) + tái cấp vốn phần dư.",
+            isCorrect: true,
+            feedback: "Cấu trúc toàn diện chuẩn Investment Banking Restructuring."
+          },
+          {
+            label: "Đề nghị xin ngân hàng xóa nợ 500 tỷ không điều kiện.",
+            isCorrect: false,
+            feedback: "Công ty vẫn có EBITDA 240 tỷ dương mạnh; không ngân hàng nào xóa nợ khi doanh nghiệp chưa cạn tài sản."
+          },
+          {
+            label: "Dừng trả toàn bộ CapEx duy tu 30 tỷ và ngừng đóng thuế.",
+            isCorrect: false,
+            feedback: "Ngừng CapEx duy tu làm hỏng hạ tầng sinh EBITDA; trốn thuế là bất hợp pháp."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần yêu cầu bộ dữ liệu nào để kiểm định PA đảo nợ 14% của CEO và định giá phương án bán tài sản?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin bảng chấm công bộ phận kho vận 3 tháng gần nhất.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ phân tích cầu thanh khoản và covenant."
+          },
+          {
+            label: "Xin Cầu thanh khoản 12M, điều khoản Debt Covenants chi tiết, và mô hình pro-forma so sánh PA Đảo nợ 14% vs PA Bán cụm kho bãi 420 tỷ + Tái cấp vốn.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Tuyệt vời! Exhibit 1 & Exhibit 2 giúp tính ngay lỗ hổng -512 tỷ và kết quả vượt chuẩn covenant ở PA2."
+          },
+          {
+            label: "Xin danh sách tất cả trái chủ cá nhân đang nắm giữ trái phiếu.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chưa cần tới danh sách chi tiết trái chủ nếu chưa tính xong khả năng trả nợ."
+          },
+          {
+            label: "Xin hợp đồng bảo hiểm cháy nổ trụ sở chính.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không giải quyết thanh khoản 512 tỷ."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & 2, tại sao phương án đảo nợ 14% của CEO bị phá sản và PA2 bán kho bãi lại giải quyết được?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Kiểm tra Covenant: PA1 Đảo nợ 14% vs PA2 Bán Kho 420B",
+          unit: "x",
+          labels: ["Net Debt/EBITDA (<=4.5x)", "EBITDA/Interest (>=2.0x)"],
+          series: [
+            { name: "PA1 Đảo 14%", data: [5.33, 1.54] },
+            { name: "PA2 Bán Kho 420B", data: [4.19, 2.15] }
+          ]
+        },
+        choices: [
+          {
+            label: "PA1 đảo nợ 14% rất tốt vì tổng nợ giữ nguyên 1,400 tỷ không phải bán tài sản sinh lời.",
+            isCorrect: false,
+            feedback: "PA1 đẩy lãi vay lên 156 tỷ làm EBITDA/Interest rơi xuống 1.54x (< 2.0x) và Net Debt/EBITDA vẫn 5.33x (> 4.5x) -> Kích hoạt vỡ nợ chéo ngân hàng!"
+          },
+          {
+            label: "PA1 thất bại vì tổng lãi tăng lên 156 tỷ -> EBITDA/Interest tụt xuống 1.54x (thủng sàn 2.0x) & Net Debt/EBITDA giữ mức 5.33x (vượt trần 4.5x). PA2 bán cụm kho không cốt lõi ở bội số cực cao 14x EV/EBITDA (420 tỷ) giúp hạ Net Debt xuống 880 tỷ & lãi vay xuống 97.7 tỷ -> đưa Net Debt/EBITDA về 4.19x và EBITDA/Int lên 2.15x (đạt chuẩn cả 2 covenant).",
+            isCorrect: true,
+            feedback: "Phân tích sắc bén tuyệt đối! Điểm tinh tế nhất là bán một tài sản ngoài cốt lõi ở giá 14x EV/EBITDA (cao hơn nhiều bội số doanh nghiệp 6–7x) để xóa phần nợ lãi suất cao nhất (deleveraging accretive)."
+          },
+          {
+            label: "Bán kho bãi mất 30 tỷ EBITDA sẽ làm EBITDA/Interest xấu hơn nữa.",
+            isCorrect: false,
+            feedback: "30 tỷ EBITDA bán đi ở giá 14x thu 420 tỷ -> tiết kiệm ~50–55 tỷ lãi vay/năm (vì giảm cả gốc vay và hạ lãi suất phần dư về 11.5%), giúp ICR cải thiện từ 1.54x lên 2.15x!"
+          },
+          {
+            label: "Lỗ hổng thanh khoản chỉ có 68 tỷ nên tiền mặt 120 tỷ đủ trả hết.",
+            isCorrect: false,
+            feedback: "Ngược dấu: Tiền mặt + FCF chỉ được 188 tỷ vs 700 tỷ gốc đáo hạn -> thiếu hụt tới 512 tỷ!"
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis chuẩn CFO trình HĐQT để bác bỏ phương án đảo nợ 14%?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Đảo toàn bộ 600 tỷ ở lãi 14% không phải lối thoát mà sẽ vi phạm cả 2 covenant ngân hàng (1.54x & 5.33x); bán cụm kho không cốt lõi giá 14x EBITDA (420 tỷ) giúp giảm mạnh đòn bẩy xuống 4.19x, phục hồi thanh khoản và mở đường tái cấp vốn phần dư ở lãi suất thấp hơn.",
+            isCorrect: true,
+            feedback: "Thông điệp dứt khoát, định lượng chuẩn xác và bảo vệ toàn vẹn cấu trúc vốn công ty."
+          },
+          {
+            label: "Nên tuyên bố phá sản ngay hôm nay dù công ty vẫn tạo ra 240 tỷ EBITDA/năm.",
+            isCorrect: false,
+            feedback: "Nam Việt Infra vẫn tạo dòng tiền mạnh; vấn đề chỉ là mất cân đối kỳ hạn nợ (liquidity/maturity mismatch), hoàn toàn cứu được bằng bán tài sản & giảm nợ."
+          },
+          {
+            label: "Chỉ cần vay nóng ngoài thị trường 512 tỷ lãi 20%/năm để trả xong ngân hàng.",
+            isCorrect: false,
+            feedback: "Lãi 20% phá hủy hoàn toàn dòng tiền và làm mất khả năng thanh toán thật."
+          },
+          {
+            label: "Cứ giữ lại cụm kho vì 30 tỷ EBITDA là rất lớn không nên bán bao giờ.",
+            isCorrect: false,
+            feedback: "Giá chào mua 420 tỷ (14x EV/EBITDA) tương đương bán một tài sản lợi suất 7.1% để trả món nợ lãi suất 11.5–14% — giao dịch tạo giá trị rõ ràng!"
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Kế hoạch hành động 12 tháng cho Nam Việt Infra?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chấp thuận phát hành 600 tỷ trái phiếu mới lãi suất 14%.",
+            isCorrect: false,
+            feedback: "Kích hoạt điều khoản vi phạm hợp đồng tín dụng ngân hàng."
+          },
+          {
+            label: "(1) Khởi động bán ngay cụm kho không cốt lõi thu 420 tỷ (14x EBITDA) với điều kiện đóng giao dịch trước T-3 tháng; (2) Dùng 420 tỷ + phần tiền mặt/FCF giảm dư nợ tổng xuống ~980 tỷ, chỉ đảo/tái cấp vốn ~380 tỷ ở mức lãi <=11.5%; (3) Đồng thời làm việc trước với ngân hàng cấp cao xin cam kết miễn trừ tạm thời (waiver) trong giai đoạn chờ giải ngân thương vụ bán kho nhằm khóa rủi ro cross-default.",
+            isCorrect: true,
+            feedback: "Hoàn mỹ! Xử lý cả bài toán thanh khoản, toán covenant, tối ưu lãi suất lẫn thủ tục ngân hàng dự phòng."
+          },
+          {
+            label: "Phát hành thêm trái phiếu 1,000 tỷ để giữ lại 400 tỷ tiền mặt phòng hờ.",
+            isCorrect: false,
+            feedback: "Tăng tổng nợ lên 1,800 tỷ làm Net Debt/EBITDA vọt qua 5.8x, không nhà đầu tư nào dám mua."
+          },
+          {
+            label: "Tạm ngừng trả lãi ngân hàng trong 12 tháng để dồn tiền trả trái phiếu.",
+            isCorrect: false,
+            feedback: "Ngừng trả lãi là sự kiện vỡ nợ ngay lập tức (Event of Default)."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Từ chối đảo nợ 600 tỷ ở lãi 14%; thực hiện bán cụm kho không cốt lõi giá 420 tỷ (14x EBITDA) để giảm đòn bẩy, chỉ tái cấp vốn 380 tỷ ở lãi ~11.5%, đưa Net Debt/EBITDA về 4.19x & EBITDA/Interest lên 2.15x.",
+      reasoning: [
+        "Thanh khoản khả dụng 12M là 188 tỷ (120 tỷ cash + 68 tỷ FCF sau lãi) vs 700 tỷ gốc đến hạn -> hụt 512 tỷ thanh khoản.",
+        "Đảo 600 tỷ @14% đẩy lãi lên 156 tỷ, làm EBITDA/Interest tụt xuống 1.54x (vi phạm sàn 2.0x) và giữ Net Debt/EBITDA ở 5.33x (vượt trần 4.5x).",
+        "Bán tài sản ngoài cốt lõi thu 420 tỷ (lợi suất bán ~7.1%) để trả nợ lãi 11.5–14% vừa giải quyết hụt thanh khoản vừa đưa cả 2 covenant về vùng an toàn (4.19x và 2.15x)."
+      ],
+      risks: [
+        "Thương vụ bán kho bị kéo dài quá ngày đáo hạn trái phiếu: ký hợp đồng đặt cọc ràng buộc từ tháng thứ 4 và xin waiver tạm thời từ ngân hàng cấp cao.",
+        "Thị trường trái phiếu thắt chặt: song song đàm phán khoản vay hợp vốn trung hạn có tài sản đảm bảo thay thế phần 380 tỷ trái phiếu."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Liquidity Bridge (Sources & Uses), Debt Covenant Math (ICR & Leverage) & Accretive Asset-Sale Deleveraging.",
+      commonTrap: "Chỉ tính tiền lãi tăng thêm của lô trái phiếu mới mà quên kiểm tra Debt Covenant tổng hợp với khoản vay ngân hàng cấp cao, hoặc tưởng bán 30 tỷ EBITDA sẽ làm đòn bẩy xấu đi.",
+      whyAlternativesFail: "Đảo nợ 14% đẩy công ty vào vòng xoáy cross-default với ngân hàng; ngược lại giữ khư khư tài sản 7.1% yield khi đang chịu nợ 14% là phá hủy giá trị."
+    }
+  },
+  {
+    id: "fin-06",
+    code: "FIN-06",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Dệt may Xuất khẩu / Working Capital",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "TexVina — Giải phóng 150 tỷ tiền mặt từ Chu kỳ chuyển đổi tiền mặt (CCC)",
+    hook: "Kế toán trưởng khuyên trả chậm toàn bộ nhà cung cấp tới ngày 45 dù đang được chào chiết khấu '2/10 net 45' — lời hay lỗ?",
+    prompt: "TexVina đạt doanh thu 1,825 tỷ/năm (= 5.0 tỷ/ngày, quy ước 365 ngày) và Giá vốn hàng bán COGS 1,460 tỷ/năm (= 4.0 tỷ/ngày). Công ty đang thiếu 150 tỷ tiền mặt đầu tư chuyền may mới trong khi vốn lưu động ròng (NWC) đang phình tới 540 tỷ: Tồn kho = 360 tỷ, Phải thu = 300 tỷ, Phải trả = 120 tỷ. Riêng nhóm nhà cung cấp vải chính (50% giá trị mua) đang áp điều khoản '2/10 net 45' (chiết khấu 2% nếu trả trong 10 ngày thay vì 45 ngày), còn lãi vay hạn mức vốn lưu động của TexVina ở ngân hàng là 8.5%/năm. Kế toán trưởng khuyên cứ trả ngày 45 để giữ tiền. Bạn đánh giá và lập kế hoạch giải phóng >= 150 tỷ tiền mặt thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Hiện trạng Vốn lưu động & Quy đổi giá trị 1 ngày CCC",
+        headers: ["Khoản mục (Tỷ VND)", "Số dư hiện tại", "Công thức & Số ngày hiện tại", "Tiền mặt giải phóng / 1 ngày giảm"],
+        rows: [
+          ["Tồn kho (Inventory)", "360 tỷ", "DIO = 360 / 4.0 (COGS/ngày) = 90 ngày", "+4.0 tỷ / 1 ngày DIO giảm"],
+          ["Phải thu khách hàng (AR)", "300 tỷ", "DSO = 300 / 5.0 (Rev/ngày) = 60 ngày", "+5.0 tỷ / 1 ngày DSO giảm"],
+          ["Phải trả nhà cung cấp (AP)", "120 tỷ", "DPO = 120 / 4.0 (COGS/ngày) = 30 ngày", "+4.0 tỷ / 1 ngày DPO tăng"],
+          ["NWC & CCC tổng cộng", "540 tỷ", "CCC = 90 + 60 - 30 = 120 ngày", "Mục tiêu: giải phóng >= 150 tỷ tiền mặt"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Đánh giá điều khoản '2/10 net 45' & Khả năng tối ưu thực tế",
+        headers: ["Đòn bẩy thực thi", "Thông số chi tiết", "Tiền mặt tạo ra / Hiệu quả tài chính"],
+        rows: [
+          ["Đòn bẩy 1 — Tinh gọn SKU & VMI", "Giảm DIO từ 90 -> 70 ngày (-20 ngày)", "+80 tỷ tiền mặt (20 × 4.0 tỷ/ngày)"],
+          ["Đòn bẩy 2 — Số hóa L/C & Factoring chọn lọc", "Giảm DSO từ 60 -> 50 ngày (-10 ngày)", "+50 tỷ tiền mặt (10 × 5.0 tỷ/ngày)"],
+          ["Đòn bẩy 3a — NCC có chiết khấu '2/10 net 45' (50% mua)", "Bỏ 2% để trì hoãn 35 ngày: (2/98)×(365/35)", "Chi phí năm hóa = 21.28%/năm (đắt hơn vay NH 8.5% -> TRẢ SỚM!)"],
+          ["Đòn bẩy 3b — NCC KHÔNG chiết khấu (50% mua = 2B/ngày)", "Đàm phán nới DPO từ 30 -> 45 ngày (+15 ngày)", "+30 tỷ tiền mặt (15 × 2.0 tỷ/ngày) -> Tổng = +160 tỷ!"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Trước khi ép giảm tồn kho hay kéo dài công nợ, điểm Clarify nào là sống còn với một doanh nghiệp dệt may xuất khẩu?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận việc giải phóng >= 150 tỷ tiền mặt không được phép làm thiếu hụt nguyên liệu gây phạt trễ đơn hàng xuất khẩu, và không hủy hoại quan hệ giá ưu đãi với nhà cung cấp vải chiến lược.",
+            isCorrect: true,
+            feedback: "Chuẩn xác! Tối ưu vốn lưu động mù quáng có thể giải phóng tiền mặt bằng cách đánh mất doanh thu hoặc cắt đứt nguồn cung."
+          },
+          {
+            label: "Hỏi số lượng máy may hiệu Juki đang chạy ở xưởng 2.",
+            isCorrect: false,
+            feedback: "Chi tiết máy móc không quyết định công thức CCC."
+          },
+          {
+            label: "Hỏi màu sắc đồng phục công nhân may.",
+            isCorrect: false,
+            feedback: "Không liên quan tới tài chính vốn lưu động."
+          },
+          {
+            label: "Hỏi mức thưởng Tết âm lịch năm ngoái của ban giám đốc.",
+            isCorrect: false,
+            feedback: "Không nằm trong cấu trúc DIO/DSO/DPO."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích chuẩn mực cho bài toán CCC & Chiết khấu thương mại?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Lấy tổng 540 tỷ NWC chia đều cho 3 tháng để cắt 180 tỷ.",
+            isCorrect: false,
+            feedback: "Cách tiếp cận thô bạo, không đo bằng COGS/ngày vs Doanh thu/ngày."
+          },
+          {
+            label: "(1) Tính chính xác DIO, DSO, DPO & CCC hiện tại bằng quy ước 365 ngày (lưu ý DIO & DPO chia cho COGS/ngày, còn DSO chia cho Doanh thu/ngày); (2) Tính chi phí vốn năm hóa của điều khoản '2/10 net 45' so với lãi vay 8.5%; (3) Phối hợp 3 đòn bẩy vượt mốc >= 150 tỷ.",
+            isCorrect: true,
+            feedback: "Cấu trúc chuẩn Corporate Treasury & Working Capital!"
+          },
+          {
+            label: "Chỉ tập trung tăng DPO của tất cả nhà cung cấp lên 90 ngày.",
+            isCorrect: false,
+            feedback: "Bỏ qua chi phí ngầm 21.3%/năm của '2/10 net 45' và rủi ro đứt nguồn vải."
+          },
+          {
+            label: "Bán chịu toàn bộ hàng tồn kho giảm giá 30% ngay hôm nay.",
+            isCorrect: false,
+            feedback: "Phá hủy nặng biên lợi nhuận để lấy tiền mặt ngắn hạn."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần mở khóa dữ liệu nào để tính CCC, giá trị từng ngày tiền mặt và kiểm định điều khoản '2/10 net 45'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin giá bông sợi giao sau trên sàn hàng hóa Chicago.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chưa cần tới giá tương lai hàng hóa để tính CCC từ số dư hiện tại."
+          },
+          {
+            label: "Xin bảng số dư Tồn kho, Phải thu, Phải trả kèm Doanh thu/COGS ngày, và chi tiết cơ cấu nhà cung cấp áp điều khoản '2/10 net 45' vs tiềm năng cắt DIO/DSO.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 cho phép giải mã toàn bộ bài toán."
+          },
+          {
+            label: "Xin danh sách ngân hàng ở châu Âu nơi khách hàng đặt trụ sở.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không đủ dữ liệu để tính DSO hay DIO."
+          },
+          {
+            label: "Xin chi phí khấu hao nhà xưởng 10 năm qua.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Khấu hao không nằm trong NWC tiền mặt."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Tính CCC hiện tại và đánh giá lời khuyên của Kế toán trưởng về điều khoản '2/10 net 45'?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Kế hoạch giải phóng tiền mặt từ NWC (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["Giảm 20d DIO", "Giảm 10d DSO", "Tăng 15d DPO (nhóm ko CK)", "Tổng tiền mặt tạo ra"],
+          series: [
+            { name: "Tiền mặt giải phóng (Tỷ)", data: [80, 50, 30, 160] }
+          ]
+        },
+        choices: [
+          {
+            label: "CCC hiện tại = 120 ngày; Kế toán trưởng đúng hoàn toàn vì trả chậm 45 ngày là nguồn vốn miễn phí 0%.",
+            isCorrect: false,
+            feedback: "Sai! Bỏ qua chiết khấu 2% để kéo dài thêm 35 ngày thực chất tốn chi phí vốn năm hóa lên tới 21.28%/năm!"
+          },
+          {
+            label: "CCC = 90 + 60 - 30 = 120 ngày. Bỏ chiết khấu '2/10 net 45' để giữ tiền thêm 35 ngày có chi phí năm hóa = (2/98)×(365/35) = 21.28%/năm — đắt gấp 2.5 lần lãi vay ngân hàng (8.5%) -> Lời khuyên của Kế toán trưởng làm công ty lỗ nặng 12.78%/năm!",
+            isCorrect: true,
+            feedback: "Tuyệt đỉnh chuẩn mực! Công thức (d / (1-d)) × (365 / (Net - Discount)) cho ra 21.28%/năm vs 8.5% lãi vay -> vay ngân hàng để trả ngày 10 ăn chiết khấu mới là tối ưu!"
+          },
+          {
+            label: "Cả 3 chỉ số DIO, DSO, DPO đều chia cho Doanh thu 5.0 tỷ/ngày -> mỗi 1 ngày đều bằng 5.0 tỷ.",
+            isCorrect: false,
+            feedback: "Lỗi kỹ thuật kinh điển: Tồn kho (DIO) & Phải trả (DPO) hạch toán theo giá vốn nên phải chia cho COGS/ngày (4.0 tỷ), chỉ Phải thu (DSO) mới chia cho Doanh thu/ngày (5.0 tỷ)!"
+          },
+          {
+            label: "Chi phí bỏ qua '2/10 net 45' chỉ là 2.0%/năm nên không đáng kể.",
+            isCorrect: false,
+            feedback: "2% là cho một kỳ hạn chỉ 35 ngày, không phải 1 năm! Quy đổi theo năm (× 365/35) vọt lên 21.28%/năm."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đắt giá trình CFO TexVina?",
+        exhibit: null,
+        choices: [
+          {
+            label: "TexVina đang có CCC quá dài (120 ngày -> chôn 540 tỷ), nhưng cách Kế toán trưởng kéo DPO trên NCC '2/10 net 45' sẽ mất nguồn lợi 21.3%/năm; giải phóng tiền bền vững phải đi từ cắt DIO (-20d = +80B), DSO (-10d = +50B) và chỉ nới DPO (+30B) ở nhóm NCC không chiết khấu.",
+            isCorrect: true,
+            feedback: "Thông điệp chuẩn Treasury CFO: tách đôi nguồn vốn rẻ vs nguồn vốn ngầm đắt đỏ."
+          },
+          {
+            label: "Nên vay ngân hàng để trả trước 100% cho toàn bộ khách hàng nước ngoài.",
+            isCorrect: false,
+            feedback: "Khách hàng phải trả tiền cho TexVina, không phải ngược lại."
+          },
+          {
+            label: "Đặt mục tiêu giảm DIO từ 90 xuống 0 ngày ngay trong tháng này.",
+            isCorrect: false,
+            feedback: "Dệt may xuất khẩu cần vải và bán thành phẩm sản xuất (WIP), DIO = 0 ngày làm nhà máy dừng chuyền."
+          },
+          {
+            label: "Chấp nhận mất 150 tỷ đầu tư chuyền mới vì vốn lưu động không cải thiện được.",
+            isCorrect: false,
+            feedback: "Hoàn toàn mở khóa được +160 tỷ tiền mặt bằng các đòn bẩy vận hành chuẩn hóa."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Lộ trình thực thi giải phóng +160 tỷ tiền mặt (> mục tiêu 150 tỷ)?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Làm theo Kế toán trưởng: giữ toàn bộ hóa đơn thanh toán sang ngày 45.",
+            isCorrect: false,
+            feedback: "Chịu chi phí vốn ngầm 21.28%/năm trên phần hóa đơn có chiết khấu."
+          },
+          {
+            label: "(1) Xóa 20 ngày DIO (+80 tỷ) qua thanh lý SKU vải tồn >120 ngày & ký VMI ký gửi phụ liệu với NCC lớn; (2) Giảm 10 ngày DSO (+50 tỷ) bằng chứng từ L/C điện tử e-Docs & bao thanh toán không truy đòi chọn lọc (lãi ~6%); (3) Chia đôi DPO: dùng hạn mức NH 8.5% trả sớm ngày 10 cho nhóm '2/10 net 45' (ăn spread ròng +12.8%/năm) và đàm phán tăng DPO lên 45 ngày ở nhóm NCC không chiết khấu (+30 tỷ) -> Tổng giải phóng +160 tỷ tiền mặt!",
+            isCorrect: true,
+            feedback: "Kế hoạch trọn vẹn đến từng tỷ đồng: đạt +160 tỷ (>150 tỷ mục tiêu) lại còn giảm chi phí tài chính cho công ty!"
+          },
+          {
+            label: "Bán tháo toàn bộ nhà xưởng rồi thuê lại.",
+            isCorrect: false,
+            feedback: "Sale-and-leaseback không phải bài toán tối ưu Chu kỳ chuyển đổi tiền mặt."
+          },
+          {
+            label: "Đòi khách hàng trả trước 100% bằng tiền mặt khi mới ký hợp đồng may.",
+            isCorrect: false,
+            feedback: "Các nhãn hàng thời trang quốc tế hiếm khi chấp nhận trả trước 100%, sẽ làm mất đơn hàng."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Phản bác lời khuyên trả chậm của Kế toán trưởng đối với NCC '2/10 net 45'; triển khai combo giảm 20 ngày DIO (+80 tỷ) + 10 ngày DSO (+50 tỷ) + nới DPO 15 ngày ở nhóm NCC không chiết khấu (+30 tỷ) để giải phóng +160 tỷ tiền mặt.",
+      reasoning: [
+        "Hiện tại CCC = 90 (DIO) + 60 (DSO) - 30 (DPO) = 120 ngày, chôn 540 tỷ NWC (mỗi ngày DIO/DPO = 4.0 tỷ; DSO = 5.0 tỷ).",
+        "Bỏ qua chiết khấu 2% trong '2/10 net 45' tương đương chịu lãi suất năm hóa (2/98) × (365/35) = 21.28%/năm — đắt hơn hẳn lãi suất hạn mức NH 8.5%/năm.",
+        "Dùng hạn mức 8.5% trả sớm nhóm có chiết khấu để ăn chênh lệch +12.8%/năm, đồng thời mở khóa +160 tỷ từ tồn kho VMI, L/C điện tử và nới DPO nhóm không chiết khấu."
+      ],
+      risks: [
+        "Cắt tồn kho vải quá tay dẫn đến đứt chuyền khi khách tăng đơn đột xuất: chỉ áp VMI và giảm buffer với các mã vải phổ thông thời gian giao <= 10 ngày.",
+        "Phí bao thanh toán (factoring) biến động theo lãi suất ngoại tệ: chỉ áp dụng cho hóa đơn người mua EU/US hạng tín nhiệm A trở lên."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Cash Conversion Cycle (DIO/DPO on COGS vs DSO on Revenue) & Annualized Cost of Trade Credit (2/10 net 45 Trap).",
+      commonTrap: "Hai bẫy kinh điển: (1) Lấy DIO hoặc DPO chia cho Doanh thu thay vì COGS; (2) Tưởng 'kéo dài DPO miễn phí' mà không biết bỏ 2% chiết khấu 35 ngày đắt tới 21.3%/năm.",
+      whyAlternativesFail: "Kéo chậm mọi nhà cung cấp làm công ty mất hàng chục tỷ tiền chiết khấu; ngược lại bán tháo tồn kho hay đòi khách trả trước 100% làm hỏng biên lợi nhuận & mất đơn hàng."
+    }
+  }
+);
