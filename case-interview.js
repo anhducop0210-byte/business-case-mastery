@@ -2231,3 +2231,941 @@ window.CASE_INTERVIEWS.push(
     }
   }
 );
+
+window.CASE_INTERVIEWS.push(
+  {
+    id: "gen-03",
+    code: "GEN-03",
+    track: "general",
+    subtrack: "general",
+    industry: "Thời trang / Retail",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "LumaWear — Doanh thu giảm 6.7% dù lượng đơn tăng +16%",
+    hook: "Lưu lượng khách & số đơn tăng mạnh nhưng doanh thu và lợi nhuận cùng giảm; CEO tính cắt 10% giá bán toàn hệ thống.",
+    prompt: "LumaWear là chuỗi thời trang công sở & casual với 42 cửa hàng tại Hà Nội & TP.HCM cùng kênh sàn TMĐT. Năm N, doanh thu giảm từ 540 tỷ xuống 504 tỷ VND (-6.7% YoY), trong khi lưu lượng khách vào cửa hàng tăng +5% và tổng số đơn toàn hệ thống tăng +16% (từ 500k lên 580k đơn). CEO nghi nhân viên chốt đơn yếu đi hoặc đối thủ phá giá nên đề xuất giảm giá 10% đồng loạt toàn hệ thống. Bạn tư vấn thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Doanh thu & Biên đóng góp (CM) theo sản phẩm và kênh",
+        headers: ["Dòng sản phẩm / Kênh", "Năm N-1 (Đơn / DT / CM)", "Năm N (Đơn / DT / CM)", "CM% / AOV"],
+        rows: [
+          ["Công sở (Blazer/Quần âu) — Offline", "200k / 360 tỷ / 205.2 tỷ", "130k / 234 tỷ / 133.4 tỷ", "CM 57% · AOV 1.80M"],
+          ["Casual (Basic/Áo thun) — Offline", "200k / 120 tỷ / 44.4 tỷ", "150k / 90 tỷ / 33.3 tỷ", "CM 37% · AOV 0.60M"],
+          ["Casual — Sàn TMĐT & Livestream", "100k / 60 tỷ / 12.0 tỷ", "300k / 180 tỷ / 36.0 tỷ", "CM 20% · AOV 0.60M"],
+          ["Tổng hợp toàn công ty", "500k / 540 tỷ / 261.6 tỷ", "580k / 504 tỷ / 202.7 tỷ", "AOV 1.08M -> 0.87M"]
+        ],
+        note: "Công sở có GM 65%, phí kênh Offline 8% -> CM 57%. Casual có GM 45%: Offline trừ 8% phí kênh -> CM 37%; TMĐT trừ 25% (phí sàn + ship + voucher + hoàn) -> CM 20%."
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Kinh tế đơn hàng Casual TMĐT & Tác động giảm giá 10%",
+        headers: ["Chỉ tiêu trên 1 đơn Casual TMĐT", "Giá hiện tại (600k)", "Kịch bản CEO giảm 10% (540k)", "Chênh lệch"],
+        rows: [
+          ["Doanh thu thuần / đơn", "600,000đ", "540,000đ", "-60,000đ (-10%)"],
+          ["Giá vốn hàng bán (COGS)", "-330,000đ", "-330,000đ", "Không đổi"],
+          ["Phí sàn + ship + xử lý đơn cố định", "-150,000đ", "-150,000đ", "Không đổi theo đơn"],
+          ["Contribution Margin (CM/đơn)", "+120,000đ (20.0%)", "+60,000đ (11.1%)", "Giảm 50% CM/đơn"]
+        ],
+        note: "Trên 300k đơn Casual TMĐT, nếu cắt 10% giá bán mà COGS & phí cố định theo đơn giữ nguyên, CM giảm phân nửa -> cần gấp đôi sản lượng (+100%) mới giữ nguyên lợi nhuận."
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Trước khi đi sâu vào bảng số liệu, câu hỏi Clarify nào giúp bạn định hướng đúng ngay từ phút đầu?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận mục tiêu CEO là phục hồi lợi nhuận đóng góp & doanh thu bền vững (không chạy doanh số ảo), đồng thời làm rõ sự sụt giảm đến từ giá bán, sản lượng từng dòng hay cơ cấu kênh?",
+            isCorrect: true,
+            feedback: "Chuẩn xác. Mục tiêu thật là lợi nhuận đóng góp bền vững, và cần tách biệt Price vs Volume vs Product/Channel Mix trước khi ra quyết định giảm giá."
+          },
+          {
+            label: "Hỏi xem đối thủ nào đang chạy quảng cáo mạnh nhất trên TikTok Shop.",
+            isCorrect: false,
+            feedback: "Hơi vội. Nếu chưa biết sản phẩm nào của chính LumaWear đang sụt giảm, phân tích đối thủ dễ lệch trọng tâm."
+          },
+          {
+            label: "Đề nghị xin KPI thưởng doanh số của nhân viên bán hàng 42 cửa hàng.",
+            isCorrect: false,
+            feedback: "Bạn đang chấp nhận sẵn giả thuyết chủ quan của CEO ('nhân viên chốt đơn yếu') khi chưa kiểm chứng dữ liệu."
+          },
+          {
+            label: "Hỏi ngân sách mở thêm 10 cửa hàng mới trong năm tới.",
+            isCorrect: false,
+            feedback: "Không liên quan tới chẩn đoán nguyên nhân doanh thu hiện tại giảm dù đơn tăng."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích MECE nào giải thích chính xác nhất nghịch lý 'lượng đơn tăng +16% nhưng doanh thu giảm -6.7%'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Tách nhân sự bán hàng thành Ca sáng vs Ca tối.",
+            isCorrect: false,
+            feedback: "Bỏ sót động lực lớn nhất là Product Mix và Channel Economics."
+          },
+          {
+            label: "Phân rã Doanh thu = Số đơn × AOV trên 2 trục MECE: (1) Cơ cấu Sản phẩm (Công sở giá cao vs Casual giá thấp) & (2) Cơ cấu Kênh (Offline vs TMĐT) cùng Biên đóng góp ròng (CM), sau đó kiểm tra độ nhạy khi giảm giá 10%.",
+            isCorrect: true,
+            feedback: "Cấu trúc sắc bén: cô lập chính xác hiệu ứng pha loãng AOV (Mix Shift) và chi phí biến đổi theo kênh."
+          },
+          {
+            label: "Chỉ kiểm tra tỷ lệ chuyển đổi (Conversion Rate) tại quầy thu ngân.",
+            isCorrect: false,
+            feedback: "Conversion thấp không giải thích tại sao tổng số đơn toàn hệ thống vẫn tăng +16%."
+          },
+          {
+            label: "Lập ma trận SWOT tổng quan ngành thời trang Việt Nam.",
+            isCorrect: false,
+            feedback: "SWOT quá chung chung, không giúp tính được nguyên nhân sụt -36 tỷ doanh thu."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Ở bước xin dữ liệu, bộ dữ liệu nào giúp bạn bóc trần ngay nghịch lý 'đơn tăng nhưng doanh thu & lợi nhuận tụt'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin số lượng followers trên fanpage của LumaWear trong 12 tháng qua.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Followers là vanity metric, không giải thích được gap doanh thu và biên lợi nhuận."
+          },
+          {
+            label: "Xin phân rã Số đơn, Doanh thu, AOV, GM% và Phí kênh theo từng dòng sản phẩm (Công sở vs Casual) & Kênh (Offline vs TMĐT) kèm cấu trúc kinh tế đơn hàng nếu giảm giá 10%.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Tuyệt vời! Bạn đã mở khóa Exhibit 1 & Exhibit 2 về Product/Channel Mix và unit economics."
+          },
+          {
+            label: "Xin hợp đồng thuê mặt bằng của 5 cửa hàng lớn nhất.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Tiền thuê là chi phí cố định, không giải thích được nguyên nhân doanh thu gộp giảm 36 tỷ."
+          },
+          {
+            label: "Xin lịch sử nhập vải từ nhà cung cấp Trung Quốc.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chưa giải thích được dịch chuyển sản lượng giữa hàng Công sở và hàng Casual."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & 2, nhận định định lượng nào phản ánh đúng bản chất vấn đề của LumaWear và đề xuất giảm giá 10%?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Contribution Margin (Tỷ VND): Năm N-1 vs Năm N",
+          unit: "tỷ VND",
+          labels: ["Công sở Offline", "Casual Offline", "Casual TMĐT", "Tổng CM"],
+          series: [
+            { name: "Năm N-1", data: [205.2, 44.4, 12.0, 261.6] },
+            { name: "Năm N", data: [133.4, 33.3, 36.0, 202.7] }
+          ]
+        },
+        choices: [
+          {
+            label: "Đơn Casual TMĐT tăng gấp 3 (+200k đơn) nên LumaWear nên chuyển toàn bộ sang bán online giá rẻ.",
+            isCorrect: false,
+            feedback: "Bẫy doanh số ảo: CM của Casual TMĐT chỉ 20%, tăng thêm +24 tỷ CM nhưng không bù nổi -71.8 tỷ CM mất từ nhóm Công sở."
+          },
+          {
+            label: "Mỗi cửa hàng giảm 15% nhân viên là đủ bù lại mức giảm 58.9 tỷ CM.",
+            isCorrect: false,
+            feedback: "Không giải quyết vấn đề sụt cầu Công sở và chi phí sàn TMĐT cao."
+          },
+          {
+            label: "Doanh thu tụt vì nhóm Công sở (AOV 1.80M, CM 57%) mất 70k đơn (-126 tỷ DT, -71.8 tỷ CM), làm AOV chung giảm từ 1.08M xuống 0.87M dù Casual TMĐT tăng mạnh. Giảm giá 10% sẽ cắt đôi CM/đơn Casual TMĐT (120k -> 60k), đòi hỏi +100% sản lượng chỉ để hòa vốn.",
+            isCorrect: true,
+            feedback: "Chính xác tuyệt đối! Mix shift mất nhóm biên cao Công sở + hiệu ứng giảm 50% CM/đơn khi giảm giá 10% là đòn kép phá hủy lợi nhuận."
+          },
+          {
+            label: "Giảm giá 10% chỉ làm giảm doanh thu 10%, sản lượng chỉ cần tăng +11% là hòa vốn lợi nhuận.",
+            isCorrect: false,
+            feedback: "Nhầm lẫn giữa Doanh thu và Contribution Margin: COGS và phí cố định trên đơn không giảm khi giảm giá bán."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Tổng hợp theo mô hình So-What trước khi trình bày với CEO?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Giảm giá 10% đồng loạt không cứu được doanh thu mà sẽ đốt nửa lợi nhuận biên trên kênh TMĐT; gốc rễ nằm ở việc mất 35% sản lượng Công sở (CM 57%) và tăng trưởng lệch sang hàng Casual TMĐT (CM 20%).",
+            isCorrect: true,
+            feedback: "Thông điệp sắc gọn, trực diện bác bỏ đề xuất sai và chỉ ra đúng hai đòn bẩy lợi nhuận."
+          },
+          {
+            label: "Khách hàng Việt Nam không còn mặc đồ công sở nữa nên công ty cần bỏ hẳn dòng Công sở.",
+            isCorrect: false,
+            feedback: "Kết luận thái quá khi chưa thử cải tiến dòng Công sở hiện đại (smart-casual / co giãn) hoặc B2B."
+          },
+          {
+            label: "Lưu lượng khách offline tăng +5% chứng tỏ đội bán hàng thực sự làm việc kém.",
+            isCorrect: false,
+            feedback: "Khách vào xem đồ Casual nhiều hơn không có nghĩa nhân viên chốt đơn kém — sai nhân quả."
+          },
+          {
+            label: "Nên đóng ngay kênh TMĐT để quay về thuần offline như Năm N-1.",
+            isCorrect: false,
+            feedback: "Kênh TMĐT vẫn tạo +36 tỷ CM dương; chỉ cần nâng AOV và sửa cấu trúc đơn chứ không phải đóng bỏ."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Khuyến nghị hành động hoàn chỉnh theo Pyramid Principle gửi CEO LumaWear?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Giữ nguyên kế hoạch giảm giá 10% trên sàn TMĐT trong 6 tháng để đẩy thêm 300k đơn lấy thị phần.",
+            isCorrect: false,
+            feedback: "Tiếp tục phá hủy biên lợi nhuận và tạo thói quen chờ giảm giá cho khách."
+          },
+          {
+            label: "Phủ quyết giảm giá 10% đại trà; thay vào đó: (1) Ra mắt dòng Công sở 'Smart-Stretch' + gói đồng phục B2B để kéo lại +40k đơn Công sở (+72 tỷ DT, +41 tỷ CM); (2) Đẩy combo 2–3 áo trên TMĐT nâng AOV từ 600k lên 900k (pha loãng phí ship/xử lý đơn từ 25% xuống ~17%); (3) Chỉ xả tồn theo SKU chậm bằng flash-sale.",
+            isCorrect: true,
+            feedback: "Khuyến nghị đầy đủ, định lượng rõ nguồn đóng góp CM và chặn được hai rủi ro thương hiệu & unit economics."
+          },
+          {
+            label: "Sa thải 30% nhân viên cửa hàng và tăng hoa hồng livestream.",
+            isCorrect: false,
+            feedback: "Tăng livestream hoa hồng cao càng đẩy mạnh mix Casual TMĐT biên thấp."
+          },
+          {
+            label: "Tăng giá toàn bộ áo Casual thêm 20% mà không đổi sản phẩm.",
+            isCorrect: false,
+            feedback: "Áo basic có độ co giãn giá cao, tăng giá đơn thuần sẽ khiến mất đơn hàng loạt."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Phủ quyết phương án giảm giá 10% toàn hệ thống; tập trung phục hồi sản lượng Công sở biên cao (+40k đơn -> +41 tỷ CM) và nâng AOV Casual TMĐT từ 600k lên 900k bằng chiến lược combo.",
+      reasoning: [
+        "Tổng đơn tăng +16% nhưng sản lượng Công sở (AOV 1.8M, CM 57%) tụt -35% (-70k đơn, mất 126 tỷ DT & 71.8 tỷ CM), làm AOV bình quân rơi từ 1.08M xuống 0.87M.",
+        "Trên Casual TMĐT (CM 20% = 120k/đơn), giảm giá 10% không làm giảm COGS (330k) và phí sàn/ship theo đơn (150k), khiến CM/đơn rơi một nửa còn 60k -> cần +100% sản lượng mới hòa vốn.",
+        "Gom đơn thành combo 2-3 áo kéo AOV lên 900k giúp chia loãng phí vận chuyển/xử lý đơn, cải thiện CM% TMĐT lên ~28% mà không cần phá giá."
+      ],
+      risks: [
+        "Độ trễ sản xuất BST Công sở Smart-Stretch: giải quyết bằng pilot trước tại 12 cửa hàng flagship trước khi phủ 42 điểm.",
+        "Khách quen mua giá rẻ trên livestream có thể phản ứng khi bỏ voucher lẻ: thay bằng ưu đãi freeship cho giỏ >= 850k."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Product & Channel Mix Analysis + Price-Cut Contribution Margin Breakeven.",
+      commonTrap: "Nhìn số đơn (+16%) và footfall (+5%) mà tưởng cầu tăng trưởng khỏe, rồi dùng công thức giảm giá ngây thơ dựa trên Gross Margin thay vì Contribution Margin sau phí kênh cố định theo đơn.",
+      whyAlternativesFail: "Giảm giá 10% đánh thẳng vào đáy lợi nhuận của kênh TMĐT (vốn có chi phí ship & xử lý đơn tính trên đầu đơn chứ không giảm theo % giá), còn đóng kênh TMĐT sẽ vứt đi +36 tỷ CM dương."
+    }
+  },
+  {
+    id: "gen-04",
+    code: "GEN-04",
+    track: "general",
+    subtrack: "general",
+    industry: "Food Delivery / Tech Platform",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "BếpNhanh — GMV tăng +40% nhưng Lỗ EBITDA gấp 4 lần",
+    hook: "Sàn giao đồ ăn đạt 1,400 tỷ GMV (+40% YoY) với AOV giữ nguyên 100k, nhưng EBITDA lao dốc từ -30 tỷ xuống -120 tỷ VND.",
+    prompt: "BếpNhanh là nền tảng giao đồ ăn đứng #3 tại Việt Nam. Năm N, GMV tăng +40% từ 1,000 tỷ lên 1,400 tỷ VND (số đơn từ 10 triệu lên 14 triệu đơn, AOV bình quân không đổi ở mức 100,000đ/đơn). Tuy nhiên lỗ EBITDA phình gấp 4 lần, từ -30 tỷ lên -120 tỷ VND. Quỹ đầu tư Series C yêu cầu phải đạt hòa vốn Contribution Margin trong 6 tháng tới. Gốc rễ vấn đề ở đâu?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Kinh tế đơn hàng bình quân (Year N-1 vs Year N)",
+        headers: ["Chỉ tiêu (VND / đơn)", "Năm N-1 (10M đơn)", "Năm N (14M đơn)", "Chênh lệch"],
+        rows: [
+          ["AOV (Giá trị giỏ hàng)", "100,000đ", "100,000đ", "0đ"],
+          ["Hoa hồng nhà hàng (18% -> 17%)", "+18,000đ", "+17,000đ", "-1,000đ"],
+          ["Phí giao hàng thu của khách", "+14,000đ", "+12,000đ", "-2,000đ"],
+          ["Tổng Doanh thu sàn / đơn", "32,000đ", "29,000đ", "-3,000đ"],
+          ["Trả tài xế (Driver Payout)", "-17,000đ", "-19,000đ", "-2,000đ"],
+          ["Khuyến mãi/Voucher sàn bù", "-9,000đ", "-10,000đ", "-1,000đ"],
+          ["Thanh toán & CSKH/Hoàn hủy", "-5,000đ", "-5,000đ", "0đ"],
+          ["Contribution Margin (CM/đơn)", "+1,000đ (+10 tỷ)", "-5,000đ (-70 tỷ)", "-6,000đ (-80 tỷ CM)"],
+          ["Fixed Tech & Ops (Tỷ VND)", "40 tỷ", "50 tỷ", "+10 tỷ"],
+          ["EBITDA toàn công ty", "-30 tỷ", "-120 tỷ", "-90 tỷ"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Phân rã 14M đơn Năm N theo 3 phân khúc giỏ hàng & khu vực",
+        headers: ["Phân khúc (Số đơn / AOV)", "Doanh thu sàn/đơn", "Chi phí biến đổi/đơn", "CM/đơn & Tổng CM"],
+        rows: [
+          ["Nhóm A: Nội thành giỏ >=120k (6M đơn · 150k)", "37,500đ (25.5k + 12k)", "28,500đ (17k + 6.5k + 5k)", "+9,000đ/đơn -> +54 tỷ"],
+          ["Nhóm B: Cận biên 80–119k (4M đơn · 90k)", "27,300đ (15.3k + 12k)", "33,300đ (18k + 10.3k + 5k)", "-6,000đ/đơn -> -24 tỷ"],
+          ["Nhóm C: Vùng ven & Săn mã <50k (4M đơn · 35k)", "18,000đ (6.0k + 12k)", "43,000đ (23k + 15k + 5k)", "-25,000đ/đơn -> -100 tỷ"],
+          ["Tổng cộng 14M đơn (AOV BQ 100k)", "29,000đ", "34,000đ", "-5,000đ -> -70 tỷ CM"]
+        ],
+        note: "AOV bình quân = (6x150 + 4x90 + 4x35) / 14 = 1,400 / 14 = 100k. Tổng CM = +54 - 24 - 100 = -70 tỷ."
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Đứng trước yêu cầu khẩn của nhà đầu tư Series C, câu hỏi Clarify nào quan trọng nhất?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận điều kiện bắt buộc: nhà đầu tư yêu cầu hòa vốn Contribution Margin (trước Fixed Tech/Ops 50 tỷ) trong 6 tháng — đồng nghĩa có chấp nhận cắt GMV/đơn hàng lỗ để cứu CM dương không?",
+            isCorrect: true,
+            feedback: "Rất chuẩn. Trong giai đoạn siết vốn, phải làm rõ đánh đổi giữa tăng trưởng GMV ngắn hạn với mục tiêu bắt buộc là CM >= 0."
+          },
+          {
+            label: "Hỏi xem ứng dụng BếpNhanh được viết bằng React Native hay Flutter.",
+            isCorrect: false,
+            feedback: "Chi tiết công nghệ không quyết định cấu trúc doanh thu/chi phí từng đơn."
+          },
+          {
+            label: "Hỏi mức lương trung bình của kỹ sư phần mềm ở Hà Nội.",
+            isCorrect: false,
+            feedback: "Fixed Tech chỉ tăng +10 tỷ (từ 40 -> 50 tỷ), trong khi CM sụt tới -80 tỷ (+10 tỷ xuống -70 tỷ)."
+          },
+          {
+            label: "Hỏi số lượng màu sắc áo đồng phục của tài xế.",
+            isCorrect: false,
+            feedback: "Không có tác động đến EBITDA."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung cấu trúc nào giúp cô lập nhanh nhất -80 tỷ CM bị mất từ +10 tỷ xuống -70 tỷ?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Phân tích chiến dịch PR thương hiệu trên báo chí.",
+            isCorrect: false,
+            feedback: "Thiếu góc nhìn kinh tế đơn vị (Unit Economics)."
+          },
+          {
+            label: "Mổ xẻ Unit Economics/đơn: [Hoa hồng + Phí ship thu] trừ [Trả tài xế + Voucher + Thanh toán/CSKH], sau đó phân rã sâu theo phân khúc Giá trị giỏ hàng (AOV) × Khoảng cách giao để tìm các cụm đơn đốt tiền.",
+            isCorrect: true,
+            feedback: "Chuẩn MECE: AOV trung bình không đổi (100k) thường che giấu phân bổ hai đầu (lãi ở đơn to nội thành, lỗ nặng ở đơn nhỏ ngoại thành)."
+          },
+          {
+            label: "Chỉ tính tỷ lệ tăng lương tối thiểu của nhân viên văn phòng.",
+            isCorrect: false,
+            feedback: "Không chạm tới biến động chi phí biến đổi trên 14 triệu đơn."
+          },
+          {
+            label: "So sánh tỷ giá USD/VND trong 2 năm qua.",
+            isCorrect: false,
+            feedback: "Giao đồ ăn thu & chi hoàn toàn bằng VND."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn sẽ yêu cầu dữ liệu nào để tìm ra đúng các 'hố đen' đang kéo CM xuống -5,000đ/đơn?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin số lượt tải app trên iOS và Android theo từng tuần.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Số lượt tải không cho biết đơn nào đang có lãi hoặc lỗ."
+          },
+          {
+            label: "Xin bảng P&L theo đơn vị (Unit Economics) Năm N-1 vs N, và phân rã 14 triệu đơn Năm N theo quy mô giỏ hàng (AOV) & khu vực giao (Nội thành vs Vùng ven).",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 cho thấy rõ bức tranh lệch pha đằng sau con số AOV 100k."
+          },
+          {
+            label: "Xin danh sách món ăn bán chạy nhất buổi tối thứ Bảy.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Quá chi tiết ở mức SKU món ăn trước khi biết cấu trúc giỏ hàng."
+          },
+          {
+            label: "Xin giá thuê trụ sở chính trong 3 năm tới.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi phí cố định văn phòng chỉ là phần nhỏ so với lỗ CM -70 tỷ."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, tính toán và xác định nguyên nhân gốc lớn nhất gây lỗ -120 tỷ EBITDA?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Contribution Margin Năm N theo phân khúc (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["Nhóm A (Nội thành >=120k)", "Nhóm B (Cận biên)", "Nhóm C (Vùng ven <50k)", "Tổng CM"],
+          series: [
+            { name: "CM (Tỷ VND)", data: [54, -24, -100, -70] }
+          ]
+        },
+        choices: [
+          {
+            label: "Fixed Tech tăng +10 tỷ là nguyên nhân chính làm lỗ tăng từ -30 tỷ lên -120 tỷ.",
+            isCorrect: false,
+            feedback: "Fixed tăng +10 tỷ chỉ chiếm 11% mức tăng lỗ; phần còn lại (-80 tỷ) đến từ CM đảo chiều."
+          },
+          {
+            label: "AOV không đổi (100k) nhưng ẩn sau đó là Nhóm C vùng ven giỏ 35k (4M đơn) đang lỗ -25,000đ/đơn -> đốt -100 tỷ VND (vì hoa hồng chỉ thu 6k trong khi phí tài xế 23k + voucher 15k), thổi bay toàn bộ +54 tỷ lãi đóng góp của Nhóm A.",
+            isCorrect: true,
+            feedback: "Tuyệt đối chính xác! Mở rộng +4M đơn chủ yếu rơi vào nhóm giỏ nhỏ vùng ven trợ giá nặng, tạo hiệu ứng 'tăng trưởng âm giá trị' (negative scale)."
+          },
+          {
+            label: "Nên giảm hoa hồng xuống 10% cho tất cả nhà hàng để tăng số đơn lên 20 triệu.",
+            isCorrect: false,
+            feedback: "CM đang âm -5,000đ/đơn; tăng lên 20 triệu đơn mà không sửa kinh tế đơn hàng chỉ làm lỗ tăng thêm."
+          },
+          {
+            label: "Cả 3 nhóm A, B, C đều đang lỗ như nhau ở mức -5,000đ/đơn.",
+            isCorrect: false,
+            feedback: "Sai: Nhóm A nội thành giỏ >=120k thực tế đang sinh lãi +9,000đ/đơn (+54 tỷ)."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis chuẩn mực để thuyết phục Founder từ bỏ mục tiêu GMV ảo trước thềm Series C?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Tăng trưởng +40% GMV của BếpNhanh là tăng trưởng mua bằng tiền trợ giá: 4 triệu đơn săn mã vùng ven lỗ -100 tỷ đang xóa sạch +54 tỷ lãi lõi của 6 triệu đơn nội thành; cắt bỏ đơn dưới ngưỡng sẽ lập tức giúp CM dương.",
+            isCorrect: true,
+            feedback: "So-what cực mạnh: chỉ thẳng phép cộng (+54 - 24 - 100 = -70 tỷ) để chứng minh 'thu hẹp đúng chỗ = cứu sống lợi nhuận'."
+          },
+          {
+            label: "BếpNhanh nên tạm ngừng toàn bộ ứng dụng tại Việt Nam trong 6 tháng để viết lại code.",
+            isCorrect: false,
+            feedback: "Đóng cửa hệ thống làm mất hoàn toàn nhóm khách A đang sinh +54 tỷ."
+          },
+          {
+            label: "Phải gọi gấp thêm 200 tỷ tiền mặt để tiếp tục trợ giá đánh bại đối thủ #1 và #2.",
+            isCorrect: false,
+            feedback: "Quỹ đầu tư đã ra điều kiện CM >= 0; tiếp tục đốt tiền là bất khả thi."
+          },
+          {
+            label: "Chuyển toàn bộ tài xế sang đi xe đạp để tiết kiệm tiền xăng.",
+            isCorrect: false,
+            feedback: "Thiếu tính thực tế vận hành ở quy mô 14 triệu đơn và khoảng cách giao vùng ven."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Lộ trình 6 tháng đưa Contribution Margin từ -70 tỷ về >= 0 theo Pyramid Principle?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Cắt toàn bộ ngân sách voucher trên cả 3 nhóm và giữ nguyên phí ship 12k.",
+            isCorrect: false,
+            feedback: "Cắt trắng voucher trên Nhóm A nội thành làm sụt mạnh tần suất đặt hàng của nhóm khách nuôi sống sàn."
+          },
+          {
+            label: "(1) Chặn lỗ Nhóm C: áp dụng giỏ tối thiểu 80,000đ để được freeship/voucher + phụ phí khoảng cách >4 km (loại bỏ ~80–90 tỷ lỗ từ đơn săn mã <50k); (2) Đưa Nhóm B về hòa vốn bằng Platform Fee +2,000đ/đơn & đồng tài trợ voucher từ nhà hàng; (3) Giữ & gom đơn (batching) cho Nhóm A để tăng CM lên >+11k/đơn -> Đưa tổng CM đạt dương (+40 đến +60 tỷ) dù GMV giảm nhẹ.",
+            isCorrect: true,
+            feedback: "Lộ trình hành động sắc bén, đo lường được tác động trực tiếp lên từng biến trong công thức CM để thuyết phục nhà đầu tư Series C."
+          },
+          {
+            label: "Sa thải 50% đội Tech để giảm Fixed Cost từ 50 tỷ xuống 25 tỷ.",
+            isCorrect: false,
+            feedback: "Cắt Fixed Cost không đưa được CM (-70 tỷ) về mức >= 0 theo yêu cầu nhà đầu tư."
+          },
+          {
+            label: "Chuyển sang giao bưu kiện đường dài thay vì đồ ăn.",
+            isCorrect: false,
+            feedback: "Đổi mô hình kinh doanh hoàn toàn trong 6 tháng là thiếu khả thi."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Chuyển trọng tâm từ GMV sang Unit Economics: chặn lỗ Nhóm C bằng ngưỡng giỏ >=80k & phụ phí khoảng cách, chuyển phí dịch vụ + đồng tài trợ nhà hàng cho Nhóm B, và dồn nguồn lực batching giữ chân Nhóm A nội thành.",
+      reasoning: [
+        "Đằng sau mức AOV bình quân 100k không đổi là sự phân hóa cực lớn: 6M đơn Nhóm A (AOV 150k) lãi +54 tỷ, trong khi 4M đơn Nhóm C vùng ven giỏ 35k lỗ -25k/đơn (-100 tỷ).",
+        "Cắt bỏ phần lớn đơn săn mã <80k giúp xóa ngay gần 90–100 tỷ CM âm mà vẫn giữ được cốt lõi khách hàng giá trị cao.",
+        "Thu thêm Platform Fee +2k–3k/đơn và yêu cầu nhà hàng đồng tài trợ 50% voucher đưa Nhóm B từ -6k/đơn lên điểm hòa vốn hoặc lãi nhẹ."
+      ],
+      risks: [
+        "GMV danh nghĩa sẽ giảm 20–25% khi loại bỏ đơn rác săn mã: cần truyền thông trước với cổ đông rằng GMV giảm nhưng CM chuyển từ -70 tỷ lên dương.",
+        "Tài xế thiếu cuốc vùng ven giờ thấp điểm: giữ tỷ lệ gắn kết tài xế tại nội thành bằng thuật toán gom 2 đơn/chuyến."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Marketplace Unit Economics, Cohort/Basket Segmentation & Average Fallacy.",
+      commonTrap: "Thấy AOV trung bình không đổi (100k) và GMV +40% nên nghĩ cấu trúc đơn hàng vẫn như cũ, chỉ lo cắt chi phí cố định 50 tỷ mà bỏ qua khoản đốt -100 tỷ ở phân khúc giỏ nhỏ.",
+      whyAlternativesFail: "Cắt chi phí cố định chỉ giảm được tối đa vài chục tỷ và làm tê liệt sản phẩm, trong khi tiếp tục tăng quy mô với CM -5,000đ/đơn chỉ tăng tốc đốt tiền."
+    }
+  },
+  {
+    id: "fin-03",
+    code: "FIN-03",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Sản xuất Đồ uống / CapEx",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "AquaViet — Thẩm định dự án Dây chuyền Tự động 120 tỷ",
+    hook: "Kỹ thuật báo cáo 'ROI 30%/năm, hoàn vốn 3.3 năm', nhưng CFO nghi ngờ dự án phá hủy giá trị sau khi tính NWC, thuế & WACC 11%.",
+    prompt: "Ban Kỹ thuật công ty đồ uống AquaViet đề xuất đầu tư 120 tỷ VND thay thế khâu đóng gói thủ công bằng dây chuyền tự động (vòng đời 5 năm, giá trị thanh lý 0, khấu hao đường thẳng 24 tỷ/năm). Họ tính: 'Dự án tiết kiệm EBITDA trung bình 36 tỷ/năm -> ROI = 36/120 = 30%, hoàn vốn chỉ 3.3 năm — đề nghị duyệt gấp!'. Tuy nhiên CFO lưu ý dự án cần tăng Vốn lưu động ròng (NWC) 15 tỷ ở Năm 0 (thu hồi Năm 5), thuế TNDN 20%, WACC 11% và bảo trì tăng về cuối vòng đời. Bạn đánh giá dự án này thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Thông số tài chính & Giả định thẩm định",
+        headers: ["Khoản mục", "Giá trị", "Ghi chú tài chính"],
+        rows: [
+          ["CapEx dây chuyền (Năm 0)", "120 tỷ VND", "Khấu hao đường thẳng 5 năm = 24 tỷ/năm"],
+          ["Tăng NWC (Phụ tùng & Tồn kho dự phòng)", "15 tỷ VND (Năm 0)", "Thu hồi nguyên vẹn +15 tỷ vào cuối Năm 5"],
+          ["Thuế suất TNDN (CIT)", "20%", "Lá chắn thuế khấu hao = 24 × 20% = 4.8 tỷ/năm"],
+          ["Chi phí sử dụng vốn bình quân (WACC)", "11.0% / năm", "Hệ số chiết khấu Năm 1..5: 1.11^t"],
+          ["Lịch EBITDA tiết kiệm thực tế (sau bảo trì)", "[34, 39, 39, 34, 34] tỷ", "Trung bình = 36 tỷ/năm (Năm 4-5 tăng bảo trì)"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Bảng quy đổi FCF & So sánh độ nhạy Kịch bản Bất lợi",
+        headers: ["Chỉ tiêu (Tỷ VND)", "Năm 0", "Năm 1", "Năm 2", "Năm 3", "Năm 4", "Năm 5"],
+        rows: [
+          ["EBITDA tiết kiệm (Base)", "—", "34.0", "39.0", "39.0", "34.0", "34.0"],
+          ["(-) Khấu hao (Dep)", "—", "-24.0", "-24.0", "-24.0", "-24.0", "-24.0"],
+          ["(=) EBIT", "—", "10.0", "15.0", "15.0", "10.0", "10.0"],
+          ["(-) Thuế TNDN 20%", "—", "-2.0", "-3.0", "-3.0", "-2.0", "-2.0"],
+          ["(+) Cộng lại Khấu hao (OCF)", "—", "32.0", "36.0", "36.0", "32.0", "32.0"],
+          ["CapEx & NWC", "-135.0", "0", "0", "0", "0", "+15.0"],
+          ["Dòng tiền tự do (FCF Base)", "-135.0", "32.0", "36.0", "36.0", "32.0", "47.0"]
+        ],
+        note: "Kịch bản bất lợi (-20% sản lượng): EBITDA giảm 10 tỷ/năm -> FCF = [-135, 24, 28, 28, 24, 39]. Ngoài ra nếu đàm phán CapEx giảm xuống 100 tỷ, khấu hao = 20 tỷ -> FCF = [-115, 31.2, 35.2, 35.2, 31.2, 46.2]."
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Khi tiếp nhận đề xuất đầu tư CapEx từ khối Kỹ thuật, điểm Clarify nào là cốt lõi để bảo vệ kỷ luật vốn?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Làm rõ mục tiêu thẩm định bằng dòng tiền tự do gia tăng (Incremental FCF) sau thuế, bao gồm NWC, giá trị thanh lý và chiết khấu tại WACC 11% của AquaViet — không dựa vào ROI kế toán trước thuế.",
+            isCorrect: true,
+            feedback: "Chính xác! ROI dựa trên EBITDA trước thuế bỏ qua 3 yếu tố sống còn: NWC, thuế sau lá chắn khấu hao và giá trị thời gian của tiền."
+          },
+          {
+            label: "Hỏi tên nhà cung cấp dây chuyền tự động đến từ Đức hay Nhật Bản.",
+            isCorrect: false,
+            feedback: "Xuất xứ máy không thay đổi công thức định giá FCF, dù liên quan tới đàm phán sau này."
+          },
+          {
+            label: "Hỏi số lượng công nhân hiện tại đang làm việc ở nhà máy.",
+            isCorrect: false,
+            feedback: "Tiết kiệm chi phí nhân công đã được phản ánh trong phần EBITDA tiết kiệm gia tăng."
+          },
+          {
+            label: "Hỏi màu sắc logo mới trên vỏ chai đồ uống.",
+            isCorrect: false,
+            feedback: "Không liên quan tới thẩm định CapEx dây chuyền đóng gói."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Chuỗi công thức chuẩn Corporate Finance để tính NPV dự án tự động hóa này?",
+        exhibit: null,
+        choices: [
+          {
+            label: "NPV = Tổng EBITDA 5 năm trừ 120 tỷ CapEx.",
+            isCorrect: false,
+            feedback: "Sai cả 3 điểm: thiếu NWC, thiếu thuế, và không chiết khấu về hiện tại tại WACC 11%."
+          },
+          {
+            label: "(1) Tổng chi Năm 0 = CapEx + Tăng NWC; (2) OCF từng năm = EBITDA × (1 - Thuế) + Khấu hao × Thuế; (3) Cộng thu hồi NWC Năm 5 -> ra FCF; (4) Chiết khấu tại WACC 11% để tính NPV và kiểm tra kịch bản sản lượng giảm.",
+            isCorrect: true,
+            feedback: "Cấu trúc chuẩn mực tuyệt đối cho bài toán Capital Budgeting (Incremental FCF & Depreciation Tax Shield)."
+          },
+          {
+            label: "Lấy Lợi nhuận sau thuế chia cho 120 tỷ để so với lãi suất gửi tiết kiệm ngân hàng.",
+            isCorrect: false,
+            feedback: "Lợi nhuận sau thuế đã trừ khấu hao (non-cash), khác với dòng tiền thực tế."
+          },
+          {
+            label: "Chỉ tính hoàn vốn giản đơn không cần biết WACC.",
+            isCorrect: false,
+            feedback: "Simple payback bỏ qua chi phí cơ hội của vốn (11%/năm)."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần mở khóa những dữ liệu nào để bác bỏ hoặc xác nhận con số 'ROI 30%' của khối Kỹ thuật?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin giá cổ phiếu của các hãng giải khát đối thủ trên sàn HOSE.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Giá cổ phiếu đối thủ không dùng để tính dòng tiền gia tăng nội bộ của dây chuyền."
+          },
+          {
+            label: "Xin bảng thông số CapEx, tăng/thu hồi NWC, thuế suất, WACC và lịch dự báo EBITDA (kèm chi phí bảo trì) 5 năm quy đổi sang Incremental FCF & kịch bản bất lợi.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chuẩn xác! Exhibit 1 & Exhibit 2 cung cấp đủ toàn bộ dữ liệu để tính chính xác NPV."
+          },
+          {
+            label: "Xin hóa đơn tiền điện 6 tháng gần nhất của khối văn phòng.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi phí văn phòng là sunk/overhead không đổi theo dây chuyền đóng gói."
+          },
+          {
+            label: "Xin danh sách siêu thị bán sản phẩm AquaViet tại miền Trung.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phục vụ việc tính Incremental FCF của CapEx sản xuất."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Hãy tính NPV tại WACC 11% của kịch bản Base (FCF = [-135, 32, 36, 36, 32, 47]) và Kịch bản Bất lợi (-20% sản lượng)?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Dòng tiền tự do Base (Tỷ VND) theo năm",
+          unit: "tỷ VND",
+          labels: ["Năm 0", "Năm 1", "Năm 2", "Năm 3", "Năm 4", "Năm 5"],
+          series: [
+            { name: "FCF Base", data: [-135, 32, 36, 36, 32, 47] }
+          ]
+        },
+        choices: [
+          {
+            label: "Tổng FCF vào là 32+36+36+32+47 = 183 tỷ, trừ 135 tỷ -> NPV dương +48.0 tỷ.",
+            isCorrect: false,
+            feedback: "Đây là dòng tiền chưa chiết khấu! Quên chia cho (1.11)^t biến dự án lỗ thành lãi +48 tỷ."
+          },
+          {
+            label: "PV dòng tiền Base Năm 1–5 ~ 133.3 tỷ < Đầu tư 135.0 tỷ -> NPV Base = -1.7 tỷ (IRR ~10.6% < WACC 11%). Ở kịch bản bất lợi -20% sản lượng, NPV rơi sâu xuống -31.2 tỷ.",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn xác! 28.8 + 29.2 + 26.3 + 21.1 + 27.9 = 133.34 tỷ; trừ 135 tỷ ra NPV = -1.66 tỷ (âm nhẹ ở Base và rủi ro âm rất nặng ở Downside)."
+          },
+          {
+            label: "Khấu hao 24 tỷ/năm phải trừ luôn khỏi OCF khiến NPV = -90 tỷ.",
+            isCorrect: false,
+            feedback: "Khấu hao là chi phí không bằng tiền (non-cash), chỉ làm giảm thuế 4.8 tỷ/năm rồi phải cộng ngược vào OCF."
+          },
+          {
+            label: "Vì không tính thuế nên NPV dương +25 tỷ.",
+            isCorrect: false,
+            feedback: "Dự án doanh nghiệp bắt buộc tính sau thuế TNDN 20%."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Tổng hợp 3 lỗ hổng trong cách tính của Ban Kỹ thuật để giải thích ngắn gọn cho HĐQT?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Con số 'ROI 30% / hoàn vốn 3.3 năm' đánh giá sai do (1) bỏ sót 15 tỷ NWC chôn vốn Năm 0, (2) dùng EBITDA trước thuế thay vì FCF sau thuế 20%, và (3) bỏ qua WACC 11%. Thực tế NPV Base hơi âm (-1.7 tỷ) và lỗ -31.2 tỷ nếu sản lượng thấp hơn 20%.",
+            isCorrect: true,
+            feedback: "Tổng hợp xuất sắc: gọi tên đúng 3 lỗi sai kỹ thuật và quy về tác động giá trị cho cổ đông."
+          },
+          {
+            label: "Dự án không có giá trị thanh lý Năm 5 nên không nên đầu tư bất kỳ máy móc nào.",
+            isCorrect: false,
+            feedback: "Giá trị thanh lý = 0 không phải nguyên nhân cấm đầu tư nếu dòng tiền hoạt động đủ bù đắp ở mức giá CapEx hợp lý hơn."
+          },
+          {
+            label: "WACC 11% quá cao, CFO nên hạ WACC xuống 5% cho dự án dễ đậu.",
+            isCorrect: false,
+            feedback: "Thay đổi WACC để hợp thức hóa dự án vi phạm nguyên tắc kỷ luật tài chính."
+          },
+          {
+            label: "Dự án tạo ra 183 tỷ tiền mặt nên chắc chắn có lợi cho công ty.",
+            isCorrect: false,
+            feedback: "Không chiết khấu đồng tiền tương lai sẽ luôn đánh giá quá cao các dự án thâm dụng vốn."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Quyết định đầu tư & Phương án đàm phán tối ưu trình HĐQT AquaViet?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Phê duyệt nguyên trạng 120 tỷ vì -1.7 tỷ là con số nhỏ gần bằng 0.",
+            isCorrect: false,
+            feedback: "NPV âm với độ nhạy cực xấu (-31.2 tỷ khi giảm 20% sản lượng) không có biên an toàn (margin of safety)."
+          },
+          {
+            label: "Không duyệt ở mức giá 120 tỷ; thay vào đó: (1) Đàm phán giảm CapEx trọn gói xuống <= 100–105 tỷ hoặc trả chậm theo tiến độ sản lượng (tại CapEx 100 tỷ, NPV đảo dương thành +15.4 tỷ); (2) Giảm NWC dự phòng bằng hợp đồng ký gửi phụ tùng (consignment); (3) Xem xét nâng cấp bán tự động chỉ ở khâu nút cổ chai nếu không ép được giá.",
+            isCorrect: true,
+            feedback: "Khuyến nghị đúng chất CFO: bảo vệ vốn trước giá đắt, nhưng mở lối đàm phán biến NPV từ -1.7 tỷ thành +15.4 tỷ thay vì chỉ nói 'Không'."
+          },
+          {
+            label: "Vay thêm nợ ngân hàng lãi suất 13% để dự án trông có vẻ dùng ít vốn chủ hơn.",
+            isCorrect: false,
+            feedback: "Vay 13% đắt hơn WACC 11% không cải thiện chất lượng kinh tế của bản thân tài sản đầu tư."
+          },
+          {
+            label: "Tăng giá bán nước uống gấp đôi để ép doanh thu của máy mới.",
+            isCorrect: false,
+            feedback: "Máy đóng gói chỉ tiết kiệm chi phí, không tạo quyền định giá bán lẻ gấp đôi trên thị trường cạnh tranh."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Từ chối đầu tư ở mức giá CapEx 120 tỷ (NPV -1.7 tỷ, rủi ro Downside -31.2 tỷ); yêu cầu đàm phán giảm CapEx <= 100–105 tỷ (NPV đạt +15.4 tỷ tại 100 tỷ) hoặc chuyển sang giải pháp bán tự động theo nút cổ chai.",
+      reasoning: [
+        "Đầu tư ban đầu thực tế là 135 tỷ (120 tỷ CapEx + 15 tỷ NWC), không phải 120 tỷ như báo cáo kỹ thuật.",
+        "Dù đã cộng lại lá chắn thuế khấu hao (24 × 20% = 4.8 tỷ/năm), FCF [-135, 32, 36, 36, 32, 47] chiết khấu tại WACC 11% chỉ đạt PV = 133.34 tỷ -> NPV = -1.66 tỷ (IRR ~10.6% < 11%).",
+        "Hạ CapEx xuống 100 tỷ giảm dòng chi Năm 0 (115 tỷ) và giữ dòng tiền mạnh -> NPV đảo dương +15.39 tỷ với biên an toàn tốt hơn."
+      ],
+      risks: [
+        "Nếu nhà cung cấp không hạ giá CapEx: chạy đấu thầu thêm 2 nhà cung cấp hoặc thuê máy (operating lease) có cam kết SLA.",
+        "Rủi ro bảo trì Năm 4-5 đội chi phí cao hơn dự kiến: buộc ràng hợp đồng bảo trì trọn gói (maintenance cap) 5 năm."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Incremental Free Cash Flow (OCF = EBITDA(1-T) + Dep×T), NWC timing & Discounted NPV vs Accounting ROI Trap.",
+      commonTrap: "Tin vào 'ROI kế toán 30%' hoặc quên cộng NWC Năm 0 (+15 tỷ) / quên chiết khấu tại WACC 11% khiến dự án âm NPV trông như đang sinh lời lớn.",
+      whyAlternativesFail: "Bỏ chiết khấu hoặc nhầm khấu hao làm triệt tiêu tính thời gian của tiền; ngược lại từ chối thẳng thừng mà không đưa ra mức giá đàm phán mục tiêu (<= 100–105 tỷ) sẽ bỏ lỡ cơ hội tối ưu hóa CapEx."
+    }
+  },
+  {
+    id: "fin-04",
+    code: "FIN-04",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Hạ tầng Nước sạch / M&A vs Greenfield",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "HydroPure — Build vs. Buy mở rộng 100,000 m³/ngày",
+    hook: "Tự xây tốn 400 tỷ (ROIC 18%) nhưng mất 2 năm mới có tiền; mua lại tốn 500 tỷ (ROIC 14.4%) nhưng nhận dòng tiền ngay Năm 1.",
+    prompt: "HydroPure cần bổ sung công suất 100,000 m³/ngày cấp nước cho KCN phía Bắc (khi chạy 100% công suất sẽ tạo FCF ổn định = 80 tỷ/năm sau thuế 20% & CapEx duy tu; lợi nhuận sau thuế NOPAT ổn định = 72 tỷ/năm). Có 2 lựa chọn: PA1 (Build): tự xây tốn 400 tỷ (Năm 0 chi 250 tỷ, Năm 1 chi 150 tỷ), mất 2 năm xây dựng & cấp phép -> Năm 3 mới đạt 75% công suất (FCF 60 tỷ), Năm 4–5 đạt 100% (80 tỷ). PA2 (Buy): mua ngay nhà máy 80k m³/ngày giá 450 tỷ + 50 tỷ nâng cấp lên 100k m³/ngày (chi ngay Năm 0 = 500 tỷ), chạy ngay Năm 1 đạt FCF 64 tỷ, Năm 2–5 đạt 80 tỷ. Với WACC = 10% và Terminal Value cuối Năm 5 = 80 / 0.10 = 800 tỷ, chọn phương án nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Dòng tiền tự do (Tỷ VND) & Hệ số chiết khấu WACC = 10%",
+        headers: ["Chỉ tiêu (Tỷ VND)", "Năm 0", "Năm 1", "Năm 2", "Năm 3", "Năm 4", "Năm 5 (+TV 800)"],
+        rows: [
+          ["PA1 — Build (CapEx 400 tỷ)", "-250", "-150", "0", "+60", "+80", "+880 (80+800)"],
+          ["PA2 — Buy + Upgrade (500 tỷ)", "-500", "+64", "+80", "+80", "+80", "+880 (80+800)"],
+          ["Hệ số chiết khấu 1/(1.10)^t", "1.000", "0.909", "0.826", "0.751", "0.683", "0.621"]
+        ],
+        note: "PA1 có PV(CapEx) = -250 - 150/1.10 = -386.36 tỷ. Cả hai PA cùng đạt 100% công suất (80 tỷ FCF/năm) từ trước Năm 5 nên chung Terminal Value = 800 tỷ."
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Chỉ số tài chính bổ sung & Rủi ro thực thi",
+        headers: ["Tiêu chí so sánh", "PA1: Tự xây (Build)", "PA2: Mua lại (Buy)", "Lưu ý thẩm định"],
+        rows: [
+          ["Tổng vốn đầu tư danh nghĩa", "400 tỷ", "500 tỷ (+100 tỷ)", "Build rẻ hơn trên giấy"],
+          ["Steady-state ROIC (NOPAT 72B / Vốn)", "18.0% (72 / 400)", "14.4% (72 / 500)", "Build có % ROIC cao hơn"],
+          ["Dòng tiền Năm 1 + Năm 2 cộng dồn", "0 tỷ (đang thi công)", "+144 tỷ (64 + 80)", "Buy hưởng lợi Time-to-Cash"],
+          ["Độ nhạy nếu Build trễ thêm 1 năm", "NPV giảm ~ -55 tỷ", "Không ảnh hưởng", "Rủi ro giấy phép xả thải/KCN"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Với 2 lựa chọn khác nhau cả về số tiền đầu tư (400 tỷ vs 500 tỷ) và thời gian sinh lời, câu hỏi Clarify nào giúp chốt đúng tiêu chí ra quyết định?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận HydroPure ưu tiên tối đa hóa Giá trị hiện tại ròng tuyệt đối (NPV tại WACC 10%) và khả năng chiếm lĩnh khách hàng KCN sớm, chứ không tối ưu hóa mù quáng tỷ lệ % ROIC ổn định.",
+            isCorrect: true,
+            feedback: "Chuẩn M&A finance: khi so sánh các phương án loại trừ nhau (mutually exclusive) có quy mô và timing khác nhau, NPV là thước đo tối thượng, không phải % ROIC."
+          },
+          {
+            label: "Hỏi xem màu sắc đường ống nước của nhà máy mục tiêu có mới không.",
+            isCorrect: false,
+            feedback: "Không phải câu hỏi tài chính mở đầu cốt lõi."
+          },
+          {
+            label: "Hỏi xem công ty có sẵn 500 tỷ tiền mặt không và gạt ngay PA2 nếu phải vay.",
+            isCorrect: false,
+            feedback: "Tài chính doanh nghiệp giả định vốn có sẵn tại chi phí WACC 10% trước khi bàn cơ cấu tài trợ."
+          },
+          {
+            label: "Hỏi xem KCN phía Bắc có bao nhiêu cây xanh.",
+            isCorrect: false,
+            feedback: "Lệch trọng tâm bài toán."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung đánh giá Build vs. Buy toàn diện cho ban điều hành?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ cần so sánh 400 tỷ với 500 tỷ — cái nào tốn ít tiền hơn thì chọn.",
+            isCorrect: false,
+            feedback: "Bỏ qua hoàn toàn dòng tiền mất đi trong 2 năm đầu của phương án Build."
+          },
+          {
+            label: "Đặt 2 phương án lên 3 trụ cột cân xứng: (1) Định giá NPV dòng tiền tự do tại WACC 10% (bao gồm Time-to-Cash); (2) Phân tích bẫy ROIC vs NPV & độ nhạy trễ tiến độ; (3) Rủi ro thực thi (giấy phép xây dựng vs rủi ro Due Diligence hậu M&A).",
+            isCorrect: true,
+            feedback: "Cấu trúc MECE mẫu mực: kết hợp định lượng NPV, góc nhìn chiến lược chiếm khách KCN và quản trị rủi ro M&A."
+          },
+          {
+            label: "Chỉ tính Thời gian hoàn vốn giản đơn không chiết khấu.",
+            isCorrect: false,
+            feedback: "Không phản ánh giá trị dòng tiền sau điểm hoàn vốn và chi phí vốn 10%."
+          },
+          {
+            label: "Lấy ROIC 18% so với 14.4% để chốt Build luôn.",
+            isCorrect: false,
+            feedback: "Dùng ROIC ổn định bỏ qua 2 năm đầu không có dòng tiền là cái bẫy lớn nhất của case này."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Dữ liệu nào cần mở khóa để định lượng phần bù Time-to-Cash và giải mã nghịch lý ROIC?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin bảng giá điện sinh hoạt hộ gia đình ở Hà Nội.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Nhà máy cấp nước công nghiệp dùng giá điện sản xuất và đã phản ánh trong FCF 80 tỷ/năm."
+          },
+          {
+            label: "Xin bảng dòng tiền chi tiết Năm 0–5 (kèm Terminal Value) tại WACC 10% và các chỉ số ROIC, độ nhạy trễ tiến độ của cả hai phương án.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 cho phép tính thẳng NPV của PA1 và PA2."
+          },
+          {
+            label: "Xin danh sách kỹ sư vận hành nhà máy miền Nam.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chưa giải quyết câu hỏi so sánh NPV giữa Build và Buy ở phía Bắc."
+          },
+          {
+            label: "Xin biên bản cuộc họp cổ đông thường niên năm trước.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không chứa dữ liệu dòng tiền 5 năm của 2 phương án."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Tính toán NPV tại WACC 10% từ Exhibit 1 cho PA1 (Build) và PA2 (Buy)?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "So sánh NPV tại WACC 10% & Dòng tiền tích lũy Y1-Y2 (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["NPV Build (PA1)", "NPV Buy (PA2)", "Chênh lệch (Buy - Build)"],
+          series: [
+            { name: "Tỷ VND", data: [259.8, 285.5, 25.7] }
+          ]
+        },
+        choices: [
+          {
+            label: "NPV Build = +310 tỷ cao hơn NPV Buy = +260 tỷ vì Build tốn ít vốn hơn 100 tỷ.",
+            isCorrect: false,
+            feedback: "Bạn quên chiết khấu lùi 2 năm không có tiền của Build và đánh giá thấp 144 tỷ tiền mặt sớm của Buy."
+          },
+          {
+            label: "PA1 (Build): PV(Inflows) 646.1 - PV(CapEx) 386.4 = NPV +259.8 tỷ. PA2 (Buy): PV(Inflows) 785.5 - CapEx 500.0 = NPV +285.5 tỷ -> Buy thắng Build tới +25.7 tỷ NPV dù giá đầu tư cao hơn 100 tỷ & ROIC ổn định thấp hơn (14.4% vs 18.0%).",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn mực từng con số! Năm 1-2 Buy thu ngay 64/1.1 + 80/1.21 = 124.3 tỷ PV, cộng lợi thế Year 3 (80 vs 60 -> +15 tỷ PV) = +139.3 tỷ PV dòng tiền thêm so với chênh lệch PV CapEx chỉ 113.6 tỷ (500 - 386.4) -> Lợi ròng đúng +25.7 tỷ NPV!"
+          },
+          {
+            label: "Hai phương án có NPV bằng nhau đúng 280 tỷ.",
+            isCorrect: false,
+            feedback: "Chênh lệch tới +25.7 tỷ NPV (tương đương +10% giá trị dự án), chưa kể rủi ro trễ tiến độ của Build."
+          },
+          {
+            label: "PA2 (Buy) có NPV âm vì phải chi ngay một cục 500 tỷ ở Năm 0.",
+            isCorrect: false,
+            feedback: "Riêng PV Terminal Value cuối Năm 5 (800 × 0.6209 = 496.7 tỷ) gần bằng toàn bộ tiền mua 500 tỷ; thêm 5 năm dòng tiền dương biến NPV thành +285.5 tỷ."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đắt giá nhất giải quyết mâu thuẫn giữa ROIC và NPV trình HĐQT?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Dù đắt hơn 100 tỷ danh nghĩa và có ROIC ổn định thấp hơn (14.4% vs 18%), phương án Buy tạo NPV cao hơn +25.7 tỷ (+80 tỷ nếu Build trễ 1 năm) nhờ thu tiền ngay từ Năm 1 và loại bỏ rủi ro xin phép xây dựng.",
+            isCorrect: true,
+            feedback: "Cực kỳ sắc sảo: hóa giải tâm lý 'sợ trả 500 tỷ' và chứng minh vì sao Time-to-Cash tạo giá trị vượt trội."
+          },
+          {
+            label: "Nên chia nửa vốn để vừa Build 50k vừa Buy 50k.",
+            isCorrect: false,
+            feedback: "Mất lợi thế quy mô CapEx và không ai bán một nửa nhà máy hiện hữu."
+          },
+          {
+            label: "Nên chọn PA1 (Build) vì 18% > 14.4% mới là chỉ số cổ đông quan tâm.",
+            isCorrect: false,
+            feedback: "Cổ đông giàu lên nhờ tổng giá trị tăng thêm (NPV +285.5B > +259.8B), không phải tỷ lệ % trên tử số nhỏ hơn khi mất 2 năm trắng dòng tiền."
+          },
+          {
+            label: "Cả hai phương án đều quá rủi ro, HydroPure không nên mở rộng nữa.",
+            isCorrect: false,
+            feedback: "NPV > +250 tỷ tại WACC 10% là cơ hội tăng trưởng rất hiếm có."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Khuyến nghị cuối cùng kèm điều kiện bảo vệ rủi ro hậu M&A?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chọn PA1 (Build) và ép nhà thầu hoàn thành trong 1 năm.",
+            isCorrect: false,
+            feedback: "Rủi ro trượt tiến độ giấy phép đấu nối/môi trường thường ngoài tầm kiểm soát của nhà thầu."
+          },
+          {
+            label: "Chọn PA2 (Buy 450 tỷ + Nâng cấp 50 tỷ) để thu ngay +285.5 tỷ NPV, kèm 3 điều kiện chặt: (1) Thẩm định kỹ thuật/môi trường (DD đường ống, công nợ ẩn); (2) Giữ lại 10% giá mua (escrow ~45–50 tỷ) giải ngân sau khi chạy ổn định 100k m³/ngày; (3) Ký ngay hợp đồng bao tiêu dài hạn (offtake) với các nhà máy KCN đang hoạt động.",
+            isCorrect: true,
+            feedback: "Hoàn hảo! Vừa nắm phần thắng tài chính (+25.7 tỷ NPV) vừa khóa chặt các rủi ro kinh điển của thương vụ M&A hạ tầng."
+          },
+          {
+            label: "Thanh toán 100% tiền mặt 450 tỷ ngay khi ký MOU mà không cần thẩm định kỹ thuật.",
+            isCorrect: false,
+            feedback: "Rủi ro mua phải đường ống rò rỉ hoặc nghĩa vụ phạt môi trường từ chủ cũ."
+          },
+          {
+            label: "Chỉ mua nhà máy giá 450 tỷ và bỏ luôn gói nâng cấp 50 tỷ lên 100k m³/ngày.",
+            isCorrect: false,
+            feedback: "Thiếu 20k m³/ngày công suất nâng cấp (tốn 50 tỷ nhưng tạo thêm +16 tỷ FCF/năm = +160 tỷ giá trị vĩnh viễn) sẽ lãng phí cực lớn."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Chọn PA2 (Buy 450 tỷ + Nâng cấp 50 tỷ) vì đạt NPV +285.5 tỷ (vượt Build +25.7 tỷ) và chiếm ngay dòng tiền + khách thuê KCN từ Năm 1, kết hợp escrow 10% và DD kỹ thuật/môi trường.",
+      reasoning: [
+        "PA1 (Build) có NPV = +259.77 tỷ (PV inflows 646.13 - PV CapEx 386.36); PA2 (Buy) đạt NPV = +285.45 tỷ (PV inflows 785.45 - 500.00).",
+        "Dù vốn danh nghĩa của Buy cao hơn 100 tỷ (làm ROIC ổn định là 14.4% vs 18.0%), 2 năm không có dòng tiền (0 tỷ ở Y1-Y2) khiến Build mất 139.3 tỷ PV dòng tiền sớm so với chênh lệch PV CapEx chỉ 113.6 tỷ.",
+        "Build còn đối mặt rủi ro trễ 1 năm giấy phép môi trường/thi công làm bốc hơi thêm ~55 tỷ NPV."
+      ],
+      risks: [
+        "Rủi ro tài sản ẩn sau M&A (đường ống xuống cấp, nợ thuế/phạt môi trường): xử lý bằng Technical & Environmental DD độc lập + giữ lại 45-50 tỷ trong tài khoản escrow.",
+        "Đứt gãy cấp nước khi nâng cấp từ 80k lên 100k m³/ngày: thi công song song module bổ sung trong giờ thấp điểm."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Build vs. Buy Financial Modeling, Time-to-Cash NPV Valuation & Mutually Exclusive Project Trap (ROIC vs NPV).",
+      commonTrap: "Nhìn giá rẻ (400B < 500B) và ROIC cao (18% > 14.4%) để chọn Build mà không nhận ra 2 năm mất trắng dòng tiền làm NPV của Build kém hơn Buy tới 25.7 tỷ (và cực nhạy nếu trễ tiến độ).",
+      whyAlternativesFail: "Chọn Build dựa trên % ROIC hoặc bỏ qua nâng cấp 50 tỷ đều hy sinh giá trị cổ đông tuyệt đối; ngược lại mua đứt không escrow dễ gánh rủi ro kỹ thuật hạ tầng."
+    }
+  }
+);
