@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Case Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#f6f8fa; --raised:#ffffff;
+  --ink:#121a28; --ink-soft:#4b5566; --ink-faint:#7c8696;
+  --line:#dbe1e8; --line-soft:#e9edf1;
+  --accent:#146b5e; --accent-ink:#ffffff; --accent-soft:#e3f1ee;
+  --gold:#a9711e; --gold-soft:#f6ead2;
+  --good:#1f7a4d; --warn:#9a6b11; --bad:#b1402f;
+  --font-display:'Be Vietnam Pro',system-ui,sans-serif;
+  --font-body:'Be Vietnam Pro',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --radius:14px; --radius-sm:9px;
+  --shadow:0 1px 2px rgba(18,26,40,.04), 0 10px 30px -12px rgba(18,26,40,.12);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e141d; --surface:#161d28; --surface-2:#131a24; --raised:#1b2330;
+    --ink:#e8edf3; --ink-soft:#aab4c2; --ink-faint:#7c8696;
+    --line:#2a3342; --line-soft:#232b38;
+    --accent:#3cc9ad; --accent-ink:#06211c; --accent-soft:#17332d;
+    --gold:#e3b24d; --gold-soft:#332817;
+    --good:#4cd38a; --warn:#e3b24d; --bad:#f08571;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e141d; --surface:#161d28; --surface-2:#131a24; --raised:#1b2330;
+  --ink:#e8edf3; --ink-soft:#aab4c2; --ink-faint:#7c8696;
+  --line:#2a3342; --line-soft:#232b38;
+  --accent:#3cc9ad; --accent-ink:#06211c; --accent-soft:#17332d;
+  --gold:#e3b24d; --gold-soft:#332817;
+  --good:#4cd38a; --warn:#e3b24d; --bad:#f08571;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body);
+  font-size:15.5px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:800; margin:0; text-wrap:balance; letter-spacing:-.01em;}
+p{margin:0;}
+a{color:var(--accent); text-decoration:none;}
+button{font-family:inherit; cursor:pointer;}
+.mono{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+::selection{background:var(--accent-soft);}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
+
+/* ============ APP SHELL ============ */
+#app{display:flex; min-height:100vh;}
+#sidebar{
+  width:272px; flex:0 0 272px; background:var(--surface); border-right:1px solid var(--line);
+  display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; z-index:20;
+}
+#brand{padding:22px 20px 16px; border-bottom:1px solid var(--line-soft);}
+#brand .mark{display:flex; align-items:center; gap:10px;}
+#brand .mark svg{width:30px;height:30px;flex:none;}
+#brand h1{font-size:16.5px; line-height:1.2;}
+#brand .sub{font-size:12px; color:var(--ink-faint); margin-top:2px;}
+
+#progress-wrap{padding:14px 20px; border-bottom:1px solid var(--line-soft);}
+#progress-label{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-faint); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
+#progress-track{height:7px; border-radius:99px; background:var(--line-soft); overflow:hidden;}
+#progress-fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); border-radius:99px; transition:width .4s ease; width:0%;}
+
+nav#navlist{padding:10px 12px; display:flex; flex-direction:column; gap:2px; flex:1;}
+nav#navlist a{
+  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:var(--radius-sm);
+  color:var(--ink-soft); font-size:13.8px; font-weight:600;
+}
+nav#navlist a .num{
+  width:21px; height:21px; border-radius:7px; background:var(--surface-2); color:var(--ink-faint);
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex:none;
+  font-family:var(--font-mono);
+}
+nav#navlist a.done .num{background:var(--good); color:#fff;}
+nav#navlist a:hover{background:var(--surface-2); color:var(--ink);}
+nav#navlist a.active{background:var(--accent-soft); color:var(--accent);}
+nav#navlist a.active .num{background:var(--accent); color:var(--accent-ink);}
+nav#navlist .navgap{height:8px;}
+
+#sidebar-foot{padding:14px 20px 18px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-faint);}
+#theme-toggle{
+  display:flex; align-items:center; gap:8px; background:var(--surface-2); border:1px solid var(--line);
+  border-radius:99px; padding:6px 12px; font-size:12px; font-weight:700; color:var(--ink-soft); width:100%; justify-content:center;
+}
+
+#mainwrap{flex:1; min-width:0; display:flex; flex-direction:column;}
+#topbar{
+  display:none; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px;
+  background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;
+}
+#topbar button{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);}
+main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;}
+.section{display:none;}
+.section.active{display:block; animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.eyebrow{font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.eyebrow .dash{width:16px;height:2px;background:var(--gold);border-radius:2px;}
+.section > h2{font-size:30px; margin-bottom:10px;}
+.section > .lede{font-size:16px; color:var(--ink-soft); max-width:62ch; margin-bottom:28px;}
+.block{margin:34px 0;}
+.block h3{font-size:19px; margin-bottom:12px;}
+.block h3 .tag{font-size:11px; background:var(--gold-soft); color:var(--gold); padding:3px 8px; border-radius:7px; font-weight:800; margin-left:8px; vertical-align:2px;}
+
+/* ============ CARDS / GRID ============ */
+.grid{display:grid; gap:14px;}
+.grid.c2{grid-template-columns:repeat(2,1fr);}
+.grid.c3{grid-template-columns:repeat(3,1fr);}
+.grid.c4{grid-template-columns:repeat(4,1fr);}
+@media (max-width:860px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr 1fr;}}
+@media (max-width:560px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px;
+}
+.card h4{font-size:14.5px; margin-bottom:6px;}
+.card p{font-size:13px; color:var(--ink-soft);}
+
+.stat-row{display:flex; gap:12px; margin:24px 0 8px; flex-wrap:wrap;}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; flex:1; min-width:130px;}
+.stat .n{font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--accent);}
+.stat .l{font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.03em; margin-top:2px;}
+
+/* file / asset card */
+.file{
+  display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius-sm); padding:12px 14px;
+}
+.file .ico{
+  width:38px;height:38px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex:none;
+}
+.file .ico svg{width:19px;height:19px;color:var(--accent);}
+.file .meta{flex:1; min-width:0;}
+.file .meta .t{font-size:13.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.file .meta .d{font-size:11.8px; color:var(--ink-faint); margin-top:1px;}
+.file .go{
+  flex:none; display:flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent);
+  font-size:12px; font-weight:800; padding:7px 11px; border-radius:99px; border:none; white-space:nowrap;
+}
+.file .go:hover{background:var(--accent); color:var(--accent-ink);}
+
+/* roadmap timeline */
+.roadmap{display:flex; flex-direction:column; gap:10px; margin:26px 0;}
+.rstep{
+  display:flex; gap:16px; align-items:flex-start; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:16px 18px; cursor:pointer; transition:border-color .15s;
+}
+.rstep:hover{border-color:var(--accent);}
+.rstep .rn{
+  width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--ink-faint);font-family:var(--font-mono);
+  font-weight:800; display:flex;align-items:center;justify-content:center;flex:none;
+}
+.rstep.done .rn{background:var(--good); color:#fff;}
+.rstep .rc h4{font-size:15px;margin-bottom:3px;}
+.rstep .rc p{font-size:13px;color:var(--ink-soft);}
+.rstep .rgo{margin-left:auto; align-self:center; color:var(--ink-faint); font-size:20px;}
+
+/* accordion */
+.acc-item{border:1px solid var(--line); border-radius:var(--radius-sm); margin-bottom:8px; overflow:hidden; background:var(--surface);}
+.acc-head{display:flex; justify-content:space-between; align-items:center; padding:13px 16px; font-weight:700; font-size:14px;}
+.acc-head .plus{color:var(--accent); font-size:18px; transition:transform .2s;}
+.acc-item.open .plus{transform:rotate(45deg);}
+.acc-body{padding:0 16px 16px; font-size:13.8px; color:var(--ink-soft); display:none;}
+.acc-item.open .acc-body{display:block;}
+
+/* flow / process steps */
+.flow{display:flex; flex-direction:column; gap:0;}
+.fstep{display:flex; gap:16px;}
+.fstep .fl{display:flex; flex-direction:column; align-items:center; flex:none;}
+.fstep .fdot{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:800;font-size:13px;}
+.fstep .fline{flex:1;width:2px;background:var(--line);margin:4px 0;min-height:18px;}
+.fstep:last-child .fline{display:none;}
+.fstep .fbody{flex:1;padding-bottom:24px;}
+.fstep .fbody h4{font-size:15.5px;margin-bottom:5px;}
+.fstep .fbody p{font-size:13.6px;color:var(--ink-soft); margin-bottom:8px;}
+.ex{background:var(--surface-2); border-left:3px solid var(--gold); border-radius:0 8px 8px 0; padding:9px 12px; font-size:12.8px; color:var(--ink-soft);}
+.ex b{color:var(--ink);}
+
+/* framework flip cards */
+.fw-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; cursor:pointer;}
+.fw-card .fwh{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+.fw-card .fwh .em{width:32px;height:32px;border-radius:9px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex:none;color:var(--accent);font-weight:800;font-size:13px;}
+.fw-card h4{font-size:14.5px;}
+.fw-card .short{font-size:13px;color:var(--ink-soft);}
+.fw-card .long{font-size:12.6px;color:var(--ink-soft); margin-top:9px; padding-top:9px; border-top:1px dashed var(--line); display:none;}
+.fw-card.open .long{display:block;}
+.fw-card .toggle{font-size:11.5px; color:var(--accent); font-weight:800; margin-top:8px;}
+
+/* case type card */
+.ct-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:10px;}
+.ct-card .ct-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.ct-card h4{font-size:15.5px;}
+.ct-pill{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:7px; background:var(--gold-soft); color:var(--gold); white-space:nowrap;}
+.ct-card ul{margin:0; padding-left:18px; font-size:12.8px; color:var(--ink-soft);}
+.ct-card li{margin-bottom:3px;}
+.ct-card .ct-label{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-faint); margin-top:4px;}
+
+/* practice pairing */
+.practice-group{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:14px;}
+.practice-group .pg-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.practice-group .pg-head h4{font-size:15.5px;}
+.practice-group .pg-head span{font-size:12px; color:var(--ink-faint);}
+.pair-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+@media (max-width:560px){.pair-row{grid-template-columns:1fr;}}
+
+/* library filter */
+#lib-controls{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+#lib-search{flex:1; min-width:180px; padding:10px 14px; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-size:13.5px;}
+.pill-btn{padding:8px 13px; border-radius:99px; border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); font-size:12.6px; font-weight:700;}
+.pill-btn.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+#lib-count{font-size:12px; color:var(--ink-faint); margin-bottom:10px;}
+#lib-list{display:flex; flex-direction:column; gap:8px;}
+
+/* buttons */
+.btn{display:inline-flex; align-items:center; gap:7px; background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:13.5px; padding:10px 16px; border-radius:99px; border:none;}
+.btn.ghost{background:var(--surface); color:var(--ink); border:1px solid var(--line);}
+.btn.gold{background:var(--gold); color:#fff;}
+.check-row{display:flex; align-items:center; gap:10px; margin-top:28px; padding-top:20px; border-top:1px solid var(--line-soft);}
+.check-row input{width:18px;height:18px; accent-color:var(--accent);}
+.check-row label{font-size:13.5px; font-weight:700; color:var(--ink-soft);}
+
+.callout{background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius:var(--radius); padding:16px 18px; font-size:13.8px; color:var(--ink);}
+.callout b{color:var(--accent);}
+.callout.gold{background:var(--gold-soft); border-color:color-mix(in srgb, var(--gold) 30%, var(--line));}
+.callout.gold b{color:var(--gold);}
+
+/* mobile */
+@media (max-width:900px){
+  #sidebar{position:fixed; left:0; top:0; height:100vh; transform:translateX(-100%); transition:transform .25s; box-shadow:0 0 40px rgba(0,0,0,.25);}
+  #sidebar.open{transform:translateX(0);}
+  #topbar{display:flex;}
+  main{padding:26px 18px 90px;}
+  .section > h2{font-size:24px;}
+}
+footer.pagefoot{max-width:980px;margin:0 auto;padding:0 48px 50px;font-size:12px;color:var(--ink-faint);}
+@media (max-width:900px){footer.pagefoot{padding:0 18px 50px;}}
+footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
+
+/* ============ QUIZ ENGINE ============ */
+.quiz-type-tabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+.qset-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:10px;}
+@media (max-width:640px){.qset-grid{grid-template-columns:1fr;}}
+.qset-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:8px;}
+.qset-card h4{font-size:14.5px;}
+.qset-card .meta{font-size:12px; color:var(--ink-faint);}
+.qset-card .best{font-size:12px; font-weight:800; color:var(--good);}
+.qr-back{font-size:12.5px; font-weight:800; color:var(--accent); margin-bottom:14px; display:inline-flex; align-items:center; gap:4px;}
+.qr-passage{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; font-size:13.6px; color:var(--ink-soft); margin-bottom:18px; line-height:1.65;}
+.qr-table-wrap{overflow-x:auto; margin-bottom:18px; border:1px solid var(--line); border-radius:var(--radius);}
+.qr-table{border-collapse:collapse; width:100%; font-size:13px;}
+.qr-table th,.qr-table td{border:1px solid var(--line); padding:8px 12px; text-align:center; white-space:nowrap;}
+.qr-table th{background:var(--surface-2); font-weight:800; color:var(--ink);}
+.qr-table td{color:var(--ink-soft); font-family:var(--font-mono);}
+.qr-seq{font-family:var(--font-mono); font-size:18px; font-weight:700; background:var(--surface-2); border-radius:10px; padding:12px 16px; margin-bottom:10px; letter-spacing:.02em;}
+.qr-q{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px;}
+.qr-q .qn{font-size:13.8px; font-weight:700; margin-bottom:10px;}
+.qr-opts{display:flex; flex-direction:column; gap:7px;}
+.qr-opt{display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:9px; font-size:13px; color:var(--ink-soft); cursor:pointer;}
+.qr-opt:hover{border-color:var(--accent);}
+.qr-opt input{accent-color:var(--accent);}
+.qr-opt.sel{border-color:var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:600;}
+.qr-q.graded .qr-opt{pointer-events:none;}
+.qr-q.graded .qr-opt.correct{border-color:var(--good); background:color-mix(in srgb, var(--good) 14%, var(--surface));}
+.qr-q.graded .qr-opt.wrong{border-color:var(--bad); background:color-mix(in srgb, var(--bad) 14%, var(--surface));}
+.qr-explain{display:none; font-size:12.6px; color:var(--ink-soft); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line);}
+.qr-q.graded .qr-explain{display:block;}
+.qr-badge{font-size:11px; font-weight:800; padding:2px 8px; border-radius:7px; margin-left:8px;}
+.qr-badge.correct{background:var(--good); color:#fff;}
+.qr-badge.wrong{background:var(--bad); color:#fff;}
+.qr-submit-row{display:flex; align-items:center; gap:14px; margin-top:18px; flex-wrap:wrap;}
+.qr-score{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:18px; display:flex; align-items:center; gap:18px;}
+.qr-score .big{font-family:var(--font-mono); font-size:34px; font-weight:800; color:var(--accent);}
+.qr-score .sub{font-size:12.5px; color:var(--ink-faint);}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div id="brand">
+      <div class="mark">
+        <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M8 20L13 11L18 17L24 9" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <h1>Business Case Mastery</h1>
+          <div class="sub">Lộ trình từ zero đến thực chiến</div>
+        </div>
+      </div>
+    </div>
+    <div id="progress-wrap">
+      <div id="progress-label"><span>Tiến độ học</span><span id="progress-pct">0%</span></div>
+      <div id="progress-track"><div id="progress-fill"></div></div>
+    </div>
+    <nav id="navlist">
+      <a href="#overview" data-id="overview"><span class="num">·</span>Trang chủ</a>
+      <div class="navgap"></div>
+      <a href="#whatiscase" data-id="whatiscase"><span class="num">1</span>Business Case là gì</a>
+      <a href="#toolkit" data-id="toolkit"><span class="num">2</span>Khung tư duy giải case</a>
+      <a href="#marketing" data-id="marketing"><span class="num">3</span>Case Marketing chuyên sâu</a>
+      <a href="#casetypes" data-id="casetypes"><span class="num">4</span>Các dạng case &amp; ngành</a>
+      <a href="#practice" data-id="practice"><span class="num">5</span>Phòng luyện case thật</a>
+      <a href="#aptitude" data-id="aptitude"><span class="num">6</span>Luyện Aptitude Test</a>
+      <div class="navgap"></div>
+      <a href="#library" data-id="library"><span class="num">⌕</span>Tủ tài liệu (48 file)</a>
+    </nav>
+    <div id="sidebar-foot">
+      <button id="theme-toggle">🌓 <span id="theme-label">Theo hệ thống</span></button>
+      <div style="margin-top:10px;">Dựng từ chính tài liệu ôn thi của bạn.</div>
+    </div>
+  </aside>
+
+  <div id="mainwrap">
+    <div id="topbar">
+      <button id="hamburger">☰ Menu</button>
+      <strong style="font-size:13.5px;">Business Case Mastery</strong>
+      <span style="width:70px;"></span>
+    </div>
+
+    <main>
+<!-- ================= OVERVIEW ================= -->
+<section class="section" id="sec-overview">
+  <div class="eyebrow"><span class="dash"></span>TRANG CHỦ</div>
+  <h2>Học Business Case từ con số 0, có lộ trình, có tài liệu thật.</h2>
+  <p class="lede">Một trang web thật, dựng từ chính thư viện ôn thi của bạn (Case Mastery series, case thi Harvard 2023–2025, HSBC DEAR TOP16, UVTN, CBS, Kotler…) — hiểu khái niệm → nắm khung tư duy → luyện case thật → luyện Aptitude Test tương tác, chấm điểm ngay.</p>
+
+  <div class="stat-row">
+    <div class="stat"><div class="n">6</div><div class="l">module học</div></div>
+    <div class="stat"><div class="n">48</div><div class="l">tài liệu gắn sẵn</div></div>
+    <div class="stat"><div class="n">14</div><div class="l">case thật có đáp án</div></div>
+    <div class="stat"><div class="n">6</div><div class="l">đề Aptitude tương tác</div></div>
+  </div>
+
+  <div class="block">
+    <h3>Lộ trình gợi ý</h3>
+    <div class="roadmap" id="roadmap-list"></div>
+  </div>
+
+  <div class="block">
+    <h3>Vì sao thiết kế như vậy</h3>
+    <div class="grid c3">
+      <div class="card"><h4>🧭 Từ khái niệm → thực chiến</h4><p>Bắt đầu bằng "case là gì", tới khung tư duy chung, rồi mới luyện case thật — không nhảy cóc.</p></div>
+      <div class="card"><h4>📎 Tài liệu gắn thẳng vào trang</h4><p>Không phải "vào ổ D mở file" — bấm là xem ngay PDF/PPTX thật của bạn trên trình duyệt, không cần tải về.</p></div>
+      <div class="card"><h4>✅ Luyện tương tác, chấm điểm ngay</h4><p>Aptitude Test có đề tự biên soạn, chọn đáp án là biết đúng/sai kèm giải thích — không cần người chấm.</p></div>
+    </div>
+  </div>
+
+  <div class="callout gold">
+    <b>Lưu ý nhỏ:</b> bộ Guideline tổng (185MB, dạng ảnh/slide) và các video bài giảng (hàng trăm MB–vài GB) quá lớn để đưa lên GitHub — toàn bộ <i>nội dung cốt lõi</i> của chúng đã được viết lại trực tiếp vào các module dưới đây; video thì vẫn cần mở trực tiếp trên máy.
+  </div>
+</section>
+
+<!-- ================= 1. WHAT IS CASE ================= -->
+<section class="section" id="sec-whatiscase">
+  <div class="eyebrow"><span class="dash"></span>MODULE 1</div>
+  <h2>Business Case là gì &amp; vì sao doanh nghiệp dùng nó?</h2>
+  <p class="lede">Trước khi học cách giải, cần hiểu rõ bản chất: case không kiểm tra kiến thức thuộc lòng, mà kiểm tra cách bạn <i>tư duy</i> khi đối diện một vấn đề kinh doanh mơ hồ, thiếu dữ kiện, có giới hạn thời gian.</p>
+
+  <div class="block">
+    <h3>Định nghĩa ngắn</h3>
+    <p style="font-size:14.5px;color:var(--ink-soft);">Một <b style="color:var(--ink)">business case</b> (trong tuyển dụng Management Trainee/MT) là một tình huống kinh doanh có thật hoặc mô phỏng thực tế — ví dụ "doanh thu một chuỗi cà phê giảm 15% trong 2 năm" — mà bạn phải: hiểu đúng vấn đề, đặt cấu trúc phân tích hợp lý, suy luận với dữ liệu giới hạn, và đưa ra đề xuất có thể hành động được, trong một khoảng thời gian cố định.</p>
+  </div>
+
+  <div class="block">
+    <h3>Case study ≠ Case interview — khác gì nhau?</h3>
+    <div class="grid c2">
+      <div class="card"><h4>Case Interview (kiểu McKinsey/BCG)</h4><p>1-1 với người phỏng vấn, hỏi đáp qua lại liên tục, bạn vừa nghĩ vừa nói, người hỏi dẫn dắt bằng câu hỏi tiếp theo.</p></div>
+      <div class="card"><h4>Case Study / Business Case (MT, Assessment Center)</h4><p>Nhận đề + dữ liệu, tự làm việc (hoặc theo nhóm) trong khung giờ cố định, rồi trình bày bằng slide/văn bản. Đây là dạng chiếm đa số trong tuyển dụng MT tại Việt Nam.</p></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Lộ trình tuyển dụng MT thường gặp <span class="tag">5 vòng</span></h3>
+    <div class="flow" id="mt-funnel"></div>
+  </div>
+
+  <div class="block">
+    <h3>Chân dung ứng viên MT lý tưởng — 5 nhóm năng lực</h3>
+    <div class="grid c3" id="mt-skills"></div>
+  </div>
+
+  <div class="block">
+    <h3>Câu hỏi thường gặp</h3>
+    <div id="faq-list"></div>
+  </div>
+
+  <div class="check-row"><input type="checkbox" id="done-whatiscase"><label for="done-whatiscase">Tôi đã hiểu rõ Module 1 — chuyển sang Khung tư duy</label></div>
+</section>
+
+<!-- ================= 2. TOOLKIT ================= -->
+<section class="section" id="sec-toolkit">
+  <div class="eyebrow"><span class="dash"></span>MODULE 2</div>
+  <h2>Khung tư duy giải case — áp dụng cho mọi dạng case</h2>
+  <p class="lede">Một quy trình 6 bước dùng được cho mọi loại case, minh hoạ bằng một case xuyên suốt: <b>"Chuỗi cà phê LOCA — lợi nhuận giảm 18% trong 2 năm, vì sao và nên làm gì?"</b></p>
+
+  <div class="block">
+    <h3>Quy trình 6 bước</h3>
+    <div class="flow" id="process-flow"></div>
+  </div>
+
+  <div class="block">
+    <h3>Bộ khung kinh điển nên thuộc</h3>
+    <div class="grid c2" id="frameworks-grid"></div>
+  </div>
+
+  <div class="block">
+    <h3>Đọc sâu hơn — tài liệu gốc</h3>
+    <div id="toolkit-files" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="block">
+    <h3>Template trình bày (PPTX)</h3>
+    <div id="toolkit-templates" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="check-row"><input type="checkbox" id="done-toolkit"><label for="done-toolkit">Tôi đã nắm khung 6 bước &amp; các framework chính</label></div>
+</section>
+
+<!-- ================= 3. MARKETING ================= -->
+<section class="section" id="sec-marketing">
+  <div class="eyebrow"><span class="dash"></span>MODULE 3</div>
+  <h2>Case Marketing chuyên sâu</h2>
+  <p class="lede">Phần lớn case MT ở FMCG/Retail/F&amp;B xoay quanh marketing: tăng trưởng, ra mắt sản phẩm, xây thương hiệu. Đây là bộ khái niệm bạn cần vững trước khi đụng case thật.</p>
+
+  <div class="block">
+    <h3>STP — Segmentation · Targeting · Positioning</h3>
+    <div class="grid c3">
+      <div class="card"><h4>1. Segmentation</h4><p>Chia thị trường thành các nhóm khách hàng đồng nhất theo nhu cầu: nhân khẩu học, hành vi, địa lý, tâm lý.</p></div>
+      <div class="card"><h4>2. Targeting</h4><p>Chọn (các) phân khúc hấp dẫn nhất để phục vụ, dựa trên quy mô, khả năng sinh lời, mức độ cạnh tranh, năng lực công ty.</p></div>
+      <div class="card"><h4>3. Positioning</h4><p>Định vị: công ty muốn khách hàng mục tiêu nhớ đến mình bằng điều gì, khác gì so với đối thủ.</p></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Marketing Mix — 4P (và 7P cho dịch vụ)</h3>
+    <div class="grid c4" id="mkt-4p"></div>
+  </div>
+
+  <div class="block">
+    <h3>Brand Funnel — đo "sức khoẻ" thương hiệu</h3>
+    <div class="flow" id="brand-funnel"></div>
+  </div>
+
+  <div class="block">
+    <h3>Brand P&amp;L — ngôn ngữ tài chính của marketer</h3>
+    <p style="font-size:13.8px;color:var(--ink-soft);margin-bottom:10px;">Khi case hỏi "có nên tăng chi marketing không", bạn cần đọc được cấu trúc này:</p>
+    <div class="callout">Net Revenue → trừ COGS → <b>Gross Margin</b> → trừ A&amp;P (chi phí quảng cáo &amp; khuyến mãi) và chi phí vận hành khác → <b>Brand Contribution / Profit</b>. Tăng A&amp;P có thể kéo doanh số dài hạn nhưng bào lợi nhuận ngắn hạn — case hay hỏi đúng điểm đánh đổi này.</div>
+  </div>
+
+  <div class="block">
+    <h3>3 đòn bẩy tăng trưởng (Ansoff rút gọn)</h3>
+    <div class="grid c3">
+      <div class="card"><h4>📈 Penetration</h4><p>Bán nhiều hơn sản phẩm hiện tại cho khách hàng/thị trường hiện tại.</p></div>
+      <div class="card"><h4>🧭 Market development</h4><p>Đưa sản phẩm hiện tại sang thị trường/khách hàng mới.</p></div>
+      <div class="card"><h4>🧪 Product development</h4><p>Ra sản phẩm mới (NPD) cho thị trường hiện tại.</p></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Mini case minh hoạ — Ra mắt sản phẩm mới ngành FMCG</h3>
+    <div class="ex" style="font-size:13.4px;">
+      <b>Đề:</b> Công ty sữa X muốn ra mắt dòng sữa hạt mới, ngân sách marketing năm đầu 20 tỷ. Nên đi theo hướng nào?<br><br>
+      <b>Áp khung:</b> STP trước (nhóm nào đang chi tiền cho sữa hạt nhập khẩu nhưng nhạy giá?) → 4P (giá định vị ở đâu giữa nội địa và nhập khẩu; phân phối kênh nào tới được nhóm này nhanh nhất) → Brand P&amp;L (20 tỷ nên chia bao nhiêu % cho trial-generation vs. awareness) → đề xuất theo giai đoạn: tháng 1–3 tạo nhận biết, tháng 4–9 đẩy trial qua sampling + kênh hiện đại, tháng 10–12 đo lường &amp; tối ưu.
+    </div>
+  </div>
+
+  <div class="block">
+    <h3>Tài liệu Marketing gốc</h3>
+    <div id="marketing-files" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="check-row"><input type="checkbox" id="done-marketing"><label for="done-marketing">Tôi đã nắm STP, 4P, Brand Funnel, Brand P&amp;L</label></div>
+</section>
+
+<!-- ================= 4. CASE TYPES ================= -->
+<section class="section" id="sec-casetypes">
+  <div class="eyebrow"><span class="dash"></span>MODULE 4</div>
+  <h2>Các dạng case thường gặp &amp; cách vào bài nhanh</h2>
+  <p class="lede">Mỗi dạng case có một "lối vào" quen thuộc. Nhận diện đúng dạng trong 2 phút đầu giúp bạn không lạc hướng.</p>
+
+  <div class="block">
+    <div class="grid c2" id="casetype-grid"></div>
+  </div>
+
+  <div class="block">
+    <h3>Playbook theo ngành</h3>
+    <p class="lede" style="margin-bottom:14px;">Mỗi ngành có đặc thù riêng về cấu trúc chi phí, hành vi khách hàng, chỉ số cần nhìn.</p>
+    <div id="industry-files" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="check-row"><input type="checkbox" id="done-casetypes"><label for="done-casetypes">Tôi đã phân biệt được các dạng case chính</label></div>
+</section>
+
+<!-- ================= 5. PRACTICE ================= -->
+<section class="section" id="sec-practice">
+  <div class="eyebrow"><span class="dash"></span>MODULE 5</div>
+  <h2>Phòng luyện case thật</h2>
+  <p class="lede">Đây là các đề thi thật từ Harvard Case Competition, HSBC DEAR TOP16, CBS và UVTN — kèm đáp án/lời giải thật để bạn đối chiếu.</p>
+
+  <div class="callout">
+    <b>Cách luyện đúng (quan trọng):</b> (1) Đọc đề, tự bấm giờ 20–30 phút tự xây structure trên giấy. (2) Viết hẳn ra, đừng chỉ nghĩ trong đầu. (3) Chỉ sau đó mới mở đáp án để so sánh cách tiếp cận — không đọc đáp án trước, sẽ mất tác dụng luyện tư duy.
+  </div>
+
+  <div class="block">
+    <h3>🏆 Harvard Business Case Competition — 3 năm gần nhất</h3>
+    <div id="harvard-list"></div>
+  </div>
+
+  <div class="block">
+    <h3>🏦 HSBC — DEAR TOP16</h3>
+    <div id="hsbc-list"></div>
+  </div>
+
+  <div class="block">
+    <h3>🎯 UVTN 2025 — Big Case (2 team, 2 cách giải khác nhau)</h3>
+    <div id="uvtn-list"></div>
+  </div>
+
+  <div class="block">
+    <h3>🧩 CBS — Assessment Camp Marathon Case</h3>
+    <div id="cbs-list"></div>
+  </div>
+
+  <div class="block">
+    <h3>📚 Sách case-interview kinh điển (đọc thêm)</h3>
+    <div id="books-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="check-row"><input type="checkbox" id="done-practice"><label for="done-practice">Tôi đã tự luyện ít nhất 1 case thật</label></div>
+</section>
+
+<!-- ================= 6. APTITUDE ================= -->
+<section class="section" id="sec-aptitude">
+  <div class="eyebrow"><span class="dash"></span>MODULE 6</div>
+  <h2>Luyện Aptitude Test</h2>
+  <p class="lede">Vòng 2 trong lộ trình MT — kiểm tra tư duy số (numerical), ngôn ngữ (verbal) và logic (inductive/logical reasoning), thường có giới hạn thời gian rất chặt (~1 phút/câu).</p>
+
+  <div class="grid c3" style="margin-bottom:10px;">
+    <div class="card"><h4>🔢 Numerical</h4><p>Đọc bảng/biểu đồ, tính % thay đổi, so sánh tỉ lệ — bẫy nằm ở đơn vị và kỳ so sánh.</p></div>
+    <div class="card"><h4>📝 Verbal</h4><p>Đọc đoạn văn, xác định Đúng/Sai/Không đủ dữ kiện — không suy diễn ngoài đoạn văn.</p></div>
+    <div class="card"><h4>🧩 Logic/Inductive</h4><p>Tìm quy luật trong hình/số — luyện tốc độ nhận dạng pattern.</p></div>
+  </div>
+
+  <div class="block">
+    <div style="display:flex; gap:8px; margin-bottom:18px;">
+      <button class="pill-btn apt-tab on" data-apttab="interactive">🖥 Luyện tương tác (có chấm điểm)</button>
+      <button class="pill-btn apt-tab" data-apttab="files">📄 Tài liệu gốc (9 file)</button>
+    </div>
+
+    <div id="apt-pane-interactive">
+      <div class="callout gold" style="margin-bottom:18px;">
+        <b>Lưu ý:</b> các đề dưới đây là đề <b>tự biên soạn</b> (gốc, không sao chép từ sách/đề thi có bản quyền), đúng format và độ khó của Numerical/Verbal/Logical Reasoning thật — để luyện phản xạ, chấm điểm ngay. Đề gốc PDF thật vẫn ở tab "Tài liệu gốc" bên cạnh.
+      </div>
+      <div id="quiz-root"></div>
+    </div>
+    <div id="apt-pane-files" style="display:none;">
+      <div id="aptitude-files" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="check-row"><input type="checkbox" id="done-aptitude"><label for="done-aptitude">Tôi đã luyện thử ít nhất 1 đề Aptitude Test</label></div>
+</section>
+
+<!-- ================= LIBRARY ================= -->
+<section class="section" id="sec-library">
+  <div class="eyebrow"><span class="dash"></span>TỦ TÀI LIỆU</div>
+  <h2>Toàn bộ 48 tài liệu, gắn trực tiếp trong trang</h2>
+  <p class="lede">Tìm nhanh bất kỳ file nào mà không cần mở lại ổ D. Bấm "Mở file" để mở/tải trực tiếp.</p>
+  <div id="lib-controls">
+    <input id="lib-search" type="text" placeholder="Tìm theo tên file...">
+  </div>
+  <div id="lib-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+  <div id="lib-count"></div>
+  <div id="lib-list"></div>
+</section>
+
+    </main>
+    <footer class="pagefoot">
+      Trang học riêng tư, dựng từ tài liệu ôn thi cá nhân — mọi file PDF/PPTX mở trực tiếp trên trình duyệt, không cần tải về.
+      Mã nguồn &amp; tài liệu: <a href="https://github.com/anhducop0210-byte/business-case-mastery" target="_blank" rel="noopener">github.com/anhducop0210-byte/business-case-mastery</a>.
+    </footer>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const ASSETS = [
+ {id:"cm1",title:"Case Mastery 1 — Tổng quan cách giải case",url:"docs/case-mastery-1-overview.pdf",mb:3.85,cat:"framework",ext:"pdf"},
+ {id:"cm2",title:"Case Mastery 2 — Case M&A / Thâm nhập thị trường",url:"docs/case-mastery-2-ma.pdf",mb:3.76,cat:"framework",ext:"pdf"},
+ {id:"cm3",title:"Case Mastery 3 — Case Lợi nhuận suy giảm",url:"docs/case-mastery-3-profitability.pdf",mb:5.81,cat:"framework",ext:"pdf"},
+ {id:"cm4",title:"Case Mastery 4 — Case Ra mắt sản phẩm mới",url:"docs/case-mastery-4-launching.pdf",mb:4.97,cat:"framework",ext:"pdf"},
+ {id:"cm5",title:"Case Mastery 5 — Case Truyền thông thương hiệu",url:"docs/case-mastery-5-brand-comm.pdf",mb:5.29,cat:"framework",ext:"pdf"},
+ {id:"cm6",title:"Case Mastery 6 — Case phỏng vấn cá nhân",url:"docs/case-mastery-6-personal-interview.pdf",mb:4.47,cat:"framework",ext:"pdf"},
+ {id:"cm7",title:"Case Mastery 7 — Case Assessment Center",url:"docs/case-mastery-7-assessment-center.pdf",mb:5.51,cat:"framework",ext:"pdf"},
+ {id:"cm8",title:"Case Mastery 8 — Case Tài chính (Finance)",url:"docs/case-mastery-8-finance.pdf",mb:2.74,cat:"framework",ext:"pdf"},
+ {id:"cmref",title:"Case Mastery — Tài liệu tham khảo",url:"docs/case-mastery-references.pdf",mb:0.14,cat:"framework",ext:"pdf"},
+ {id:"ind-bank",title:"Playbook ngành Banking",url:"docs/industry-banking.pdf",mb:2.83,cat:"industry",ext:"pdf"},
+ {id:"ind-ecom",title:"Playbook ngành E-commerce",url:"docs/industry-ecommerce.pdf",mb:1.87,cat:"industry",ext:"pdf"},
+ {id:"ind-ewallet",title:"Playbook ngành E-wallet",url:"docs/industry-ewallet.pdf",mb:3.59,cat:"industry",ext:"pdf"},
+ {id:"ind-fmcg",title:"Playbook ngành FMCG",url:"docs/industry-fmcg.pdf",mb:2.46,cat:"industry",ext:"pdf"},
+ {id:"ind-fnb",title:"Playbook ngành F&B",url:"docs/industry-fnb.pdf",mb:2.40,cat:"industry",ext:"pdf"},
+ {id:"ind-cos",title:"Playbook ngành Cosmetics",url:"docs/industry-cosmetics.pdf",mb:1.96,cat:"industry",ext:"pdf"},
+ {id:"mkt0",title:"Marketing Foundation 0 — Nhập môn Marketing",url:"docs/mkt-foundation-0-introduction.pdf",mb:5.22,cat:"marketing",ext:"pdf"},
+ {id:"mkt1",title:"Marketing Foundation 1 — Marketing Process",url:"docs/mkt-foundation-1-process.pdf",mb:0.82,cat:"marketing",ext:"pdf"},
+ {id:"mkt3",title:"Marketing Foundation 3 — Marketing Process (nâng cao)",url:"docs/mkt-foundation-3-process.pdf",mb:6.22,cat:"marketing",ext:"pdf"},
+ {id:"mkt4",title:"Marketing Foundation 4 — Data trong Marketing",url:"docs/mkt-foundation-4-data.pdf",mb:5.19,cat:"marketing",ext:"pdf"},
+ {id:"mkt5",title:"Marketing Foundation 5 — Digital Marketing",url:"docs/mkt-foundation-5-digital.pdf",mb:5.75,cat:"marketing",ext:"pdf"},
+ {id:"book-cip",title:"Case in Point (2013)",url:"docs/book-case-in-point.pdf",mb:4.02,cat:"book",ext:"pdf"},
+ {id:"book-mci",title:"Mastering Case Interviews",url:"docs/book-mastering-case-interviews.pdf",mb:4.14,cat:"book",ext:"pdf"},
+ {id:"book-ci",title:"Cracked It!",url:"docs/book-cracked-it.pdf",mb:4.28,cat:"book",ext:"pdf"},
+ {id:"hsbc-c1",title:"HSBC Teamwork Case 01",url:"docs/hsbc-teamwork-case01.pdf",mb:1.60,cat:"practice",ext:"pdf"},
+ {id:"hsbc-c2",title:"HSBC Teamwork Case 02",url:"docs/hsbc-teamwork-case02.pdf",mb:1.76,cat:"practice",ext:"pdf"},
+ {id:"hsbc-c3",title:"HSBC Teamwork Case 03",url:"docs/hsbc-teamwork-case03.pdf",mb:0.97,cat:"practice",ext:"pdf"},
+ {id:"hsbc-ind",title:"HSBC Individual Test — Traffic Safety",url:"docs/hsbc-individual-traffic-safety.pdf",mb:0.45,cat:"practice",ext:"pdf"},
+ {id:"cbs-case",title:"CBS — Assessment Camp Marathon Case",url:"docs/cbs-marathon-case.pdf",mb:7.41,cat:"practice",ext:"pdf"},
+ {id:"hv23-case",title:"Harvard 2023 — Đề bài",url:"docs/harvard-2023-cases.pdf",mb:12.33,cat:"practice",ext:"pdf"},
+ {id:"hv23-win",title:"Harvard 2023 — Đáp án vô địch",url:"docs/harvard-2023-winning.pdf",mb:7.17,cat:"practice",ext:"pdf"},
+ {id:"hv24-case",title:"Harvard 2024 — Đề bài",url:"docs/harvard-2024-cases.pdf",mb:4.55,cat:"practice",ext:"pdf"},
+ {id:"hv24-win",title:"Harvard 2024 — Đáp án vô địch",url:"docs/harvard-2024-winning.pdf",mb:6.86,cat:"practice",ext:"pdf"},
+ {id:"hv25-case",title:"Harvard 2025 — Đề bài",url:"docs/harvard-2025-cases.pdf",mb:9.12,cat:"practice",ext:"pdf"},
+ {id:"hv25-win",title:"Harvard 2025 — Đáp án vô địch",url:"docs/harvard-2025-winning.pdf",mb:3.09,cat:"practice",ext:"pdf"},
+ {id:"uvtn-de",title:"UVTN 2025 Big Case — Đề bài",url:"docs/uvtn-bigcase-2025-de.pdf",mb:2.11,cat:"practice",ext:"pdf"},
+ {id:"uvtn-t1",title:"UVTN 2025 Big Case — Lời giải Team 1",url:"docs/uvtn-bigcase-2025-team1.pdf",mb:1.31,cat:"practice",ext:"pdf"},
+ {id:"uvtn-t2",title:"UVTN 2025 Big Case — Lời giải Team 2",url:"docs/uvtn-bigcase-2025-team2.pdf",mb:1.34,cat:"practice",ext:"pdf"},
+ {id:"tpl-case",title:"Template — Business Case Slide",url:"docs/template-business-case.pptx",mb:20.46,cat:"template",ext:"pptx"},
+ {id:"tpl-toolkit",title:"Template — Consulting Toolkit",url:"docs/template-consulting-toolkit.pptx",mb:12.85,cat:"template",ext:"pptx"},
+ {id:"apt-guide",title:"Aptitude Test Guideline",url:"docs/aptitude-test-guideline.pdf",mb:6.26,cat:"aptitude",ext:"pdf"},
+ {id:"apt-real",title:"Aptitude Test thật — UVTN 2025",url:"docs/aptitude-test-real-uvtn2025.pdf",mb:4.18,cat:"aptitude",ext:"pdf"},
+ {id:"func-case",title:"Đề Functional Case 2025",url:"docs/functional-case-2025.pdf",mb:1.27,cat:"aptitude",ext:"pdf"},
+ {id:"iq-numeracy",title:"Advanced Numeracy Tests",url:"docs/iq-advanced-numeracy-tests.pdf",mb:4.14,cat:"aptitude",ext:"pdf"},
+ {id:"iq-verbal",title:"The Verbal Reasoning Test Workbook",url:"docs/iq-verbal-reasoning-workbook.pdf",mb:5.16,cat:"aptitude",ext:"pdf"},
+ {id:"iq-num1-q",title:"Numerical Reasoning Test 1 — Questions",url:"docs/iq-numerical-test1-questions.pdf",mb:4.23,cat:"aptitude",ext:"pdf"},
+ {id:"iq-num1-s",title:"Numerical Reasoning Test 1 — Solutions",url:"docs/iq-numerical-test1-solutions.pdf",mb:4.25,cat:"aptitude",ext:"pdf"},
+ {id:"big4-ey",title:"EY Entrance Test",url:"docs/big4-ey-entrance-test.pdf",mb:0.57,cat:"aptitude",ext:"pdf"},
+ {id:"big4-kpmg",title:"KPMG Test",url:"docs/big4-kpmg-test.pdf",mb:0.53,cat:"aptitude",ext:"pdf"},
+];
+const CATS = {framework:"Khung giải case",industry:"Playbook ngành",marketing:"Marketing",book:"Sách case",practice:"Case thật",template:"Template",aptitude:"Aptitude Test"};
+const A = id => ASSETS.find(a=>a.id===id);
+
+const MODULES = ["whatiscase","toolkit","marketing","casetypes","practice","aptitude"];
+
+const ROADMAP = [
+ {k:"whatiscase",n:"1",t:"Hiểu Business Case là gì",d:"Khái niệm, lộ trình tuyển dụng MT, chân dung ứng viên."},
+ {k:"toolkit",n:"2",t:"Nắm khung tư duy giải case",d:"Quy trình 6 bước + các framework kinh điển: MECE, 3C, Profit tree, Market sizing..."},
+ {k:"marketing",n:"3",t:"Case Marketing chuyên sâu",d:"STP, 4P, Brand Funnel, Brand P&L, đòn bẩy tăng trưởng."},
+ {k:"casetypes",n:"4",t:"Phân loại dạng case & ngành",d:"Profitability, Launching, M&A, Brand Comm... + playbook theo ngành."},
+ {k:"practice",n:"5",t:"Luyện case thật có đáp án",d:"Harvard, HSBC, UVTN, CBS — làm trước, đối chiếu sau."},
+ {k:"aptitude",n:"6",t:"Luyện Aptitude Test",d:"Numerical, Verbal, Logic — luyện tốc độ cho vòng 2."},
+];
+
+const MT_FUNNEL = [
+ {t:"1. CV Application",d:"Sàng lọc hồ sơ, thư xin việc — thể hiện định hướng & thành tích rõ ràng."},
+ {t:"2. Aptitude Test",d:"Numerical, Verbal, Logical reasoning — giới hạn thời gian rất chặt."},
+ {t:"3. Initial Interview",d:"Phỏng vấn sơ bộ về động lực, hiểu biết ngành, hiểu biết công ty."},
+ {t:"4. Assessment Center",d:"Nơi business case xuất hiện nhiều nhất: case cá nhân, case nhóm, bài thuyết trình."},
+ {t:"5. Final Interview",d:"Phỏng vấn với quản lý cấp cao — đánh giá tư duy chiến lược & văn hoá phù hợp."},
+];
+
+const MT_SKILLS = [
+ {e:"👑",t:"Leadership",d:"Dẫn dắt nhóm, ra quyết định, chịu trách nhiệm kết quả."},
+ {e:"🧩",t:"Problem-solving",d:"Cấu trúc hoá vấn đề mơ hồ, suy luận có logic."},
+ {e:"💻",t:"Digital",d:"Thành thạo công cụ số, đọc hiểu dữ liệu."},
+ {e:"🛠",t:"Functional",d:"Kiến thức chuyên môn theo phòng ban ứng tuyển."},
+ {e:"🤝",t:"People skills",d:"Giao tiếp, thuyết trình, làm việc nhóm hiệu quả."},
+];
+
+const FAQ = [
+ {q:"Case study trong MT khác gì case interview tư vấn (McKinsey/BCG)?",a:"Case MT thường làm một mình hoặc theo nhóm trong thời gian cố định rồi trình bày, ít đối thoại qua lại với người phỏng vấn như case tư vấn. Nhưng khung tư duy nền (structuring, MECE, hypothesis-driven) giống nhau — học một lần dùng được cho cả hai."},
+ {q:"Không mạnh tiếng Anh thì có bất lợi không?",a:"Đa số case MT tại Việt Nam ra đề và yêu cầu trình bày bằng tiếng Việt. Tiếng Anh cần khi case lấy ngữ cảnh tập đoàn toàn cầu (HSBC, Unilever...) hoặc đọc tài liệu tham khảo nước ngoài — không phải yếu tố quyết định nếu tư duy cấu trúc tốt."},
+ {q:"Cần chuẩn bị trong bao lâu?",a:"Nắm khung tư duy (Module 2–3) mất khoảng 1–2 tuần học nghiêm túc. Sau đó cần ít nhất 5–8 case thật để luyện phản xạ — nên trải đều, không nhồi trong vài ngày cuối."},
+ {q:"Làm sao biết mình giải 'đúng hướng' khi không có người chấm?",a:"Dùng chính đáp án vô địch trong Module 5 để đối chiếu cách tiếp cận (không phải để chép số liệu) — viết structure của bạn ra giấy trước, rồi so sánh khác biệt ở đâu."},
+];
+
+const PROCESS = [
+ {n:"1",t:"Làm rõ đề bài (Clarify)",d:"Xác định ai là người ra quyết định, mục tiêu thật sự là gì, phạm vi (ngành/thị trường/khung thời gian).",ex:"LOCA: người ra quyết định là CEO. Mục tiêu: hiểu NGUYÊN NHÂN lợi nhuận giảm trước khi bàn giải pháp. Phạm vi: toàn bộ chuỗi, 24 tháng gần nhất."},
+ {n:"2",t:"Xây cấu trúc (Structure / Issue tree)",d:"Bẻ vấn đề lớn thành các nhánh MECE (không chồng lấn, không bỏ sót) — ví dụ Lợi nhuận = Doanh thu − Chi phí, rồi bẻ tiếp từng nhánh.",ex:"Lợi nhuận ↓ → Doanh thu ↓ (giá hay lượng?) hoặc Chi phí ↑ (nguyên liệu, thuê mặt bằng, nhân sự?) — vẽ issue tree 2 tầng trước khi đụng số liệu."},
+ {n:"3",t:"Đặt giả thuyết (Hypothesize)",d:"Trước khi có đủ dữ liệu, đặt giả thuyết nhánh nào khả năng cao là nguyên nhân chính — để ưu tiên phân tích đúng chỗ, tránh phân tích lan man.",ex:"Giả thuyết: khách/cửa hàng/ngày không đổi nhiều, nhưng giá nguyên liệu (cà phê, sữa) tăng 25% → biên lợi nhuận bị bào — cần kiểm tra số liệu chi phí trước."},
+ {n:"4",t:"Phân tích dữ liệu (Analyze)",d:"Lấy đúng số cần để kiểm chứng/loại giả thuyết — ưu tiên tính nhanh bằng số tròn, không sa vào chi tiết thừa.",ex:"Biên gộp giảm từ 62% → 51% trong 2 năm, đúng lúc giá cà phê robusta thế giới tăng mạnh — giả thuyết được xác nhận một phần."},
+ {n:"5",t:"Tổng hợp (Synthesize)",d:"Gộp các phát hiện thành 2–3 insight chính, theo nguyên tắc 'trả lời trước, giải thích sau' (Pyramid Principle).",ex:"Insight: 70% sụt giảm lợi nhuận đến từ chi phí nguyên liệu tăng, không phải mất khách — nghĩa là bài toán là PRICING/SOURCING, không phải MARKETING."},
+ {n:"6",t:"Đề xuất & trình bày (Recommend)",d:"Đề xuất cụ thể, khả thi, có thứ tự ưu tiên và rủi ro đi kèm — không dừng ở 'cần cải thiện marketing'.",ex:"Đề xuất: (1) đàm phán lại hợp đồng nguyên liệu dài hạn, (2) tăng giá bán có chọn lọc 5–8% ở dòng cao cấp, (3) thử công thức giảm 10% định lượng cà phê mà không đổi vị — review lại sau 1 quý."},
+];
+
+const FRAMEWORKS = [
+ {e:"🌳",t:"MECE",s:"Mutually Exclusive, Collectively Exhaustive",l:"Mọi cách chia nhỏ vấn đề phải: không trùng lặp giữa các nhánh (Mutually Exclusive) và không bỏ sót phần nào (Collectively Exhaustive). Đây là nguyên tắc nền cho issue tree."},
+ {e:"🧭",t:"3C",s:"Company · Customer · Competitor",l:"Khung phân tích tổng quan môi trường kinh doanh: năng lực công ty, nhu cầu & hành vi khách hàng, động thái đối thủ — dùng khi case hỏi 'nên làm gì' ở tầm chiến lược."},
+ {e:"💰",t:"Profit Tree",s:"Lợi nhuận = Doanh thu − Chi phí",l:"Doanh thu = Giá × Lượng; Lượng = Số khách × Tần suất × Giá trị đơn hàng. Chi phí = Cố định + Biến đổi. Đây là khung mặc định cho mọi case 'lợi nhuận giảm/tăng'."},
+ {e:"📐",t:"Market Sizing",s:"Top-down / Bottom-up",l:"Top-down: lấy tổng thị trường rồi lọc dần theo % phù hợp. Bottom-up: xây từ đơn vị nhỏ nhất (khách hàng, cửa hàng) nhân lên. Case hay yêu cầu ước lượng nhanh bằng số tròn, nêu rõ giả định."},
+ {e:"⚔️",t:"Porter 5 Forces",s:"5 áp lực cạnh tranh",l:"Đối thủ hiện tại, đối thủ mới gia nhập, sản phẩm thay thế, quyền lực nhà cung cấp, quyền lực khách hàng — dùng khi case hỏi về mức độ hấp dẫn của một ngành/thị trường."},
+ {e:"🎯",t:"SWOT",s:"Strengths · Weaknesses · Opportunities · Threats",l:"Đơn giản nhưng dễ bị dùng hời hợt — chỉ hiệu quả khi mỗi mục được viết cụ thể, có số liệu, và dẫn tới hành động, không phải liệt kê chung."},
+];
+
+const CASETYPES = [
+ {t:"Case Lợi nhuận suy giảm",pill:"Profitability",when:"Doanh thu/lợi nhuận giảm theo thời gian, cần tìm nguyên nhân.",frame:"Profit Tree: Doanh thu ↓ hay Chi phí ↑? Giá hay Lượng? Nội bộ hay thị trường?",pit:"Vội kết luận nguyên nhân trước khi tách rạch doanh thu và chi phí.",doc:"cm3"},
+ {t:"Case Ra mắt sản phẩm mới",pill:"Launching / NPD",when:"Công ty cân nhắc tung sản phẩm/dịch vụ mới.",frame:"STP → 4P → quy mô thị trường (market sizing) → P&L dự kiến → rủi ro go/no-go.",pit:"Quên đánh giá quy mô thị trường thực tế, chỉ nói 'sản phẩm hay'.",doc:"cm4"},
+ {t:"Case M&A / Thâm nhập thị trường",pill:"M&A / Market Entry",when:"Mua lại, sáp nhập, hoặc gia nhập một thị trường/ngành mới.",frame:"Độ hấp dẫn thị trường (Porter 5 Forces) + năng lực công ty (3C) + định giá & synergy cơ bản.",pit:"Bỏ qua rủi ro tích hợp (integration risk) sau M&A.",doc:"cm2"},
+ {t:"Case Truyền thông thương hiệu",pill:"Brand Communication",when:"Brand health giảm, cần chiến dịch truyền thông/tái định vị.",frame:"Brand Funnel (chỗ nào đang rớt: awareness, consideration, hay loyalty?) → chọn kênh & message phù hợp.",pit:"Đề xuất campaign trước khi xác định đang rớt ở tầng nào của funnel.",doc:"cm5"},
+ {t:"Case Tài chính (Finance)",pill:"Finance",when:"Case hỏi về đầu tư, ngân sách, cấu trúc vốn, định giá cơ bản.",frame:"Đọc đúng chỉ số (ROI, payback period, NPV cơ bản) trước khi kết luận nên/không nên đầu tư.",pit:"Nhầm lẫn giữa lợi nhuận kế toán và dòng tiền thực tế.",doc:"cm8"},
+ {t:"Case phỏng vấn cá nhân",pill:"Personal Interview",when:"Case nhỏ, giải một mình, thường trong vòng phỏng vấn ban đầu.",frame:"Cấu trúc gọn trong 2–3 phút nói, ưu tiên 1 kết luận rõ + 2 lý do, không lan man.",pit:"Nói quá nhiều chi tiết nhỏ trước khi nêu kết luận chính.",doc:"cm6"},
+ {t:"Case Assessment Center (nhóm)",pill:"Group Case",when:"Làm việc nhóm, có người quan sát đánh giá kỹ năng teamwork.",frame:"Phân vai rõ (ai dẫn dắt, ai tổng hợp, ai trình bày), quản lý thời gian nhóm chặt.",pit:"Tranh nói, không ai chịu tổng hợp ý kiến chung trước khi hết giờ.",doc:"cm7"},
+];
+
+const MKT_4P = [
+ {t:"Product",d:"Sản phẩm/dịch vụ giải quyết nhu cầu gì, khác biệt ở đâu so với đối thủ."},
+ {t:"Price",d:"Chiến lược giá: thâm nhập (giá thấp chiếm thị phần) hay hớt váng (giá cao, định vị cao cấp)."},
+ {t:"Place",d:"Kênh phân phối: truyền thống, hiện đại (siêu thị), hay online/D2C."},
+ {t:"Promotion",d:"Cách tiếp cận & thuyết phục khách hàng: quảng cáo, khuyến mãi, PR, influencer."},
+];
+
+const BRAND_FUNNEL = [
+ {n:"①",t:"Awareness",d:"Khách hàng có biết đến thương hiệu không?",ex:"LOCA: 80% dân văn phòng khu vực biết tên, nhưng chỉ 30% nhớ được đúng định vị 'cà phê specialty giá vừa phải'."},
+ {n:"②",t:"Consideration",d:"Khi có nhu cầu, thương hiệu có nằm trong danh sách lựa chọn không?",ex:"Chỉ 35% người biết LOCA đưa vào top-3 lựa chọn khi muốn mua cà phê mang đi."},
+ {n:"③",t:"Preference",d:"So với các lựa chọn khác, thương hiệu có được ưu tiên hơn không?",ex:"Trong top-3, LOCA thường xếp sau 2 chuỗi lớn hơn về độ 'quen thuộc'."},
+ {n:"④",t:"Usage",d:"Khách hàng có thực sự mua/dùng không, tần suất ra sao?",ex:"Khách cũ mua trung bình 2 lần/tháng — thấp hơn mức 4 lần/tháng của ngành."},
+ {n:"⑤",t:"Loyalty",d:"Khách có quay lại, giới thiệu cho người khác không?",ex:"Chỉ 20% khách cũ được xem là 'trung thành' — đây là tầng đáng đầu tư nhất vì chi phí giữ khách rẻ hơn tìm khách mới."},
+];
+
+/* ============================================================
+   INTERACTIVE APTITUDE QUIZZES (original, self-authored content)
+   ============================================================ */
+const QUIZZES = {
+ numerical: [
+  { id:"num1", title:"Đề 1 — Doanh thu 4 cửa hàng theo quý", time:"~8 phút",
+    tableHeaders:["Cửa hàng","Q1 (triệu)","Q2 (triệu)","Q3 (triệu)","Q4 (triệu)"],
+    tableRows:[["A","420","465","480","510"],["B","310","298","340","355"],["C","550","600","590","640"],["D","275","300","330","368"]],
+    questions:[
+      {q:"Cửa hàng nào có doanh thu Q4 cao nhất?",opts:["A","B","C","D"],correct:2,explain:"Q4: A=510, B=355, C=640, D=368 → C cao nhất."},
+      {q:"Tỉ lệ tăng trưởng doanh thu từ Q1 sang Q4 của cửa hàng D là bao nhiêu (làm tròn)?",opts:["24%","29%","34%","40%"],correct:2,explain:"(368−275)/275 = 93/275 ≈ 33.8% ≈ 34%."},
+      {q:"Tổng doanh thu cả năm của cửa hàng B là bao nhiêu?",opts:["1.253 triệu","1.283 triệu","1.303 triệu","1.323 triệu"],correct:2,explain:"310+298+340+355 = 1.303 triệu."},
+      {q:"Cửa hàng nào có doanh thu giảm từ Q1 sang Q2?",opts:["A","B","C","D"],correct:1,explain:"B giảm từ 310 xuống 298, các cửa hàng còn lại đều tăng."},
+      {q:"Doanh thu trung bình Q3 của cả 4 cửa hàng là bao nhiêu?",opts:["415 triệu","425 triệu","435 triệu","445 triệu"],correct:2,explain:"(480+340+590+330)/4 = 1.740/4 = 435 triệu."},
+      {q:"Nếu Q1 năm sau của cửa hàng A tăng thêm 10% so với Q4 năm nay, con số đó là bao nhiêu?",opts:["541 triệu","551 triệu","561 triệu","571 triệu"],correct:2,explain:"510 × 1,1 = 561 triệu."},
+      {q:"Tỉ trọng doanh thu Q4 của cửa hàng C trên tổng doanh thu Q4 của cả 4 cửa hàng là bao nhiêu (làm tròn)?",opts:["28%","31%","34%","37%"],correct:2,explain:"Tổng Q4 = 510+355+640+368 = 1.873. 640/1.873 ≈ 34.2%."},
+      {q:"Xét cả giai đoạn Q1→Q4, cửa hàng nào có tỉ lệ tăng trưởng % cao nhất?",opts:["A","B","C","D"],correct:3,explain:"A:+21,4% · B:+14,5% · C:+16,4% · D:+33,8% → D cao nhất."},
+    ]},
+  { id:"num2", title:"Đề 2 — Thị phần ngành cà phê chuỗi", time:"~8 phút",
+    tableHeaders:["Thương hiệu","Thị phần 2023","Thị phần 2024"],
+    tableRows:[["Highlands","38%","36%"],["Phúc Long","22%","25%"],["The Coffee House","15%","13%"],["Trung Nguyên","12%","11%"],["Khác","13%","15%"]],
+    questions:[
+      {q:"Thương hiệu nào tăng thị phần nhiều nhất tính theo điểm phần trăm?",opts:["Highlands","Phúc Long","Khác","The Coffee House"],correct:1,explain:"Phúc Long tăng từ 22% lên 25%, tức +3 điểm %, cao nhất trong các thương hiệu."},
+      {q:"Tổng thị phần 2024 của 3 thương hiệu dẫn đầu là bao nhiêu?",opts:["70%","74%","78%","82%"],correct:1,explain:"Highlands 36% + Phúc Long 25% + The Coffee House 13% = 74%."},
+      {q:"Thị phần Trung Nguyên giảm bao nhiêu % một cách tương đối (so với chính nó năm 2023)?",opts:["4,2%","8,3%","12,5%","16,7%"],correct:1,explain:"(12−11)/12 ≈ 8,3% — khác với mức giảm tuyệt đối chỉ là 1 điểm %."},
+      {q:"Nếu quy mô thị trường 2024 là 20.000 tỷ đồng, doanh thu ước tính của Highlands là bao nhiêu?",opts:["6.800 tỷ","7.000 tỷ","7.200 tỷ","7.600 tỷ"],correct:2,explain:"36% × 20.000 tỷ = 7.200 tỷ."},
+      {q:"Nhóm 'Khác' tăng bao nhiêu điểm % từ 2023 sang 2024?",opts:["+1","+2","+3","+4"],correct:1,explain:"13% → 15%, tăng đúng 2 điểm %."},
+      {q:"Tổng điểm % sụt giảm của các thương hiệu mất thị phần (Highlands, The Coffee House, Trung Nguyên) là bao nhiêu?",opts:["3 điểm %","4 điểm %","5 điểm %","6 điểm %"],correct:2,explain:"(38−36)+(15−13)+(12−11) = 2+2+1 = 5 điểm % — đúng bằng tổng điểm tăng của Phúc Long và Khác (3+2=5)."},
+      {q:"Giả sử quy mô thị trường 2023 là 18.000 tỷ và tăng trưởng 10% trong 2024, doanh thu Phúc Long tăng thêm bao nhiêu tỷ đồng?",opts:["870 tỷ","930 tỷ","990 tỷ","1.050 tỷ"],correct:2,explain:"2023: 22%×18.000=3.960 tỷ. 2024: thị trường=19.800 tỷ, 25%×19.800=4.950 tỷ. Chênh lệch = 990 tỷ."},
+      {q:"Thị phần kết hợp của 'Khác' và Trung Nguyên thay đổi thế nào từ 2023 sang 2024?",opts:["Giảm 1 điểm %","Không đổi","Tăng 1 điểm %","Tăng 2 điểm %"],correct:2,explain:"2023: 13+12=25%. 2024: 15+11=26%. Tăng 1 điểm %."},
+    ]},
+ ],
+ verbal: [
+  { id:"verb1", title:"Đề 1 — Mở rộng chuỗi bán lẻ ra Hà Nội", time:"~7 phút",
+    passage:"Chuỗi siêu thị mini X hiện có 120 cửa hàng tại TP.HCM, chiếm 18% thị phần kênh bán lẻ hiện đại tại khu vực này. Ban lãnh đạo đang cân nhắc mở rộng ra Hà Nội, nơi thị trường kênh hiện đại tăng trưởng 12%/năm nhưng đã có hai đối thủ lớn chiếm 55% thị phần kết hợp. Nghiên cứu nội bộ cho thấy chi phí mặt bằng tại Hà Nội cao hơn TP.HCM khoảng 20%, trong khi mức chi tiêu trung bình mỗi đơn hàng tại Hà Nội chỉ thấp hơn 5% so với TP.HCM. X dự kiến mở 15 cửa hàng đầu tiên tại Hà Nội trong năm đầu, với ngân sách đầu tư ban đầu 80 tỷ đồng, thấp hơn 10% so với ngân sách ban đầu từng dùng khi X mới gia nhập thị trường TP.HCM 5 năm trước.",
+    questions:[
+      {q:"X hiện là thương hiệu dẫn đầu thị phần kênh bán lẻ hiện đại tại TP.HCM.",correct:2,explain:"Đoạn văn chỉ nêu X chiếm 18% thị phần, không cho biết đây có phải vị trí dẫn đầu hay không."},
+      {q:"Hai đối thủ lớn tại Hà Nội có thị phần kết hợp cao hơn thị phần của X tại TP.HCM.",correct:0,explain:"55% (hai đối thủ tại Hà Nội) > 18% (X tại TP.HCM) — Đúng."},
+      {q:"Chi phí mặt bằng tại Hà Nội cao hơn chi phí mặt bằng tại TP.HCM.",correct:0,explain:"Đoạn văn nêu trực tiếp: chi phí mặt bằng tại Hà Nội cao hơn TP.HCM khoảng 20%."},
+      {q:"Ngân sách đầu tư ban đầu cho Hà Nội thấp hơn ngân sách ban đầu từng dùng tại TP.HCM 5 năm trước.",correct:0,explain:"Đoạn văn nêu rõ ngân sách 80 tỷ 'thấp hơn 10%' so với ngân sách ban đầu tại TP.HCM."},
+      {q:"X chắc chắn sẽ có lãi trong năm đầu tiên mở rộng ra Hà Nội.",correct:2,explain:"Không có dữ kiện nào về lợi nhuận dự kiến — không thể kết luận."},
+      {q:"Thị trường kênh hiện đại tại Hà Nội đang tăng trưởng nhanh hơn tại TP.HCM.",correct:2,explain:"Chỉ biết tốc độ tăng trưởng ở Hà Nội (12%/năm); không có số liệu tăng trưởng của TP.HCM để so sánh."},
+      {q:"Mức chi tiêu trung bình mỗi đơn hàng ở Hà Nội thấp hơn ở TP.HCM.",correct:0,explain:"Đoạn văn nêu trực tiếp: thấp hơn khoảng 5%."},
+      {q:"Trong năm đầu tiên, X sẽ mở tại Hà Nội nhiều cửa hàng hơn số cửa hàng hiện có tại TP.HCM.",correct:1,explain:"15 cửa hàng (Hà Nội, năm đầu) ít hơn nhiều so với 120 cửa hàng hiện có tại TP.HCM — Sai."},
+    ]},
+  { id:"verb2", title:"Đề 2 — Tái phân bổ ngân sách marketing", time:"~7 phút",
+    passage:"Một nhãn hàng FMCG hiện chi 60% ngân sách marketing cho quảng cáo truyền hình, 25% cho mạng xã hội, và 15% cho các hoạt động tại điểm bán (trade marketing). Sau khi phân tích, bộ phận marketing nhận thấy nhóm khách hàng dưới 30 tuổi — chiếm 45% tổng doanh số — tiếp xúc với quảng cáo truyền hình ít hơn 50% so với nhóm trên 30 tuổi. Đề xuất mới là giảm ngân sách truyền hình xuống 40%, tăng ngân sách mạng xã hội lên 40%, giữ nguyên trade marketing ở 15%. Đề xuất này dự kiến triển khai từ quý tới, song chưa được Ban Giám đốc phê duyệt chính thức.",
+    questions:[
+      {q:"Đề xuất mới đã được Ban Giám đốc phê duyệt chính thức.",correct:1,explain:"Đoạn văn nêu rõ đề xuất 'chưa được phê duyệt chính thức' — Sai."},
+      {q:"Nhóm khách hàng dưới 30 tuổi đóng góp dưới một nửa tổng doanh số.",correct:0,explain:"45% < 50% — Đúng."},
+      {q:"Ngân sách cho trade marketing sẽ thay đổi trong đề xuất mới.",correct:1,explain:"Đoạn văn nêu rõ trade marketing 'giữ nguyên ở 15%' — Sai."},
+      {q:"Nhóm khách hàng dưới 30 tuổi hoàn toàn không xem quảng cáo truyền hình.",correct:1,explain:"Đoạn văn chỉ nói 'ít hơn 50%', không phải hoàn toàn không xem — Sai."},
+      {q:"Tổng ngân sách marketing của nhãn hàng sẽ tăng trong quý tới.",correct:2,explain:"Đoạn văn chỉ nói về tỉ trọng phân bổ (%), không có dữ kiện về tổng ngân sách tuyệt đối."},
+      {q:"Ngân sách mạng xã hội trong đề xuất mới cao gấp đôi mức hiện tại.",correct:1,explain:"40%/25% = 1,6 lần, không phải gấp đôi (2 lần) — Sai."},
+      {q:"Nhóm khách hàng trên 30 tuổi đóng góp 55% tổng doanh số.",correct:0,explain:"100% − 45% = 55% — Đúng."},
+      {q:"Đề xuất mới giảm tỉ trọng ngân sách truyền hình đi đúng 20 điểm phần trăm.",correct:0,explain:"60% → 40%, giảm đúng 20 điểm % — Đúng."},
+    ]},
+ ],
+ logical: [
+  { id:"log1", title:"Đề 1 — Dãy số & chữ cái", time:"~6 phút",
+    questions:[
+      {seq:"2, 6, 12, 20, 30, ?",opts:["36","40","42","48"],correct:2,explain:"Khoảng cách tăng dần: +4,+6,+8,+10 → tiếp theo +12 → 30+12=42."},
+      {seq:"3, 9, 27, 81, ?",opts:["162","189","216","243"],correct:3,explain:"Mỗi số nhân 3: 81×3=243."},
+      {seq:"1, 1, 2, 3, 5, 8, ?",opts:["11","12","13","14"],correct:2,explain:"Dãy Fibonacci: mỗi số bằng tổng 2 số trước → 5+8=13."},
+      {seq:"A, C, F, J, O, ?",opts:["T","U","V","S"],correct:1,explain:"Khoảng cách tăng dần +2,+3,+4,+5 → tiếp theo +6: O(15)+6=21=U."},
+      {seq:"100, 95, 85, 70, 50, ?",opts:["15","20","25","30"],correct:2,explain:"Khoảng cách giảm: −5,−10,−15,−20 → tiếp theo −25 → 50−25=25."},
+      {seq:"2, 5, 11, 23, 47, ?",opts:["89","93","95","99"],correct:2,explain:"Quy luật ×2+1: 47×2+1=95."},
+      {seq:"Z, Y, W, T, P, ?",opts:["K","L","M","J"],correct:0,explain:"Khoảng cách tăng dần −1,−2,−3,−4 (theo vị trí trong bảng chữ cái) → tiếp theo −5: P(16)−5=11=K."},
+      {seq:"4, 9, 16, 25, 36, ?",opts:["42","45","47","49"],correct:3,explain:"Dãy bình phương của 2,3,4,5,6 → tiếp theo 7²=49."},
+    ]},
+  { id:"log2", title:"Đề 2 — Dãy số & chữ cái nâng cao", time:"~6 phút",
+    questions:[
+      {seq:"5, 10, 20, 35, 55, ?",opts:["70","75","80","85"],correct:2,explain:"Khoảng cách tăng đều +5: +5,+10,+15,+20 → tiếp theo +25 → 55+25=80."},
+      {seq:"7, 14, 28, 56, ?",opts:["84","98","105","112"],correct:3,explain:"Mỗi số nhân 2: 56×2=112."},
+      {seq:"81, 27, 9, 3, ?",opts:["0","1","1,5","2"],correct:1,explain:"Mỗi số chia cho 3: 3÷3=1."},
+      {seq:"B, D, G, K, P, ?",opts:["T","U","V","W"],correct:2,explain:"Khoảng cách tăng dần +2,+3,+4,+5 → tiếp theo +6: P(16)+6=22=V."},
+      {seq:"1, 4, 9, 18, 35, ?",opts:["62","65","68","70"],correct:2,explain:"Quy luật ×2 rồi cộng/trừ giảm dần (+2,+1,0,−1,−2): 35×2−2=68."},
+      {seq:"2, 3, 5, 9, 17, ?",opts:["29","31","33","35"],correct:2,explain:"Khoảng cách nhân đôi: +1,+2,+4,+8 → tiếp theo +16 → 17+16=33."},
+      {seq:"25, 24, 22, 19, 15, ?",opts:["8","9","10","11"],correct:2,explain:"Khoảng cách giảm dần −1,−2,−3,−4 → tiếp theo −5 → 15−5=10."},
+      {seq:"10, 9, 11, 10, 12, 11, ?",opts:["12","13","14","10"],correct:1,explain:"Quy luật lặp −1,+2: 11−1=10,10+2=12,12−1=11, tiếp theo +2 → 11+2=13."},
+    ]},
+ ],
+};
+
+/* ============================================================
+   HELPERS — escaping & file card renderer
+   ============================================================ */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function fileIcon(ext){
+  if(ext==="pptx") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h5a2 2 0 0 1 0 4H8z"/><path d="M8 13v4"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+}
+function fileCardHTML(a){
+  if(!a) return "";
+  return `<div class="file">
+    <div class="ico">${fileIcon(a.ext)}</div>
+    <div class="meta">
+      <div class="t">${esc(a.title)}</div>
+      <div class="d">${esc(CATS[a.cat]||a.cat)} · ${a.mb.toFixed(2)} MB · .${a.ext}</div>
+    </div>
+    <a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Mở file ↗</a>
+  </div>`;
+}
+function mount(id, html){ const el=document.getElementById(id); if(el) el.innerHTML = html; }
+
+/* ============================================================
+   RENDER STATIC DATA SECTIONS
+   ============================================================ */
+function renderRoadmap(){
+  mount("roadmap-list", ROADMAP.map(r=>`
+    <div class="rstep" data-goto="${r.k}">
+      <div class="rn">${r.n}</div>
+      <div class="rc"><h4>${esc(r.t)}</h4><p>${esc(r.d)}</p></div>
+      <div class="rgo">›</div>
+    </div>`).join(""));
+  document.querySelectorAll("[data-goto]").forEach(el=>{
+    el.addEventListener("click", ()=>{ location.hash = "#"+el.getAttribute("data-goto"); });
+  });
+}
+function renderFunnel(){
+  mount("mt-funnel", MT_FUNNEL.map((s,i)=>`
+    <div class="fstep">
+      <div class="fl"><div class="fdot">${i+1}</div><div class="fline"></div></div>
+      <div class="fbody"><h4>${esc(s.t)}</h4><p>${esc(s.d)}</p></div>
+    </div>`).join(""));
+}
+function renderSkills(){
+  mount("mt-skills", MT_SKILLS.map(s=>`
+    <div class="card"><h4>${s.e} ${esc(s.t)}</h4><p>${esc(s.d)}</p></div>`).join(""));
+}
+function renderFAQ(){
+  mount("faq-list", FAQ.map((f,i)=>`
+    <div class="acc-item" data-acc="${i}">
+      <div class="acc-head"><span>${esc(f.q)}</span><span class="plus">+</span></div>
+      <div class="acc-body">${esc(f.a)}</div>
+    </div>`).join(""));
+  document.querySelectorAll("[data-acc]").forEach(el=>{
+    el.querySelector(".acc-head").addEventListener("click", ()=> el.classList.toggle("open"));
+  });
+}
+function renderProcess(){
+  mount("process-flow", PROCESS.map((s,i)=>`
+    <div class="fstep">
+      <div class="fl"><div class="fdot">${s.n}</div><div class="fline"></div></div>
+      <div class="fbody">
+        <h4>${esc(s.t)}</h4><p>${esc(s.d)}</p>
+        <div class="ex"><b>Ví dụ (case LOCA):</b> ${esc(s.ex)}</div>
+      </div>
+    </div>`).join(""));
+}
+function renderFrameworks(){
+  mount("frameworks-grid", FRAMEWORKS.map((f,i)=>`
+    <div class="fw-card" data-fw="${i}">
+      <div class="fwh"><div class="em">${f.e}</div><div><h4>${esc(f.t)}</h4><div class="short">${esc(f.s)}</div></div></div>
+      <div class="long">${esc(f.l)}</div>
+      <div class="toggle">Xem giải thích ▾</div>
+    </div>`).join(""));
+  document.querySelectorAll("[data-fw]").forEach(el=> el.addEventListener("click", ()=> el.classList.toggle("open")));
+}
+function renderToolkitFiles(){
+  mount("toolkit-files", ["cm1","cmref","book-cip","book-mci","book-ci"].map(id=>fileCardHTML(A(id))).join(""));
+  mount("toolkit-templates", ["tpl-case","tpl-toolkit"].map(id=>fileCardHTML(A(id))).join(""));
+}
+function renderMkt4P(){
+  mount("mkt-4p", MKT_4P.map(p=>`<div class="card"><h4>${esc(p.t)}</h4><p>${esc(p.d)}</p></div>`).join(""));
+}
+function renderBrandFunnel(){
+  mount("brand-funnel", BRAND_FUNNEL.map((s,i,arr)=>`
+    <div class="fstep">
+      <div class="fl"><div class="fdot">${s.n}</div><div class="fline"></div></div>
+      <div class="fbody"><h4>${esc(s.t)}</h4><p>${esc(s.d)}</p><div class="ex"><b>Ví dụ:</b> ${esc(s.ex)}</div></div>
+    </div>`).join(""));
+}
+function renderMarketingFiles(){
+  mount("marketing-files", ["mkt0","mkt1","mkt3","mkt4","mkt5","cm4","cm5"].map(id=>fileCardHTML(A(id))).join(""));
+}
+function renderCaseTypes(){
+  mount("casetype-grid", CASETYPES.map(c=>`
+    <div class="ct-card">
+      <div class="ct-top"><h4>${esc(c.t)}</h4><span class="ct-pill">${esc(c.pill)}</span></div>
+      <div><div class="ct-label">Khi nào gặp</div><p style="font-size:12.8px;color:var(--ink-soft);">${esc(c.when)}</p></div>
+      <div><div class="ct-label">Vào bài bằng</div><p style="font-size:12.8px;color:var(--ink-soft);">${esc(c.frame)}</p></div>
+      <div><div class="ct-label">Lỗi thường gặp</div><p style="font-size:12.8px;color:var(--bad);">${esc(c.pit)}</p></div>
+      ${fileCardHTML(A(c.doc))}
+    </div>`).join(""));
+  mount("industry-files", ["ind-fmcg","ind-bank","ind-ecom","ind-ewallet","ind-fnb","ind-cos"].map(id=>fileCardHTML(A(id))).join(""));
+}
+function pairRow(leftId, rightId, leftLabel, rightLabel){
+  const l=A(leftId), r=A(rightId);
+  return `<div class="pair-row">
+    <div>${l?('<div style="font-size:11px;font-weight:800;color:var(--ink-faint);margin-bottom:5px;">'+esc(leftLabel)+'</div>'+fileCardHTML(l)):""}</div>
+    <div>${r?('<div style="font-size:11px;font-weight:800;color:var(--ink-faint);margin-bottom:5px;">'+esc(rightLabel)+'</div>'+fileCardHTML(r)):""}</div>
+  </div>`;
+}
+function renderPractice(){
+  mount("harvard-list", [["hv23-case","hv23-win","2023"],["hv24-case","hv24-win","2024"],["hv25-case","hv25-win","2025"]].map(([c,w,y])=>`
+    <div class="practice-group"><div class="pg-head"><h4>Harvard ${y}</h4><span>Đề bài + đáp án vô địch</span></div>
+    ${pairRow(c,w,"Đề bài","Đáp án vô địch")}</div>`).join(""));
+  mount("hsbc-list", `<div class="practice-group"><div class="pg-head"><h4>Teamwork Case 01–03</h4><span>Case nhóm</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">${["hsbc-c1","hsbc-c2","hsbc-c3"].map(id=>fileCardHTML(A(id))).join("")}</div></div>
+    <div class="practice-group"><div class="pg-head"><h4>Individual Test</h4><span>Case cá nhân</span></div>
+    ${fileCardHTML(A("hsbc-ind"))}</div>`);
+  mount("uvtn-list", `<div class="practice-group">${pairRow("uvtn-de","uvtn-t1","Đề bài","Lời giải — Team 1")}
+    <div style="margin-top:8px;">${pairRow("uvtn-de","uvtn-t2","(đề bài, xem lại ở trên)","Lời giải — Team 2")}</div></div>`);
+  mount("cbs-list", fileCardHTML(A("cbs-case")));
+  mount("books-list", ["book-cip","book-mci","book-ci"].map(id=>fileCardHTML(A(id))).join(""));
+}
+function renderAptitude(){
+  mount("aptitude-files", ["apt-guide","apt-real","func-case","iq-numeracy","iq-verbal","iq-num1-q","iq-num1-s","big4-ey","big4-kpmg"].map(id=>fileCardHTML(A(id))).join(""));
+}
+function wireAptTabs(){
+  document.querySelectorAll(".apt-tab").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      document.querySelectorAll(".apt-tab").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      const tab = b.getAttribute("data-apttab");
+      document.getElementById("apt-pane-interactive").style.display = tab==="interactive" ? "" : "none";
+      document.getElementById("apt-pane-files").style.display = tab==="files" ? "" : "none";
+    });
+  });
+}
+
+/* ============================================================
+   QUIZ ENGINE
+   ============================================================ */
+const QUIZ_TYPE_LABEL = {numerical:"🔢 Numerical Reasoning", verbal:"📝 Verbal Reasoning", logical:"🧩 Logical Reasoning"};
+let quizType = "numerical";
+let quizActive = null; // {type, id}
+function getQuizScores(){ try{ return JSON.parse(localStorage.getItem("bcm_quiz_scores")||"{}"); }catch(e){ return {}; } }
+function setQuizScore(id, pct){ const s=getQuizScores(); s[id]=pct; try{ localStorage.setItem("bcm_quiz_scores", JSON.stringify(s)); }catch(e){} }
+
+function renderQuizRoot(){
+  if(quizActive){ renderQuizRunner(); return; }
+  const scores = getQuizScores();
+  const typeTabs = Object.keys(QUIZ_TYPE_LABEL).map(t=>
+    `<button class="pill-btn ${t===quizType?'on':''}" data-qtype="${t}">${esc(QUIZ_TYPE_LABEL[t])}</button>`).join("");
+  const sets = QUIZZES[quizType].map(set=>{
+    const best = scores[set.id];
+    return `<div class="qset-card">
+      <h4>${esc(set.title)}</h4>
+      <div class="meta">${set.questions.length} câu · ${esc(set.time)}</div>
+      ${best!=null ? `<div class="best">Điểm cao nhất: ${best}%</div>` : `<div class="meta">Chưa làm lần nào</div>`}
+      <button class="btn" data-startquiz="${set.id}" style="align-self:flex-start;">Bắt đầu →</button>
+    </div>`;
+  }).join("");
+  mount("quiz-root", `<div class="quiz-type-tabs">${typeTabs}</div><div class="qset-grid">${sets}</div>`);
+  document.querySelectorAll("[data-qtype]").forEach(b=> b.addEventListener("click", ()=>{ quizType=b.getAttribute("data-qtype"); renderQuizRoot(); }));
+  document.querySelectorAll("[data-startquiz]").forEach(b=> b.addEventListener("click", ()=>{
+    quizActive = {type:quizType, id:b.getAttribute("data-startquiz")}; renderQuizRoot();
+  }));
+}
+
+function renderQuizRunner(){
+  const set = QUIZZES[quizActive.type].find(s=>s.id===quizActive.id);
+  let html = `<div class="qr-back" data-qback>← Quay lại danh sách đề</div>`;
+  html += `<h3 style="margin-bottom:10px;">${esc(set.title)}</h3>`;
+  if(set.passage){
+    html += `<div class="qr-passage"><b>Đoạn văn:</b><br>${esc(set.passage)}</div>`;
+    html += `<p style="font-size:12.5px;color:var(--ink-faint);margin-bottom:14px;">Với mỗi câu, chọn: <b>Đúng</b> (chắc chắn suy ra được từ đoạn văn) · <b>Sai</b> (trái với đoạn văn) · <b>Không đủ dữ kiện</b> (đoạn văn không đủ thông tin để kết luận).</p>`;
+  }
+  if(set.tableRows){
+    html += `<div class="qr-table-wrap"><table class="qr-table"><thead><tr>${set.tableHeaders.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>`;
+    html += set.tableRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    html += `</table></div>`;
+  }
+  set.questions.forEach((q,i)=>{
+    const opts = q.opts ? q.opts : ["Đúng","Sai","Không đủ dữ kiện"];
+    html += `<div class="qr-q" data-qidx="${i}">`;
+    html += q.seq ? `<div class="qr-seq">${esc(q.seq)}</div>` : `<div class="qn">Câu ${i+1}. ${esc(q.q)}</div>`;
+    html += `<div class="qr-opts">`;
+    opts.forEach((o,oi)=>{
+      html += `<label class="qr-opt" data-oi="${oi}"><input type="radio" name="q${i}" value="${oi}"><span>${esc(o)}</span></label>`;
+    });
+    html += `</div><div class="qr-explain"></div></div>`;
+  });
+  html += `<div class="qr-submit-row"><button class="btn gold" id="qr-submit">Nộp bài</button><button class="btn ghost" id="qr-redo" style="display:none;">Làm lại</button><span id="qr-warn" style="font-size:12.5px;color:var(--ink-faint);"></span></div>`;
+  html += `<div id="qr-result"></div>`;
+  mount("quiz-root", html);
+
+  document.querySelector("[data-qback]").addEventListener("click", ()=>{ quizActive=null; renderQuizRoot(); });
+  document.querySelectorAll(".qr-opt").forEach(label=>{
+    label.addEventListener("click", ()=>{
+      const qdiv = label.closest(".qr-q");
+      if(qdiv.classList.contains("graded")) return;
+      qdiv.querySelectorAll(".qr-opt").forEach(o=>o.classList.remove("sel"));
+      label.classList.add("sel");
+    });
+  });
+  document.getElementById("qr-submit").addEventListener("click", ()=>{
+    const qdivs = document.querySelectorAll(".qr-q");
+    let answered = 0;
+    qdivs.forEach(d=>{ if(d.querySelector(".qr-opt.sel")) answered++; });
+    if(answered < qdivs.length){
+      document.getElementById("qr-warn").textContent = `Bạn mới trả lời ${answered}/${qdivs.length} câu — vẫn có thể nộp, câu chưa chọn sẽ tính là sai.`;
+    }
+    let correctCount = 0;
+    qdivs.forEach((d,i)=>{
+      const q = set.questions[i];
+      const selEl = d.querySelector(".qr-opt.sel");
+      const selIdx = selEl ? +selEl.getAttribute("data-oi") : -1;
+      const isCorrect = selIdx === q.correct;
+      if(isCorrect) correctCount++;
+      d.classList.add("graded");
+      d.querySelectorAll(".qr-opt").forEach(o=>{
+        const oi = +o.getAttribute("data-oi");
+        if(oi === q.correct) o.classList.add("correct");
+        else if(oi === selIdx) o.classList.add("wrong");
+      });
+      const qn = d.querySelector(".qn");
+      if(qn) qn.innerHTML = `Câu ${i+1}. ${esc(q.q)} <span class="qr-badge ${isCorrect?'correct':'wrong'}">${isCorrect?'Đúng':'Sai'}</span>`;
+      d.querySelector(".qr-explain").innerHTML = `<b>Giải thích:</b> ${esc(q.explain)}`;
+    });
+    const pct = Math.round(correctCount/qdivs.length*100);
+    setQuizScore(set.id, Math.max(pct, getQuizScores()[set.id]||0));
+    mount("qr-result", `<div class="qr-score"><div class="big">${correctCount}/${qdivs.length}</div><div class="sub">Đúng ${pct}% — ${pct>=75?'Rất tốt, giữ phong độ này!':pct>=50?'Khá ổn, xem lại các câu sai bên dưới.':'Cần luyện thêm — đọc kỹ phần giải thích từng câu.'}</div></div>`);
+    document.getElementById("qr-submit").style.display = "none";
+    document.getElementById("qr-redo").style.display = "";
+    document.getElementById("qr-warn").textContent = "";
+  });
+  document.getElementById("qr-redo").addEventListener("click", ()=>{ renderQuizRunner(); });
+}
+
+/* ============================================================
+   LIBRARY (search + filter)
+   ============================================================ */
+let libCat = "all";
+function renderLibPills(){
+  const cats = ["all", ...Object.keys(CATS)];
+  mount("lib-pills", cats.map(c=>`<button class="pill-btn ${c===libCat?'on':''}" data-cat="${c}">${c==="all"?"Tất cả":esc(CATS[c])}</button>`).join(""));
+  document.querySelectorAll("[data-cat]").forEach(b=> b.addEventListener("click", ()=>{ libCat=b.getAttribute("data-cat"); renderLibPills(); renderLibList(); }));
+}
+function renderLibList(){
+  const q = (document.getElementById("lib-search").value||"").toLowerCase();
+  const items = ASSETS.filter(a => (libCat==="all"||a.cat===libCat) && a.title.toLowerCase().includes(q));
+  document.getElementById("lib-count").textContent = items.length + " / " + ASSETS.length + " tài liệu";
+  mount("lib-list", items.map(fileCardHTML).join("") || '<p style="color:var(--ink-faint);font-size:13px;">Không tìm thấy file nào.</p>');
+}
+
+/* ============================================================
+   ROUTER + PROGRESS + THEME
+   ============================================================ */
+function go(hash){
+  const id = (hash||"#overview").replace("#","");
+  const target = document.getElementById("sec-"+id) ? id : "overview";
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  const sec = document.getElementById("sec-"+target);
+  if(sec) sec.classList.add("active");
+  document.querySelectorAll("#navlist a").forEach(a=> a.classList.toggle("active", a.getAttribute("data-id")===target));
+  window.scrollTo({top:0});
+  document.getElementById("sidebar").classList.remove("open");
+}
+window.addEventListener("hashchange", ()=> go(location.hash));
+
+function getDone(){ try{ return JSON.parse(localStorage.getItem("bcm_done")||"{}"); }catch(e){ return {}; } }
+function setDone(obj){ try{ localStorage.setItem("bcm_done", JSON.stringify(obj)); }catch(e){} }
+function refreshProgress(){
+  const done = getDone();
+  const n = MODULES.filter(m=>done[m]).length;
+  const pct = Math.round(n/MODULES.length*100);
+  document.getElementById("progress-fill").style.width = pct+"%";
+  document.getElementById("progress-pct").textContent = pct+"%";
+  MODULES.forEach(m=>{
+    const navEl = document.querySelector('#navlist a[data-id="'+m+'"]');
+    if(navEl) navEl.classList.toggle("done", !!done[m]);
+    const cb = document.getElementById("done-"+m);
+    if(cb) cb.checked = !!done[m];
+    const rstep = document.querySelector('.rstep[data-goto="'+m+'"]');
+    if(rstep) rstep.classList.toggle("done", !!done[m]);
+  });
+}
+function wireCheckboxes(){
+  MODULES.forEach(m=>{
+    const cb = document.getElementById("done-"+m);
+    if(cb) cb.addEventListener("change", ()=>{
+      const done = getDone(); done[m] = cb.checked; setDone(done); refreshProgress();
+    });
+  });
+}
+function applyTheme(mode){
+  const root = document.documentElement;
+  if(mode==="light"){ root.setAttribute("data-theme","light"); }
+  else if(mode==="dark"){ root.setAttribute("data-theme","dark"); }
+  else { root.removeAttribute("data-theme"); }
+  document.getElementById("theme-label").textContent = mode==="light"?"Sáng":mode==="dark"?"Tối":"Theo hệ thống";
+  try{ localStorage.setItem("bcm_theme", mode); }catch(e){}
+}
+function wireTheme(){
+  let mode = "system";
+  try{ mode = localStorage.getItem("bcm_theme") || "system"; }catch(e){}
+  applyTheme(mode);
+  document.getElementById("theme-toggle").addEventListener("click", ()=>{
+    mode = mode==="system" ? "dark" : mode==="dark" ? "light" : "system";
+    applyTheme(mode);
+  });
+}
+function wireMobile(){
+  document.getElementById("hamburger").addEventListener("click", ()=> document.getElementById("sidebar").classList.toggle("open"));
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  renderRoadmap(); renderFunnel(); renderSkills(); renderFAQ();
+  renderProcess(); renderFrameworks(); renderToolkitFiles();
+  renderMkt4P(); renderBrandFunnel(); renderMarketingFiles();
+  renderCaseTypes(); renderPractice(); renderAptitude(); wireAptTabs(); renderQuizRoot();
+  renderLibPills(); renderLibList();
+  document.getElementById("lib-search").addEventListener("input", renderLibList);
+  wireCheckboxes(); refreshProgress(); wireTheme(); wireMobile();
+  go(location.hash);
+}
+init();
+</script>
+</body>
+</html>
