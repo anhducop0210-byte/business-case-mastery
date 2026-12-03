@@ -336,6 +336,8 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
   <h2>Học Business Case từ con số 0, có lộ trình, có tài liệu thật.</h2>
   <p class="lede">Một trang web thật, dựng từ chính thư viện ôn thi của bạn (Case Mastery series, case thi Harvard 2023–2025, HSBC DEAR TOP16, UVTN, CBS, Kotler…) — hiểu khái niệm → nắm khung tư duy → luyện case thật → luyện Aptitude Test tương tác, chấm điểm ngay.</p>
 
+  <div id="continue-banner"></div>
+
   <div class="stat-row">
     <div class="stat"><div class="n">6</div><div class="l">module học</div></div>
     <div class="stat"><div class="n">48</div><div class="l">tài liệu gắn sẵn</div></div>
@@ -1071,7 +1073,8 @@ function renderLibList(){
 /* ============================================================
    ROUTER + PROGRESS + THEME
    ============================================================ */
-function go(hash){
+const SECTION_LABEL = {overview:"Trang chủ", whatiscase:"1. Business Case là gì", toolkit:"2. Khung tư duy giải case", marketing:"3. Case Marketing chuyên sâu", casetypes:"4. Các dạng case & ngành", practice:"5. Phòng luyện case thật", aptitude:"6. Luyện Aptitude Test", library:"Tủ tài liệu"};
+function go(hash, fromUser){
   const id = (hash||"#overview").replace("#","");
   const target = document.getElementById("sec-"+id) ? id : "overview";
   document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
@@ -1080,8 +1083,24 @@ function go(hash){
   document.querySelectorAll("#navlist a").forEach(a=> a.classList.toggle("active", a.getAttribute("data-id")===target));
   window.scrollTo({top:0});
   document.getElementById("sidebar").classList.remove("open");
+  if(target !== "library"){
+    try{ localStorage.setItem("bcm_last_section", target); }catch(e){}
+  }
+  if(fromUser) renderContinueBanner();
 }
-window.addEventListener("hashchange", ()=> go(location.hash));
+window.addEventListener("hashchange", ()=> go(location.hash, true));
+
+function renderContinueBanner(){
+  const el = document.getElementById("continue-banner");
+  if(!el) return;
+  let last = null;
+  try{ last = localStorage.getItem("bcm_last_section"); }catch(e){}
+  if(!last || last === "overview" || !SECTION_LABEL[last]){ el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="callout" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;">
+    <span><b>Tiếp tục học:</b> lần trước bạn đang ở "${esc(SECTION_LABEL[last])}".</span>
+    <a class="btn" href="#${last}">Vào tiếp →</a>
+  </div>`;
+}
 
 function getDone(){ try{ return JSON.parse(localStorage.getItem("bcm_done")||"{}"); }catch(e){ return {}; } }
 function setDone(obj){ try{ localStorage.setItem("bcm_done", JSON.stringify(obj)); }catch(e){} }
@@ -1141,6 +1160,7 @@ function init(){
   document.getElementById("lib-search").addEventListener("input", renderLibList);
   wireCheckboxes(); refreshProgress(); wireTheme(); wireMobile();
   go(location.hash);
+  renderContinueBanner();
 }
 init();
 </script>
