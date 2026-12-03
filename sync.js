@@ -1,9 +1,9 @@
 /**
  * Client-side Progress Sync Engine (localStorage + Firebase Auth/Firestore Spark Free SDK)
- * - Chưa đăng nhập: lưu và đọc toàn bộ từ localStorage như cũ.
- * - Đăng nhập lần đầu: merge không mất dữ liệu từ localStorage lên Firestore.
- * - Đã đăng nhập: Firestore là nguồn chính, localStorage làm cache + fallback khi mất mạng.
- * - Khi chưa cấu hình Firebase: hỗ trợ Demo Sync cục bộ theo cùng cơ chế để kiểm thử.
+ * Hỗ trợ 3 chế độ minh bạch:
+ * 1. Khách (chưa đăng nhập): lưu 100% ở localStorage.
+ * 2. Đăng nhập Google (Firebase Auth + collection users/{uid}).
+ * 3. Đồng bộ nhẹ bằng Tên + Số điện thoại (collection riêng phone_profiles/{sha256Key} hoặc local store khi chưa cấu hình Firebase).
  */
 (function (global) {
   "use strict";
@@ -12,12 +12,15 @@
     done: "bcm_done",
     quizScores: "bcm_quiz_scores",
     quizHistory: "bcm_quiz_history",
+    caseProgress: "bcm_case_progress",
     lastSection: "bcm_last_section",
     updatedAt: "bcm_updated_at",
     ownerUid: "bcm_owner_uid",
     pendingSync: "bcm_pending_sync",
     demoUsers: "bcm_demo_cloud_users",
-    demoSession: "bcm_demo_session"
+    demoSession: "bcm_demo_session",
+    phoneUsers: "bcm_phone_cloud_store",
+    phoneSession: "bcm_phone_session"
   };
 
   const VALID_SECTIONS = new Set([
@@ -26,15 +29,16 @@
     "marketing",
     "casetypes",
     "practice",
-    "aptitude"
+    "aptitude",
+    "caseinterview"
   ]);
 
   const MAX_HISTORY = 100;
   const FIREBASE_SDK_VER = "10.14.1";
 
   let state = {
-    user: null,          // { uid, displayName, email, photoURL, isDemo }
-    status: "guest",     // "guest" | "syncing" | "synced" | "offline" | "demo"
+    user: null,          // { uid, displayName, email?, phoneMasked?, authType: "google"|"phone"|"demo", isDemo }
+    status: "guest",     // "guest" | "syncing" | "synced" | "offline" | "demo" | "phone"
     lastError: "",
     configured: false,
     sdkReady: false
@@ -74,6 +78,107 @@
   }
   function lsSetJSON(key, obj) {
     lsSet(key, JSON.stringify(obj));
+  }
+
+  /* ---------- OWASP Input Validation & SHA-256 Key Hashing ---------- */
+  function normalizeName(name) {
+    let s = String(name || "");
+    if (typeof s.normalize === "function") s = s.normalize("NFC");
+    s = s.replace(/\s+/g, " ").trim();
+    if (s.length < 2 || s.length > 60) return null;
+    try {
+      if (!/^[\p{L}\p{N}\s'._-]+$/u.test(s)) return null;
+    } catch (e) {
+      if (/[<>{}$\\/;`"]/.test(s)) return null;
+    }
+    return s;
+  }
+
+  function normalizePhone(phone) {
+    let digits = String(phone || "").trim().replace(/[\s.\-()]/g, "");
+    if (digits.indexOf("+84") === 0) {
+      digits = "0" + digits.slice(3);
+    } else if (digits.indexOf("84") === 0 && digits.length >= 11) {
+      digits = "0" + digits.slice(2);
+    }
+    if (!/^0\d{8,10}$/.test(digits)) return null;
+    return digits;
+  }
+
+  function maskPhone(normPhone) {
+    if (!normPhone || normPhone.length < 4) return "***";
+    return "***" + normPhone.slice(-3);
+  }
+
+  function sha256Fallback(asciiStr) {
+    // Chuẩn SHA-256 thuần JS (UTF-8 encoded) cho môi trường không có crypto.subtle
+    const bytes = typeof TextEncoder !== "undefined"
+      ? Array.from(new TextEncoder().encode(asciiStr))
+      : Array.from(unescape(encodeURIComponent(asciiStr))).map(function (c) { return c.charCodeAt(0); });
+
+    const K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000);
+    const lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+    bytes.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+
+    function rrot(x, n) { return (x >>> n) | (x << (32 - n)); }
+    const w = new Array(64);
+    for (let i = 0; i < bytes.length; i += 64) {
+      for (let t = 0; t < 16; t++) {
+        w[t] = ((bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3]) >>> 0;
+      }
+      for (let t = 16; t < 64; t++) {
+        const s0 = rrot(w[t - 15], 7) ^ rrot(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        const s1 = rrot(w[t - 2], 17) ^ rrot(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let t = 0; t < 64; t++) {
+        const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+        const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      H = [
+        (H[0] + a) >>> 0, (H[1] + b) >>> 0, (H[2] + c) >>> 0, (H[3] + d) >>> 0,
+        (H[4] + e) >>> 0, (H[5] + f) >>> 0, (H[6] + g) >>> 0, (H[7] + h) >>> 0
+      ];
+    }
+    return H.map(function (v) { return ("00000000" + v.toString(16)).slice(-8); }).join("");
+  }
+
+  async function sha256Hex(str) {
+    try {
+      if (global.crypto && global.crypto.subtle && typeof TextEncoder !== "undefined") {
+        const buf = await global.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(function (b) {
+          return ("00" + b.toString(16)).slice(-2);
+        }).join("");
+      }
+    } catch (e) {}
+    return sha256Fallback(str);
+  }
+
+  async function computeProfileKey(normName, normPhone) {
+    return sha256Hex("bcm_phone_v1|" + normName.toLowerCase() + "|" + normPhone);
   }
 
   /* ---------- Config & Normalization ---------- */
@@ -147,12 +252,32 @@
     return sorted.length > MAX_HISTORY ? sorted.slice(-MAX_HISTORY) : sorted;
   }
 
+  function normalizeCaseProgress(raw) {
+    const out = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (cid) {
+        const v = raw[cid];
+        if (!v || typeof v !== "object") return;
+        const totalSteps = Math.max(1, Number(v.totalSteps) || 6);
+        const bestScore = Math.min(totalSteps, Math.max(0, Number(v.bestScore) || 0));
+        out[String(cid)] = {
+          bestScore: bestScore,
+          totalSteps: totalSteps,
+          attempts: Math.max(1, Number(v.attempts) || 1),
+          lastCompletedAt: Number(v.lastCompletedAt) || 0
+        };
+      });
+    }
+    return out;
+  }
+
   function normalizeData(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     return {
       done: normalizeDone(src.done),
       quizScores: normalizeScores(src.quizScores),
       quizHistory: normalizeHistory(src.quizHistory),
+      caseProgress: normalizeCaseProgress(src.caseProgress),
       lastSection: sanitizeSection(src.lastSection),
       updatedAt: Number(src.updatedAt) || 0
     };
@@ -163,6 +288,7 @@
       done: lsGetJSON(KEYS.done, {}),
       quizScores: lsGetJSON(KEYS.quizScores, {}),
       quizHistory: lsGetJSON(KEYS.quizHistory, []),
+      caseProgress: lsGetJSON(KEYS.caseProgress, {}),
       lastSection: lsGet(KEYS.lastSection),
       updatedAt: Number(lsGet(KEYS.updatedAt) || 0)
     });
@@ -173,6 +299,7 @@
     lsSetJSON(KEYS.done, clean.done);
     lsSetJSON(KEYS.quizScores, clean.quizScores);
     lsSetJSON(KEYS.quizHistory, clean.quizHistory);
+    lsSetJSON(KEYS.caseProgress, clean.caseProgress);
     if (clean.lastSection) {
       lsSet(KEYS.lastSection, clean.lastSection);
     } else {
@@ -186,6 +313,7 @@
     lsRemove(KEYS.done);
     lsRemove(KEYS.quizScores);
     lsRemove(KEYS.quizHistory);
+    lsRemove(KEYS.caseProgress);
     lsRemove(KEYS.lastSection);
     lsRemove(KEYS.updatedAt);
     lsRemove(KEYS.ownerUid);
@@ -198,16 +326,13 @@
       Object.keys(d.done).length > 0 ||
       Object.keys(d.quizScores).length > 0 ||
       d.quizHistory.length > 0 ||
+      Object.keys(d.caseProgress).length > 0 ||
       Boolean(d.lastSection)
     );
   }
 
   /**
    * Merge tiến độ giữa máy hiện tại (localData) và dữ liệu trên Cloud (remoteData).
-   * - done: hợp (union) tất cả module đã hoàn thành.
-   * - quizScores: lấy điểm cao nhất giữa 2 nguồn cho mỗi đề.
-   * - quizHistory: gộp & loại trùng theo attemptId, giữ tối đa 100 lượt mới nhất.
-   * - lastSection: ưu tiên bản có updatedAt mới hơn (nếu hợp lệ).
    */
   function mergeProgressData(localRaw, remoteRaw) {
     const local = normalizeData(localRaw);
@@ -229,6 +354,22 @@
       remote.quizHistory.concat(local.quizHistory)
     );
 
+    const caseProgress = Object.assign({}, remote.caseProgress);
+    Object.keys(local.caseProgress).forEach(function (cid) {
+      const lc = local.caseProgress[cid];
+      const rc = caseProgress[cid];
+      if (!rc) {
+        caseProgress[cid] = Object.assign({}, lc);
+      } else {
+        caseProgress[cid] = {
+          bestScore: Math.max(lc.bestScore, rc.bestScore),
+          totalSteps: Math.max(lc.totalSteps, rc.totalSteps),
+          attempts: Math.max(lc.attempts, rc.attempts),
+          lastCompletedAt: Math.max(lc.lastCompletedAt, rc.lastCompletedAt)
+        };
+      }
+    });
+
     let lastSection = null;
     if (remote.lastSection && remote.updatedAt >= local.updatedAt) {
       lastSection = remote.lastSection;
@@ -242,6 +383,7 @@
       done: done,
       quizScores: quizScores,
       quizHistory: quizHistory,
+      caseProgress: caseProgress,
       lastSection: lastSection,
       updatedAt: Math.max(Date.now(), local.updatedAt, remote.updatedAt)
     };
@@ -267,7 +409,7 @@
     };
   }
 
-  /* ---------- Firebase Client SDK Loader & Handler ---------- */
+  /* ---------- Firebase Client SDK Loader & Handlers ---------- */
   async function initFirebaseSDK() {
     if (fb) return fb;
     if (fbInitPromise) return fbInitPromise;
@@ -306,7 +448,6 @@
       };
       state.sdkReady = true;
 
-      // Xử lý kết quả redirect (nếu trước đó Safari fallback sang redirect)
       try {
         await fb.getRedirectResult(auth);
       } catch (redirErr) {
@@ -333,14 +474,12 @@
   }
 
   async function handleFirebaseAuthUser(user) {
-    if (unsubSnapshot) {
-      try { unsubSnapshot(); } catch (e) {}
-      unsubSnapshot = null;
-    }
-
     if (!user) {
-      // Nếu không có demo session thì quay về guest
-      if (!lsGetJSON(KEYS.demoSession, null)) {
+      if (!lsGetJSON(KEYS.demoSession, null) && !lsGetJSON(KEYS.phoneSession, null)) {
+        if (unsubSnapshot) {
+          try { unsubSnapshot(); } catch (e) {}
+          unsubSnapshot = null;
+        }
         state.user = null;
         state.status = "guest";
         state.lastError = "";
@@ -349,14 +488,19 @@
       return;
     }
 
-    // Dọn demo session nếu đang có
+    if (unsubSnapshot) {
+      try { unsubSnapshot(); } catch (e) {}
+      unsubSnapshot = null;
+    }
     lsRemove(KEYS.demoSession);
+    lsRemove(KEYS.phoneSession);
 
     state.user = {
       uid: user.uid,
       displayName: user.displayName || user.email || "Tài khoản Google",
       email: user.email || "",
       photoURL: user.photoURL || "",
+      authType: "google",
       isDemo: false
     };
     state.status = "syncing";
@@ -373,7 +517,6 @@
       const remoteData = snap.exists() ? normalizeData(snap.data()) : null;
 
       let finalData;
-      // Merge chỉ khi: (1) lần đầu từ guest có dữ liệu, hoặc (2) chính uid này còn pending offline
       const shouldMergeGuest = !prevOwner && hasMeaningfulData(localBefore);
       const shouldMergePending = prevOwner === user.uid && pending;
 
@@ -387,10 +530,8 @@
           displayName: state.user.displayName
         }), { merge: true });
       } else if (remoteData) {
-        // Các lần sau hoặc thiết bị thứ 2 (hoặc đổi sang account khác): Firestore là nguồn chính
         finalData = remoteData;
       } else {
-        // Tài khoản mới hoàn toàn trên Firestore (và trước đó máy đang giữ dữ liệu của uid khác -> reset sạch)
         finalData = prevOwner && prevOwner !== user.uid
           ? normalizeData({})
           : Object.assign({}, localBefore, { updatedAt: Date.now() });
@@ -408,7 +549,6 @@
       emitAuth();
       emitData();
 
-      // Realtime listener giữa các thiết bị
       unsubSnapshot = fb.onSnapshot(ref, function (docSnap) {
         if (!docSnap.exists()) return;
         if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
@@ -425,7 +565,6 @@
         emitAuth();
       });
     } catch (err) {
-      // Lỗi mạng khi load Firestore -> fallback dùng cache trên máy
       state.status = "offline";
       state.lastError = "Đang dùng dữ liệu lưu tạm trên máy.";
       if (!prevOwner) {
@@ -440,6 +579,48 @@
   async function pushToRemoteNow() {
     if (!state.user) return;
     const payload = readLocalData();
+
+    if (state.user.authType === "phone") {
+      if (!state.configured) {
+        const store = lsGetJSON(KEYS.phoneUsers, {});
+        store[state.user.uid] = {
+          displayName: state.user.displayName,
+          data: payload
+        };
+        lsSetJSON(KEYS.phoneUsers, store);
+        lsSet(KEYS.ownerUid, state.user.uid);
+        lsRemove(KEYS.pendingSync);
+        state.status = "phone";
+        emitAuth();
+        return;
+      }
+      if (!fb || !fb.db) return;
+      if (navigator.onLine === false) {
+        lsSet(KEYS.pendingSync, "1");
+        state.status = "offline";
+        emitAuth();
+        return;
+      }
+      try {
+        state.status = "syncing";
+        emitAuth();
+        const pref = fb.doc(fb.db, "phone_profiles", state.user.uid);
+        await fb.setDoc(pref, Object.assign({}, payload, {
+          displayName: state.user.displayName
+        }), { merge: true });
+        lsSet(KEYS.ownerUid, state.user.uid);
+        lsRemove(KEYS.pendingSync);
+        state.status = "phone";
+        state.lastError = "";
+        emitAuth();
+      } catch (err) {
+        lsSet(KEYS.pendingSync, "1");
+        state.status = "offline";
+        state.lastError = "Mất kết nối — đã lưu tạm trên máy, sẽ tự đồng bộ khi có mạng.";
+        emitAuth();
+      }
+      return;
+    }
 
     if (state.user.isDemo) {
       const users = lsGetJSON(KEYS.demoUsers, {});
@@ -487,7 +668,7 @@
 
   function schedulePush() {
     if (!state.user) return;
-    if (state.user.isDemo) {
+    if (state.user.isDemo || (state.user.authType === "phone" && !state.configured)) {
       pushToRemoteNow();
       return;
     }
@@ -498,7 +679,146 @@
     }, 250);
   }
 
-  /* ---------- Demo Cloud Sync Adapter (when Firebase keys aren't filled yet) ---------- */
+  /* ---------- Phone-Profile Sync (Name + Phone -> SHA-256 key, separate collection) ---------- */
+  async function connectPhoneProfile(profile, skipGuestMerge) {
+    if (unsubSnapshot) {
+      try { unsubSnapshot(); } catch (e) {}
+      unsubSnapshot = null;
+    }
+    lsRemove(KEYS.demoSession);
+    lsSetJSON(KEYS.phoneSession, profile);
+
+    state.user = profile;
+    state.lastError = "";
+
+    const prevOwner = lsGet(KEYS.ownerUid);
+    const pending = lsGet(KEYS.pendingSync) === "1";
+    const localBefore = readLocalData();
+    const shouldMergeGuest = !skipGuestMerge && !prevOwner && hasMeaningfulData(localBefore);
+    const shouldMergePending = prevOwner === profile.uid && pending;
+
+    if (!state.configured) {
+      const store = lsGetJSON(KEYS.phoneUsers, {});
+      const existing = store[profile.uid] || null;
+      let finalData;
+      if (existing && existing.data) {
+        finalData = (shouldMergeGuest || shouldMergePending)
+          ? mergeProgressData(localBefore, existing.data)
+          : normalizeData(existing.data);
+      } else {
+        finalData = (prevOwner && prevOwner !== profile.uid)
+          ? normalizeData({})
+          : Object.assign({}, localBefore, { updatedAt: Date.now() });
+      }
+      store[profile.uid] = { displayName: profile.displayName, data: finalData };
+      lsSetJSON(KEYS.phoneUsers, store);
+      writeLocalCache(finalData);
+      lsSet(KEYS.ownerUid, profile.uid);
+      lsRemove(KEYS.pendingSync);
+      state.status = "phone";
+      emitAuth();
+      emitData();
+      return true;
+    }
+
+    // Firebase configured -> sync against phone_profiles/{sha256Key}
+    state.status = "syncing";
+    emitAuth();
+    const sdk = await initFirebaseSDK();
+    if (!sdk || !sdk.db) {
+      state.status = "offline";
+      state.lastError = "Không kết nối được Firestore — đang dùng dữ liệu tạm trên máy.";
+      emitAuth();
+      return true;
+    }
+
+    const ref = sdk.doc(sdk.db, "phone_profiles", profile.uid);
+    try {
+      const snap = await sdk.getDoc(ref);
+      const remoteData = snap.exists() ? normalizeData(snap.data()) : null;
+      let finalData;
+      if (shouldMergeGuest || shouldMergePending) {
+        finalData = remoteData
+          ? mergeProgressData(localBefore, remoteData)
+          : Object.assign({}, localBefore, { updatedAt: Date.now() });
+        await sdk.setDoc(ref, Object.assign({}, finalData, {
+          displayName: profile.displayName
+        }), { merge: true });
+      } else if (remoteData) {
+        finalData = remoteData;
+      } else {
+        finalData = (prevOwner && prevOwner !== profile.uid)
+          ? normalizeData({})
+          : Object.assign({}, localBefore, { updatedAt: Date.now() });
+        await sdk.setDoc(ref, Object.assign({}, finalData, {
+          displayName: profile.displayName
+        }), { merge: true });
+      }
+
+      writeLocalCache(finalData);
+      lsSet(KEYS.ownerUid, profile.uid);
+      lsRemove(KEYS.pendingSync);
+      state.status = "phone";
+      emitAuth();
+      emitData();
+
+      unsubSnapshot = sdk.onSnapshot(ref, function (docSnap) {
+        if (!docSnap.exists()) return;
+        if (docSnap.metadata && docSnap.metadata.hasPendingWrites) return;
+        const incoming = normalizeData(docSnap.data());
+        const current = readLocalData();
+        if (incoming.updatedAt >= current.updatedAt) {
+          writeLocalCache(incoming);
+          emitData();
+        }
+        state.status = "phone";
+        emitAuth();
+      }, function () {
+        state.status = "offline";
+        emitAuth();
+      });
+    } catch (err) {
+      state.status = "offline";
+      state.lastError = "Không đồng bộ được cloud — đang dùng cache trên máy.";
+      if (!prevOwner) {
+        lsSet(KEYS.ownerUid, profile.uid);
+        lsSet(KEYS.pendingSync, "1");
+      }
+      emitAuth();
+      emitData();
+    }
+    return true;
+  }
+
+  async function signInPhone(name, phone) {
+    const normName = normalizeName(name);
+    const normPhone = normalizePhone(phone);
+    if (!normName || !normPhone) {
+      const msg = "Vui lòng nhập tên hợp lệ (2–60 ký tự) và số điện thoại Việt Nam (9–11 chữ số, bắt đầu bằng 0 hoặc +84).";
+      emitStatusMsg(msg, true);
+      return { ok: false, error: msg };
+    }
+    const profileKey = await computeProfileKey(normName, normPhone);
+    const profile = {
+      uid: profileKey,
+      displayName: normName,
+      phoneMasked: maskPhone(normPhone),
+      authType: "phone",
+      isDemo: !state.configured
+    };
+    await connectPhoneProfile(profile, false);
+    emitStatusMsg("Đã bật đồng bộ cho " + normName + " (" + profile.phoneMasked + ").", false);
+    return { ok: true, profile: profile };
+  }
+
+  function restorePhoneSession() {
+    const sess = lsGetJSON(KEYS.phoneSession, null);
+    if (!sess || !sess.uid || sess.authType !== "phone") return false;
+    connectPhoneProfile(sess, true);
+    return true;
+  }
+
+  /* ---------- Demo Cloud Sync Adapter (fallback kiểm thử) ---------- */
   function hashEmailToUid(email) {
     const s = String(email || "").trim().toLowerCase();
     let h = 5381;
@@ -514,7 +834,7 @@
     if (!sess || !sess.uid) return false;
     const users = lsGetJSON(KEYS.demoUsers, {});
     const record = users[sess.uid];
-    state.user = Object.assign({}, sess, { isDemo: true });
+    state.user = Object.assign({}, sess, { authType: "demo", isDemo: true });
     state.status = "demo";
     state.lastError = "";
     if (record && record.data) {
@@ -544,6 +864,12 @@
       return false;
     }
 
+    if (unsubSnapshot) {
+      try { unsubSnapshot(); } catch (e) {}
+      unsubSnapshot = null;
+    }
+    lsRemove(KEYS.phoneSession);
+
     const uid = hashEmailToUid(cleanEmail);
     const users = lsGetJSON(KEYS.demoUsers, {});
     const existing = users[uid] || null;
@@ -555,6 +881,7 @@
       displayName: cleanName,
       email: cleanEmail,
       photoURL: "",
+      authType: "demo",
       isDemo: true
     };
 
@@ -599,20 +926,20 @@
 
     state.configured = isFirebaseConfigured(global.BCM_FIREBASE_CONFIG);
 
+    const restoredPhone = restorePhoneSession();
     if (state.configured) {
-      // Preload SDK sớm để bấm Đăng nhập gọi signInWithPopup đồng bộ ngay (tránh Safari popup blocker)
       initFirebaseSDK();
-    } else {
+    } else if (!restoredPhone) {
       restoreDemoSession();
     }
 
     global.addEventListener("online", function () {
-      if (state.user && !state.user.isDemo && lsGet(KEYS.pendingSync) === "1") {
+      if (state.user && (!state.user.isDemo || state.configured) && lsGet(KEYS.pendingSync) === "1") {
         pushToRemoteNow();
       }
     });
     global.addEventListener("offline", function () {
-      if (state.user && !state.user.isDemo) {
+      if (state.user && (!state.user.isDemo || state.configured)) {
         state.status = "offline";
         emitAuth();
       }
@@ -622,15 +949,17 @@
   }
 
   function signIn() {
+    // Mở modal cho phép chọn Tên + Số điện thoại hoặc Google Sync
+    callbacks.onOpenConfigModal();
+  }
+
+  function signInGoogle() {
     if (!state.configured) {
-      callbacks.onOpenConfigModal();
+      emitStatusMsg("Chưa cấu hình Firebase — xem hướng dẫn hoặc dùng đồng bộ bằng Tên + SĐT bên trên.", true);
       return;
     }
     if (fb && fb.auth && fb.provider) {
-      // Gọi TRỰC TIẾP trong sự kiện click để giữ user-gesture trên Safari iPad
-      const isStandalonePWA = Boolean(
-        global.navigator && global.navigator.standalone === true
-      );
+      const isStandalonePWA = Boolean(global.navigator && global.navigator.standalone === true);
       if (isStandalonePWA) {
         fb.signInWithRedirect(fb.auth, fb.provider).catch(function (err) {
           emitStatusMsg("Không mở được đăng nhập Google: " + (err && err.message ? err.message : ""), true);
@@ -639,7 +968,7 @@
       }
       fb.signInWithPopup(fb.auth, fb.provider).catch(function (err) {
         if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
-          fb.signInWithRedirect(fb.auth, fb.provider).catch(function (e2) {
+          fb.signInWithRedirect(fb.auth, fb.provider).catch(function () {
             emitStatusMsg("Trình duyệt chặn popup đăng nhập. Hãy cho phép popup hoặc dùng Safari thường.", true);
           });
         } else if (err && err.code !== "auth/popup-closed-by-user") {
@@ -648,8 +977,6 @@
       });
       return;
     }
-
-    // Trường hợp hiếm SDK vẫn đang tải trong tích tắc đầu trang
     emitStatusMsg("Đang kết nối Firebase, vui lòng bấm lại sau 1 giây...", false);
     initFirebaseSDK();
   }
@@ -664,15 +991,16 @@
       unsubSnapshot = null;
     }
 
-    const wasFirebase = state.user && !state.user.isDemo && fb && fb.auth;
+    const wasFirebaseGoogle = state.user && state.user.authType === "google" && fb && fb.auth;
     lsRemove(KEYS.demoSession);
+    lsRemove(KEYS.phoneSession);
     clearAccountLocalCache();
 
     state.user = null;
     state.status = "guest";
     state.lastError = "";
 
-    if (wasFirebase) {
+    if (wasFirebaseGoogle) {
       try { await fb.signOut(fb.auth); } catch (e) {}
     }
 
@@ -714,6 +1042,27 @@
     return clean;
   }
 
+  function getCaseProgress() {
+    return normalizeCaseProgress(lsGetJSON(KEYS.caseProgress, {}));
+  }
+  function recordCaseResult(caseId, score, totalSteps) {
+    const map = getCaseProgress();
+    const key = String(caseId);
+    const prev = map[key];
+    const total = Math.max(1, Number(totalSteps) || 6);
+    const sc = Math.min(total, Math.max(0, Number(score) || 0));
+    map[key] = {
+      bestScore: prev ? Math.max(prev.bestScore, sc) : sc,
+      totalSteps: total,
+      attempts: prev ? (prev.attempts + 1) : 1,
+      lastCompletedAt: Date.now()
+    };
+    lsSetJSON(KEYS.caseProgress, map);
+    lsSet(KEYS.updatedAt, String(Date.now()));
+    schedulePush();
+    return map[key];
+  }
+
   function getLastSection() {
     return sanitizeSection(lsGet(KEYS.lastSection));
   }
@@ -729,6 +1078,8 @@
   global.BCMSync = {
     init: init,
     signIn: signIn,
+    signInGoogle: signInGoogle,
+    signInPhone: signInPhone,
     signOut: signOut,
     signInDemo: signInDemo,
     getState: getStateSnapshot,
@@ -740,9 +1091,14 @@
     setQuizScore: setQuizScore,
     getQuizHistory: getQuizHistory,
     addQuizAttempt: addQuizAttempt,
+    getCaseProgress: getCaseProgress,
+    recordCaseResult: recordCaseResult,
     getLastSection: getLastSection,
     setLastSection: setLastSection,
     mergeProgressData: mergeProgressData,
-    isFirebaseConfigured: isFirebaseConfigured
+    isFirebaseConfigured: isFirebaseConfigured,
+    normalizeName: normalizeName,
+    normalizePhone: normalizePhone,
+    computeProfileKey: computeProfileKey
   };
 })(window);

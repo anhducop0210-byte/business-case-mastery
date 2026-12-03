@@ -518,6 +518,148 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
     break-inside:avoid; page-break-inside:avoid; box-shadow:none !important;
   }
 }
+
+/* ============ AUTH MODAL TABS (Phone + Google) ============ */
+.auth-tabs{display:flex; gap:6px; margin-bottom:14px; border-bottom:1px solid var(--line-soft); padding-bottom:10px;}
+.auth-field{width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:14px;}
+.auth-panel{display:flex; flex-direction:column; gap:10px;}
+
+/* ============ MODULE 7: CASE INTERVIEW BINDER ============ */
+.ci-hub-controls{display:flex; flex-direction:column; gap:12px; margin-bottom:20px;}
+.ci-track-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+@media (max-width:640px){.ci-track-row{grid-template-columns:1fr;}}
+.ci-track-btn{
+  text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 18px; display:flex; flex-direction:column; gap:4px; color:var(--ink-soft); transition:border-color .15s, background .15s;
+}
+.ci-track-btn:hover{border-color:var(--accent);}
+.ci-track-btn.on{background:var(--accent-soft); border-color:var(--accent);}
+.ci-track-btn strong{font-size:15.5px; color:var(--ink); font-weight:800;}
+.ci-track-btn.on strong{color:var(--accent);}
+.ci-track-btn span{font-size:12.5px;}
+.ci-track-kicker{font-family:var(--font-mono); font-size:11px; font-weight:700; letter-spacing:.05em; color:var(--ink-faint);}
+.ci-track-btn.on .ci-track-kicker{color:var(--accent);}
+
+.ci-subbar{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.ci-subtracks,.ci-lang-switch{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+.ci-disabled{opacity:.5; cursor:not-allowed;}
+.ci-count-note,.ci-en-note{font-size:12.5px; color:var(--ink-faint);}
+
+.ci-featured{
+  background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--accent);
+  border-radius:var(--radius); padding:20px 22px; margin-bottom:20px;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap;
+}
+.ci-featured-main{flex:1; min-width:260px;}
+.ci-featured-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+.ci-featured h3{font-size:19px; margin-bottom:6px;}
+.ci-featured p{font-size:13.6px; color:var(--ink-soft); max-width:64ch;}
+.ci-featured-act{display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex:none;}
+@media (max-width:640px){.ci-featured-act{align-items:flex-start; width:100%;}}
+
+.ci-code{font-family:var(--font-mono); font-size:11px; font-weight:700; background:var(--surface-2); border:1px solid var(--line); color:var(--ink); padding:2px 7px; border-radius:6px;}
+.ci-tag{font-size:10.5px; font-weight:800; letter-spacing:.04em; color:var(--accent); background:var(--accent-soft); padding:2px 8px; border-radius:6px;}
+.ci-ind,.ci-diff{font-size:12px; color:var(--ink-faint); font-weight:600;}
+.ci-bilingual{font-size:10.5px; font-weight:800; color:var(--gold); background:var(--gold-soft); padding:2px 7px; border-radius:6px;}
+.ci-score-pill{font-family:var(--font-mono); font-size:11.5px; font-weight:800; color:var(--good); background:var(--surface-2); border:1px solid var(--line); padding:3px 9px; border-radius:99px;}
+
+.ci-ledger{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+.ci-row{
+  display:flex; align-items:center; gap:14px; padding:14px 16px; border-bottom:1px solid var(--line-soft);
+}
+.ci-row:last-child{border-bottom:none;}
+.ci-row-code{width:68px; flex:none; font-size:12px; font-weight:700; color:var(--ink-faint);}
+.ci-row-body{flex:1; min-width:0;}
+.ci-row-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px;}
+.ci-row-top h4{font-size:14.5px;}
+.ci-row-sub{font-size:12.5px; color:var(--ink-soft);}
+.ci-row-act{display:flex; align-items:center; gap:8px; flex:none;}
+@media (max-width:680px){
+  .ci-row{flex-direction:column; align-items:flex-start; gap:8px;}
+  .ci-row-act{width:100%; justify-content:space-between;}
+}
+
+.ci-case-title{font-size:20px; margin-bottom:14px;}
+.ci-rail{display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; padding-top:4px;}
+@media (max-width:740px){.ci-rail{grid-template-columns:repeat(3, 1fr);}}
+.ci-rail-step{
+  display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:8px;
+  border:1px solid var(--line-soft); background:var(--surface-2); font-size:11.5px; font-weight:700; color:var(--ink-faint);
+}
+.ci-rail-step.done{border-color:var(--good); color:var(--good);}
+.ci-rail-step.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+
+.ci-split{display:grid; grid-template-columns:minmax(0, 1.32fr) minmax(300px, 1fr); gap:18px; align-items:start;}
+.ci-split-binder{position:sticky; top:122px; display:flex; flex-direction:column; gap:14px;}
+.ci-split-binder .qr-table th,.ci-split-binder .qr-table td{white-space:normal; font-size:12px; padding:6px 8px; text-align:left;}
+@media (max-width:960px){
+  .ci-split{grid-template-columns:minmax(0, 1fr);}
+  .ci-split-binder{position:static; order:-1;}
+}
+@media (max-width:900px){
+  #case-root{scroll-margin-top:72px;}
+  #case-root .qr-bar{position:static;}
+}
+
+.ci-step-card,.ci-binder-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
+.ci-step-eyebrow{font-family:var(--font-mono); font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin-bottom:8px;}
+.ci-step-prompt{font-size:14.5px; color:var(--ink); line-height:1.6;}
+
+.ci-choices{display:flex; flex-direction:column; gap:8px; margin-top:16px;}
+.ci-choice{
+  display:flex; align-items:flex-start; gap:10px; text-align:left; width:100%;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm);
+  padding:11px 13px; color:var(--ink-soft); font-size:13.6px; line-height:1.5;
+}
+.ci-choice:not(:disabled):hover{border-color:var(--accent); color:var(--ink);}
+.ci-choice.sel{border-color:var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:600;}
+.ci-choice.locked{cursor:default;}
+.ci-choice.correct{border-color:var(--good); background:var(--accent-soft); background:color-mix(in srgb, var(--good) 14%, var(--surface)); color:var(--ink);}
+.ci-choice.wrong{border-color:var(--bad); background:var(--gold-soft); background:color-mix(in srgb, var(--bad) 14%, var(--surface)); color:var(--ink);}
+.ci-choice-let{
+  width:22px; height:22px; border-radius:6px; background:var(--surface); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:800; flex:none; margin-top:1px;
+}
+.ci-choice.sel .ci-choice-let{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.ci-choice.correct .ci-choice-let{background:var(--good); color:#fff; border-color:var(--good);}
+.ci-choice.wrong .ci-choice-let{background:var(--bad); color:#fff; border-color:var(--bad);}
+
+.ci-step-actions{margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;}
+.ci-feedback{margin-top:14px; padding:12px 14px; border-radius:var(--radius-sm); border-left:3px solid var(--good); background:var(--surface-2); font-size:13.4px;}
+.ci-feedback.bad{border-left-color:var(--bad);}
+.ci-fb-head{font-weight:800; font-size:12.5px; margin-bottom:4px; color:var(--good);}
+.ci-feedback.bad .ci-fb-head{color:var(--bad);}
+.ci-unlocked-wrap{margin-top:14px;}
+.ci-unlocked-tag{font-size:11.5px; font-weight:800; color:var(--accent); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px;}
+
+.ci-binder-head{display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--line-soft); margin-bottom:12px; font-size:13.5px;}
+.ci-brief-box p{font-size:13.2px; color:var(--ink-soft); line-height:1.58;}
+.ci-mini-label{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); margin-bottom:4px;}
+.ci-empty-exhibit{margin-top:12px; padding:10px 12px; border:1px dashed var(--line); border-radius:var(--radius-sm); font-size:12.4px; color:var(--ink-faint);}
+.ci-exhibits-stack{margin-top:12px; display:flex; flex-direction:column; gap:12px;}
+.ci-exhibit-card{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); padding:12px;}
+.ci-exhibit-title{font-size:13px; font-weight:800; margin-bottom:8px; color:var(--ink);}
+.ci-exhibit-unit{font-weight:600; color:var(--ink-faint); font-size:12px;}
+.ci-exhibit-note{font-size:11.8px; color:var(--ink-faint); margin-top:6px;}
+
+.ci-debrief-block{margin-bottom:18px;}
+.ci-rec-lead{font-size:15px; font-weight:700; color:var(--ink); line-height:1.55;}
+.ci-ul{margin:4px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-soft);}
+.ci-ul li{margin-bottom:5px;}
+.ci-intent{
+  background:var(--gold-soft); border:1px solid var(--line); border-left:4px solid var(--gold);
+  border-radius:var(--radius); padding:18px 20px; margin-bottom:18px;
+}
+.ci-intent-head{font-size:15.5px; font-weight:800; color:var(--gold); margin-bottom:12px;}
+.ci-intent-grid{display:grid; grid-template-columns:1fr; gap:12px;}
+.ci-intent-grid p{font-size:13.5px; color:var(--ink); line-height:1.58;}
+
+.ci-log-item{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); margin-bottom:8px; overflow:hidden;}
+.ci-log-item summary{
+  display:flex; align-items:center; gap:10px; padding:11px 14px; cursor:pointer; font-size:13.2px; font-weight:700; list-style:none;
+}
+.ci-log-item summary span:nth-child(2){flex:1;}
+.ci-log-body{padding:0 14px 12px; font-size:13px; border-top:1px dashed var(--line); padding-top:10px;}
 </style>
 </head>
 <body>
@@ -549,6 +691,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
       <a href="#casetypes" data-id="casetypes"><span class="num">4</span>Các dạng case &amp; ngành</a>
       <a href="#practice" data-id="practice"><span class="num">5</span>Phòng luyện case thật</a>
       <a href="#aptitude" data-id="aptitude"><span class="num">6</span>Luyện Aptitude Test</a>
+      <a href="#caseinterview" data-id="caseinterview"><span class="num">7</span>Case Interview Thực Chiến</a>
       <div class="navgap"></div>
       <a href="#library" data-id="library"><span class="num">⌕</span>Tủ tài liệu (48 file)</a>
     </nav>
@@ -576,7 +719,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
   <div id="continue-banner"></div>
 
   <div class="stat-row">
-    <div class="stat"><div class="n">6</div><div class="l">module học</div></div>
+    <div class="stat"><div class="n">7</div><div class="l">module học</div></div>
     <div class="stat"><div class="n">48</div><div class="l">tài liệu gắn sẵn</div></div>
     <div class="stat"><div class="n">14</div><div class="l">case thật có đáp án</div></div>
     <div class="stat"><div class="n">8</div><div class="l">đề Aptitude + Mock Exam</div></div>
@@ -812,6 +955,15 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
   <div class="check-row"><input type="checkbox" id="done-aptitude"><label for="done-aptitude">Tôi đã luyện thử ít nhất 1 đề Aptitude Test</label></div>
 </section>
 
+<!-- ================= 7. CASE INTERVIEW ================= -->
+<section class="section" id="sec-caseinterview">
+  <div class="eyebrow"><span class="dash"></span>MODULE 7</div>
+  <h2>Case Interview Thực Chiến</h2>
+  <p class="lede">Mô phỏng phỏng vấn case chuẩn McKinsey / Bain / BCG và Finance Case thực tế: đi trọn 6 bước từ làm rõ mục tiêu, mở khóa dữ liệu đúng trọng tâm, tính toán bằng số thật tới khuyến nghị &amp; giải mã ý đồ ra đề.</p>
+  <div id="case-root"></div>
+  <div class="check-row"><input type="checkbox" id="done-caseinterview"><label for="done-caseinterview">Tôi đã luyện hoàn chỉnh ít nhất 1 Case Interview 6 bước</label></div>
+</section>
+
 <!-- ================= LIBRARY ================= -->
 <section class="section" id="sec-library">
   <div class="eyebrow"><span class="dash"></span>TỦ TÀI LIỆU</div>
@@ -833,27 +985,49 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
   </div>
 </div>
 
-<!-- AUTH / FIREBASE SETUP MODAL -->
+<!-- AUTH / SYNC MODAL -->
 <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
   <div class="auth-dialog">
     <div class="auth-dialog-head">
-      <h3 id="auth-modal-title">☁️ Đồng bộ tiến độ đa thiết bị</h3>
+      <h3 id="auth-modal-title">Đồng bộ tiến độ đa thiết bị</h3>
       <button class="auth-close" id="auth-modal-close" aria-label="Đóng">✕</button>
     </div>
-    <p style="font-size:13.2px;color:var(--ink-soft);">Trang dùng <b>Firebase Authentication (Google)</b> + <b>Cloud Firestore</b> gói <b>Spark miễn phí</b> (chỉ client SDK, không cần backend hay Cloud Functions).</p>
-    <ol class="auth-steps">
-      <li>Tạo project miễn phí tại Firebase Console, bật <b>Authentication → Google</b> &amp; <b>Firestore Database</b>.</li>
-      <li>Dán nội dung file <code>firestore.rules</code> vào tab <b>Rules</b> của Firestore để bảo vệ dữ liệu theo từng tài khoản.</li>
-      <li>Dán <code>firebaseConfig</code> vào file <code>firebase-config.js</code> rồi tải lại trang. Xem chi tiết trong <code>README.md</code>.</li>
-    </ol>
-    <div id="auth-modal-msg" style="font-size:12.5px;color:var(--accent);min-height:18px;"></div>
-    <div class="demo-box">
-      <h4>🧪 Dùng thử đồng bộ giả lập (Demo cục bộ)</h4>
-      <p style="font-size:12.2px;color:var(--ink-soft);">Chưa cần tạo project Firebase vẫn có thể tạo tài khoản thử trên trình duyệt này để kiểm tra cơ chế merge &amp; tách tài khoản:</p>
-      <input id="demo-name" type="text" placeholder="Tên hiển thị (vd: Anh Đức)" maxlength="40">
-      <input id="demo-email" type="email" placeholder="Email (vd: ban@gmail.com)" maxlength="80">
-      <div class="demo-err" id="demo-err"></div>
-      <button class="btn" id="demo-submit" type="button" style="align-self:flex-start;">Tạo / Đăng nhập tài khoản demo</button>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="pill-btn on" data-authtab="phone">Tên + Số điện thoại</button>
+      <button type="button" class="pill-btn" data-authtab="google">Google / Firebase</button>
+    </div>
+
+    <div class="auth-panel" id="auth-panel-phone">
+      <div class="callout gold" style="font-size:12.6px;padding:11px 13px;">
+        <b>Lưu ý:</b> Đây không phải đăng nhập bảo mật — chỉ dùng để đồng bộ tiến độ cá nhân, đừng dùng số điện thoại của người khác.
+      </div>
+      <p style="font-size:12.8px;color:var(--ink-soft);">Không cần mật khẩu hay OTP. Hệ thống băm mã định danh cục bộ trước khi đồng bộ tiến độ (tách biệt hoàn toàn khỏi tài khoản Google).</p>
+      <input id="phone-name" class="auth-field" type="text" placeholder="Họ và tên (vd: Nguyễn Anh Đức)" maxlength="60" autocomplete="name">
+      <input id="phone-number" class="auth-field" type="tel" placeholder="Số điện thoại (vd: 0912345678)" maxlength="16" autocomplete="tel">
+      <div class="demo-err" id="phone-err"></div>
+      <button class="btn" id="phone-submit" type="button" style="align-self:flex-start;">Đồng bộ bằng Tên + SĐT →</button>
+    </div>
+
+    <div class="auth-panel" id="auth-panel-google" style="display:none;">
+      <p style="font-size:13px;color:var(--ink-soft);">Dùng <b>Firebase Authentication (Google)</b> + <b>Cloud Firestore</b> gói <b>Spark miễn phí</b> (chỉ client SDK, không cần backend).</p>
+      <div id="google-ready-box" style="display:none;margin:4px 0 8px;">
+        <button class="btn" id="google-signin-btn" type="button">Đăng nhập bằng Google →</button>
+      </div>
+      <ol class="auth-steps" id="google-setup-steps">
+        <li>Tạo project miễn phí tại Firebase Console, bật <b>Authentication → Google</b> &amp; <b>Firestore Database</b>.</li>
+        <li>Dán nội dung file <code>firestore.rules</code> vào tab <b>Rules</b> của Firestore để bảo vệ dữ liệu theo từng tài khoản.</li>
+        <li>Dán <code>firebaseConfig</code> vào file <code>firebase-config.js</code> rồi tải lại trang. Xem chi tiết trong <code>README.md</code>.</li>
+      </ol>
+      <div id="auth-modal-msg" style="font-size:12.5px;color:var(--accent);min-height:18px;"></div>
+      <div class="demo-box" id="demo-fallback-box">
+        <h4>Dùng thử đồng bộ giả lập (Demo cục bộ)</h4>
+        <p style="font-size:12.2px;color:var(--ink-soft);">Chưa cần tạo project Firebase vẫn có thể tạo tài khoản thử trên trình duyệt này để kiểm tra cơ chế merge &amp; tách tài khoản:</p>
+        <input id="demo-name" type="text" placeholder="Tên hiển thị (vd: Anh Đức)" maxlength="40">
+        <input id="demo-email" type="email" placeholder="Email (vd: ban@gmail.com)" maxlength="80">
+        <div class="demo-err" id="demo-err"></div>
+        <button class="btn ghost" id="demo-submit" type="button" style="align-self:flex-start;">Tạo / Đăng nhập tài khoản demo</button>
+      </div>
     </div>
   </div>
 </div>
@@ -861,6 +1035,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
 <script src="aptitude.js"></script>
+<script src="case-interview.js"></script>
 <script>
 /* ============================================================
    DATA
@@ -918,7 +1093,7 @@ const ASSETS = [
 const CATS = {framework:"Khung giải case",industry:"Playbook ngành",marketing:"Marketing",book:"Sách case",practice:"Case thật",template:"Template",aptitude:"Aptitude Test"};
 const A = id => ASSETS.find(a=>a.id===id);
 
-const MODULES = ["whatiscase","toolkit","marketing","casetypes","practice","aptitude"];
+const MODULES = ["whatiscase","toolkit","marketing","casetypes","practice","aptitude","caseinterview"];
 
 const ROADMAP = [
  {k:"whatiscase",n:"1",t:"Hiểu Business Case là gì",d:"Khái niệm, lộ trình tuyển dụng MT, chân dung ứng viên."},
@@ -927,6 +1102,7 @@ const ROADMAP = [
  {k:"casetypes",n:"4",t:"Phân loại dạng case & ngành",d:"Profitability, Launching, M&A, Brand Comm... + playbook theo ngành."},
  {k:"practice",n:"5",t:"Luyện case thật có đáp án",d:"Harvard, HSBC, UVTN, CBS — làm trước, đối chiếu sau."},
  {k:"aptitude",n:"6",t:"Luyện Aptitude Test",d:"Numerical, Verbal, Logic — luyện tốc độ cho vòng 2."},
+ {k:"caseinterview",n:"7",t:"Case Interview Thực Chiến",d:"Mô phỏng McKinsey / Bain / BCG & Finance Case 6 bước kèm giải mã ý đồ ra đề."},
 ];
 
 const MT_FUNNEL = [
@@ -1651,7 +1827,7 @@ function renderLibList(){
 /* ============================================================
    ROUTER + PROGRESS + THEME
    ============================================================ */
-const SECTION_LABEL = {overview:"Trang chủ", whatiscase:"1. Business Case là gì", toolkit:"2. Khung tư duy giải case", marketing:"3. Case Marketing chuyên sâu", casetypes:"4. Các dạng case & ngành", practice:"5. Phòng luyện case thật", aptitude:"6. Luyện Aptitude Test", library:"Tủ tài liệu"};
+const SECTION_LABEL = {overview:"Trang chủ", whatiscase:"1. Business Case là gì", toolkit:"2. Khung tư duy giải case", marketing:"3. Case Marketing chuyên sâu", casetypes:"4. Các dạng case & ngành", practice:"5. Phòng luyện case thật", aptitude:"6. Luyện Aptitude Test", caseinterview:"7. Case Interview Thực Chiến", library:"Tủ tài liệu"};
 function closeSidebar(){
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("sidebar-backdrop").classList.remove("open");
@@ -1766,10 +1942,11 @@ function renderAuthUI(authState){
   }
   const u = st.user;
   const statusMap = {
-    syncing: {text:"⏳ Đang đồng bộ...", cls:""},
-    synced:  {text:"✓ Đã đồng bộ cloud", cls:"ok"},
-    offline: {text:"⚠ Offline — lưu tạm trên máy", cls:"warn"},
-    demo:    {text:"🧪 Demo cục bộ · Đã đồng bộ", cls:"ok"}
+    syncing: {text:"Đang đồng bộ...", cls:""},
+    synced:  {text:"✓ Đã đồng bộ Google", cls:"ok"},
+    phone:   {text:"✓ Đồng bộ " + (u.phoneMasked || "SĐT"), cls:"ok"},
+    offline: {text:"Offline — lưu tạm trên máy", cls:"warn"},
+    demo:    {text:"Demo cục bộ · Đã đồng bộ", cls:"ok"}
   };
   const sm = statusMap[st.status] || {text:"✓ Đã đồng bộ", cls:"ok"};
   const avatarHTML = u.photoURL
@@ -1779,7 +1956,7 @@ function renderAuthUI(authState){
     <div class="auth-user">
       ${avatarHTML}
       <div class="auth-meta">
-        <div class="auth-name" title="${esc(u.email || u.displayName)}">${esc(u.displayName)}</div>
+        <div class="auth-name" title="${esc(u.email || u.phoneMasked || u.displayName)}">${esc(u.displayName)}</div>
         <div class="auth-status ${sm.cls}">${esc(sm.text)}</div>
       </div>
     </div>
@@ -1787,11 +1964,21 @@ function renderAuthUI(authState){
   </div>`;
   document.getElementById("auth-logout-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signOut(); });
 }
+function switchAuthTab(tab){
+  document.querySelectorAll("[data-authtab]").forEach(b=> b.classList.toggle("on", b.getAttribute("data-authtab")===tab));
+  document.getElementById("auth-panel-phone").style.display = tab==="phone" ? "" : "none";
+  document.getElementById("auth-panel-google").style.display = tab==="google" ? "" : "none";
+}
 function openAuthModal(){
   const modal = document.getElementById("auth-modal");
   if(!modal) return;
   document.getElementById("demo-err").textContent = "";
+  document.getElementById("phone-err").textContent = "";
   document.getElementById("auth-modal-msg").textContent = "";
+  const cfgReady = window.BCMSync ? BCMSync.getState().configured : false;
+  document.getElementById("google-ready-box").style.display = cfgReady ? "" : "none";
+  document.getElementById("google-setup-steps").style.display = cfgReady ? "none" : "";
+  switchAuthTab("phone");
   modal.classList.add("open");
 }
 function closeAuthModal(){
@@ -1803,6 +1990,23 @@ function wireAuthModal(){
   document.getElementById("auth-modal-close").addEventListener("click", closeAuthModal);
   modal.addEventListener("click", e=>{ if(e.target === modal) closeAuthModal(); });
   document.addEventListener("keydown", e=>{ if(e.key === "Escape" && modal.classList.contains("open")) closeAuthModal(); });
+  document.querySelectorAll("[data-authtab]").forEach(b=> b.addEventListener("click", ()=>{
+    switchAuthTab(b.getAttribute("data-authtab"));
+  }));
+  document.getElementById("phone-submit").addEventListener("click", async ()=>{
+    if(!window.BCMSync) return;
+    const name = document.getElementById("phone-name").value;
+    const phone = document.getElementById("phone-number").value;
+    const res = await BCMSync.signInPhone(name, phone);
+    if(res && res.ok){
+      closeAuthModal();
+    } else {
+      document.getElementById("phone-err").textContent = (res && res.error) || "Thông tin chưa hợp lệ.";
+    }
+  });
+  document.getElementById("google-signin-btn").addEventListener("click", ()=>{
+    if(window.BCMSync) BCMSync.signInGoogle();
+  });
   document.getElementById("demo-submit").addEventListener("click", ()=>{
     const name = document.getElementById("demo-name").value;
     const email = document.getElementById("demo-email").value;
@@ -1824,6 +2028,7 @@ function init(){
         refreshProgress();
         renderContinueBanner();
         if(!quizActive) renderQuizRoot();
+        if(window.BCMCaseInterview) BCMCaseInterview.refresh();
       },
       onStatusMessage: function(msg, isError){
         const errEl = document.getElementById("demo-err");
@@ -1842,6 +2047,7 @@ function init(){
   renderProcess(); renderFrameworks(); renderToolkitFiles();
   renderMkt4P(); renderBrandFunnel(); renderMarketingFiles();
   renderCaseTypes(); renderPractice(); renderAptitude(); wireAptTabs(); renderQuizRoot();
+  if(window.BCMCaseInterview) BCMCaseInterview.mount("case-root");
   renderLibPills(); renderLibList();
   document.getElementById("lib-search").addEventListener("input", renderLibList);
   wireCheckboxes(); refreshProgress(); renderAuthUI(); wireTheme(); wireMobile();
