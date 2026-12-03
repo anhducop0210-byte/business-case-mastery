@@ -1083,7 +1083,7 @@ function go(hash, fromUser){
   document.querySelectorAll("#navlist a").forEach(a=> a.classList.toggle("active", a.getAttribute("data-id")===target));
   window.scrollTo({top:0});
   document.getElementById("sidebar").classList.remove("open");
-  if(target !== "library"){
+  if(target !== "library" && target !== "overview"){
     try{ localStorage.setItem("bcm_last_section", target); }catch(e){}
   }
   if(fromUser) renderContinueBanner();
