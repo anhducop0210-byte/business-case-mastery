@@ -4099,3 +4099,931 @@ window.CASE_INTERVIEWS.push(
     }
   }
 );
+
+window.CASE_INTERVIEWS.push(
+  {
+    id: "gen-07",
+    code: "GEN-07",
+    track: "general",
+    subtrack: "general",
+    industry: "Y tế / Chuỗi Nha khoa",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "SmileCare — Mở rộng từ 8 lên 20 phòng khám nhưng lợi nhuận/cơ sở giảm 45%",
+    hook: "Doanh thu toàn chuỗi tăng vọt sau khi mở thêm 12 chi nhánh, nhưng lợi nhuận bình quân mỗi phòng khám rơi từ 2.40 tỷ xuống 1.32 tỷ/năm.",
+    prompt: "Chuỗi nha khoa SmileCare vừa mở rộng nhanh trong 12 tháng từ 8 lên 20 phòng khám. Tổng lợi nhuận tăng nhẹ nhưng lợi nhuận bình quân mỗi phòng khám lại sụt đúng -45%, từ 2.40 tỷ xuống 1.32 tỷ VND/cơ sở/năm. Chủ chuỗi lo ngại bác sĩ mới tay nghề yếu hoặc thị trường đã bão hòa. Hãy chẩn đoán nguyên nhân gốc và đề xuất giải pháp.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Phân rã lợi nhuận 20 phòng khám Năm N (Same-store vs Mới mở)",
+        headers: ["Nhóm phòng khám", "Số lượng", "Công suất ghế BQ", "Lợi nhuận / cơ sở & Tổng"],
+        rows: [
+          ["Trưởng thành đứng độc lập (>3 km)", "5 cơ sở", "78%", "2.40 tỷ/cơ sở -> 12.0 tỷ"],
+          ["Trưởng thành bị trùng vùng phủ (<2 km)", "3 cơ sở", "62%", "1.60 tỷ/cơ sở -> 4.8 tỷ"],
+          ["Mới mở dưới 12 tháng (Cohort mới)", "12 cơ sở", "42%", "0.80 tỷ/cơ sở -> 9.6 tỷ"],
+          ["Tổng cộng / Bình quân toàn chuỗi", "20 cơ sở", "54%", "1.32 tỷ/cơ sở -> 26.4 tỷ"]
+        ],
+        note: "Năm N-1 chỉ có 8 cơ sở trưởng thành (đều đạt 2.40 tỷ/cơ sở -> 19.2 tỷ). Năm N có 3 cơ sở cũ bị mở điểm mới quá gần (<2 km) gây ăn mòn 20% lượng khách."
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Thay đổi chính sách hoa hồng bác sĩ & Biên gộp theo dịch vụ",
+        headers: ["Nhóm dịch vụ", "Giá vốn vật tư / labo", "Biên gộp (GM%)", "Thù lao bác sĩ mới (25% Doanh thu)"],
+        rows: [
+          ["Implant & Niềng khay trong suốt", "55% doanh thu", "45% doanh thu", "25% DT (= 55.6% của Gross Profit!)"],
+          ["Điều trị tổng quát / Tẩy trắng / Bọc sứ phổ thông", "15% doanh thu", "85% doanh thu", "25% DT (= 29.4% của Gross Profit!)"]
+        ],
+        note: "Trước đây SmileCare trả bác sĩ 35% trên Lợi nhuận gộp (sau trừ labo/vật tư). Từ đầu Năm N chuyển sang trả 25% trên Doanh thu khiến bác sĩ dồn đẩy các ca Implant/khay trong vốn tốn 55% tiền vật tư."
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify nào giúp bạn tách bạch giữa sự đi xuống của từng phòng khám cũ và hiệu ứng pha loãng khi mở rộng?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Đề nghị tách riêng kết quả của 8 phòng khám cũ (same-store) với 12 phòng khám mới dưới 12 tháng tuổi, và xác nhận mục tiêu là phục hồi lợi nhuận/phòng khám hay tiếp tục mở mới.",
+            isCorrect: true,
+            feedback: "Chuẩn mực chuỗi bán lẻ/y tế! Luôn phải tách 'Same-store performance' khỏi 'New-store ramp-up dilution' trước khi kết luận chuỗi cũ đang yếu đi."
+          },
+          {
+            label: "Hỏi thương hiệu ghế nha khoa nhập từ Hàn Quốc hay châu Âu.",
+            isCorrect: false,
+            feedback: "Nhãn hiệu ghế không giải thích vì sao bình quân lợi nhuận/cơ sở rơi 45%."
+          },
+          {
+            label: "Hỏi thời gian chờ trung bình ngoài quầy lễ tân là bao nhiêu phút.",
+            isCorrect: false,
+            feedback: "Quá chi tiết vận hành trước khi kiểm tra phân bổ cohort."
+          },
+          {
+            label: "Hỏi số lượng biển quảng cáo ngoài trời quanh quận Hoàn Kiếm.",
+            isCorrect: false,
+            feedback: "Chưa chạm vào cấu trúc phòng khám cũ vs mới."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung cấu trúc MECE cho bài toán chuỗi dịch vụ mở rộng nhanh bị tụt lợi nhuận bình quân?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Lập danh sách 10 lý do có thể khiến khách ngại đi khám răng.",
+            isCorrect: false,
+            feedback: "Thiếu định lượng và không cô lập được ảnh hưởng từ mở rộng."
+          },
+          {
+            label: "Phân tích 3 lớp: (1) Hiệu ứng pha loãng Cohort mới (công suất ghế thấp dưới điểm hòa vốn định phí); (2) Ăn mòn vùng khách (Cannibalization giữa cơ sở cũ & mới <2 km); (3) Kinh tế từng cơ sở (Service Mix & Cơ chế khuyến khích bác sĩ).",
+            isCorrect: true,
+            feedback: "Khung cực kỳ sắc bén: giải thích trọn vẹn cả yếu tố pha loãng danh mục lẫn sụt biên gộp bên trong từng cơ sở."
+          },
+          {
+            label: "Chỉ tính tiền thuê mặt bằng chia cho số phòng khám.",
+            isCorrect: false,
+            feedback: "Bỏ qua công suất ghế, ăn mòn địa bàn và cấu trúc hoa hồng bác sĩ."
+          },
+          {
+            label: "So sánh lương y tá với bệnh viện công.",
+            isCorrect: false,
+            feedback: "Không giải thích mức sụt giảm -45%."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bộ dữ liệu nào giúp bạn bóc tách ngay cả 3 lớp nguyên nhân trên?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin ảnh chụp mặt tiền của 12 phòng khám mới mở.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không giúp tính được hiệu suất hay biên lợi nhuận."
+          },
+          {
+            label: "Xin phân rã lợi nhuận & công suất ghế của 20 phòng khám theo nhóm tuổi/khoảng cách (độc lập vs bị trùng vùng phủ vs mới mở), kèm thay đổi chính sách hoa hồng bác sĩ theo cơ cấu dịch vụ.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 phơi bày đầy đủ bức tranh phía sau con số -45%."
+          },
+          {
+            label: "Xin danh sách nhà cung cấp kem đánh răng tại quầy.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Doanh thu bán lẻ kem đánh răng chiếm tỷ trọng không đáng kể."
+          },
+          {
+            label: "Xin giờ mở cửa cuối tuần của phòng khám thứ 15.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phản ánh vấn đề toàn chuỗi."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, phân tích định lượng nào giải thích chính xác mức giảm -45% (từ 2.40 tỷ xuống 1.32 tỷ)?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "Lợi nhuận / cơ sở (Tỷ VND/năm) theo nhóm Cohort",
+          unit: "tỷ VND",
+          labels: ["Độc lập (5 CS)", "Bị ăn mòn (3 CS)", "Mới mở (12 CS)", "Bình quân 20 CS"],
+          series: [
+            { name: "LN/cơ sở (Tỷ VND)", data: [2.4, 1.6, 0.8, 1.32] }
+          ]
+        },
+        choices: [
+          {
+            label: "Thị trường nha khoa đã bão hòa nên cả 8 cơ sở cũ đều tụt còn 1.32 tỷ/cơ sở.",
+            isCorrect: false,
+            feedback: "Sai: 5 cơ sở cũ đứng độc lập (>3 km) vẫn lãi nguyên 2.40 tỷ/năm với công suất ghế 78%!"
+          },
+          {
+            label: "Không phải thị trường bão hòa (5 cơ sở độc lập vẫn đạt 2.40 tỷ). Mức rơi -45% là tổng hòa 3 lỗi: (1) 12 cơ sở mới đạt công suất ghế chỉ 42% nên lãi 0.80 tỷ; (2) 3 cơ sở cũ bị mở chèn <2 km kéo lãi xuống 1.60 tỷ; (3) Đổi hoa hồng sang 25% Doanh thu (chiếm 55.6% GP ở ca Implant/Khay) khiến bác sĩ đẩy dịch vụ vật tư cao biên gộp thấp (45%) thay vì tổng quát (85%).",
+            isCorrect: true,
+            feedback: "Chính xác tuyệt đối! Bạn phát hiện cả hiệu ứng thống kê (cohort dilution + cannibalization) lẫn bẫy incentive ẩn (25% Revenue > 55% GP)."
+          },
+          {
+            label: "Nên giảm giá niêm yết Implant xuống 50% để tăng công suất ghế lên 90%.",
+            isCorrect: false,
+            feedback: "Implant vốn đã có chi phí vật tư/labo tới 55%; giảm giá 50% biến mọi ca làm ra thành lỗ nặng."
+          },
+          {
+            label: "Chỉ cần sa thải bớt 1/2 bác sĩ ở 5 phòng khám độc lập để chia sang phòng khám mới.",
+            isCorrect: false,
+            feedback: "5 phòng khám độc lập đang kín lịch (78%) và đóng góp gần nửa lợi nhuận chuỗi (12.0/26.4 tỷ)."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis đắt giá giúp chủ chuỗi nhìn đúng thực trạng thay vì lo lắng cảm tính?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Mô hình lõi của SmileCare vẫn rất khỏe (5 điểm độc lập vẫn đạt 2.40 tỷ/năm), vấn đề nằm ở mở rộng thiếu kỷ luật khoảng cách (<2 km) gây loãng công suất ghế (42%) và cơ chế hoa hồng theo Doanh thu khuyến khích bác sĩ bán ca biên thấp.",
+            isCorrect: true,
+            feedback: "Rõ ràng, có cấu trúc và trút bỏ hiểu lầm 'bão hòa' hoặc 'tay nghề bác sĩ xuống cấp'."
+          },
+          {
+            label: "Phải đóng cửa ngay cả 12 phòng khám mới trong tháng này.",
+            isCorrect: false,
+            feedback: "12 cơ sở mới vẫn tạo lãi +9.6 tỷ dương chứ không lỗ vận hành; chỉ cần thời gian & kênh khách B2B để kéo công suất từ 42% lên >=70%."
+          },
+          {
+            label: "Chuyển chuỗi sang mô hình làm đẹp spa để bù lợi nhuận.",
+            isCorrect: false,
+            feedback: "Phân tán thương hiệu y khoa nha khoa cốt lõi."
+          },
+          {
+            label: "Tăng lương cứng bác sĩ gấp đôi và bỏ hoàn toàn hoa hồng.",
+            isCorrect: false,
+            feedback: "Chuyển sang định phí cứng cao sẽ làm điểm hòa vốn ở 12 cơ sở công suất 42% nặng nề hơn nữa."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Kế hoạch hành động 12 tháng khôi phục lợi nhuận/cơ sở cho SmileCare?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Tiếp tục mở thêm 10 cơ sở mới nữa ở các khu vực trung tâm để lấy quy mô thương hiệu.",
+            isCorrect: false,
+            feedback: "Nhân rộng ăn mòn địa bàn và kéo công suất bình quân xuống thấp hơn nữa."
+          },
+          {
+            label: "(1) Tạm dừng mở mới 12 tháng để dồn khách B2B (gói khám răng doanh nghiệp/bảo hiểm) đẩy công suất ghế 12 cơ sở mới từ 42% lên >=70%, đồng thời chia sẻ lịch bác sĩ xoay tua giữa các điểm gần nhau; (2) Ban hành quy tắc khoảng cách mở điểm >= 3 km; (3) Sửa ngay hoa hồng bác sĩ quay về % trên Lợi nhuận gộp (sau trừ labo/vật tư) kèm thưởng tỷ lệ tái khám định kỳ.",
+            isCorrect: true,
+            feedback: "Hoàn hảo! Chữa đúng cả 3 căn bệnh: công suất cohort mới, ăn mòn địa bàn và lệch chuẩn hoa hồng."
+          },
+          {
+            label: "Giữ nguyên hoa hồng 25% Doanh thu nhưng cắt 50% chi phí vật tư bằng hàng không rõ nguồn gốc.",
+            isCorrect: false,
+            feedback: "Rủi ro tai biến y khoa và sụp đổ uy tín thương hiệu."
+          },
+          {
+            label: "Bắt buộc 3 cơ sở bị ăn mòn phải tự tăng giá dịch vụ thêm 40%.",
+            isCorrect: false,
+            feedback: "Tăng giá riêng 3 điểm có cạnh tranh sát vách chỉ đuổi hết khách sang điểm lân cận."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Tạm dừng mở mới 12 tháng, lấp công suất 12 cơ sở mới từ 42% -> 70%+ qua gói khám B2B & xoay tua bác sĩ, khóa luật khoảng cách >=3 km và chuyển hoa hồng bác sĩ về % trên Gross Profit sau vật tư.",
+      reasoning: [
+        "5 cơ sở trưởng thành đứng độc lập vẫn đạt 2.40 tỷ lợi nhuận/năm (78% công suất ghế) -> mô hình gốc không hề suy yếu.",
+        "Mức sụt -45% bình quân (2.40B -> 1.32B) bị gây ra bởi 12 điểm mới còn ở pha ramp-up 42% (0.80B/CS), 3 điểm cũ bị mở đè vùng phủ <2 km (1.60B/CS) và cơ chế hoa hồng 25% doanh thu.",
+        "Trả hoa hồng trên Doanh thu khiến chi phí thù lao chiếm tới 55.6% Gross Profit ở ca vật tư đắt (Implant/Khay), triệt tiêu biên lợi nhuận của chuỗi."
+      ],
+      risks: [
+        "Bác sĩ phản ứng khi đổi lại công thức hoa hồng về % Gross Profit: tính bảng quy đổi đảm bảo bác sĩ làm tốt ca tổng quát biên cao vẫn giữ nguyên hoặc tăng thu nhập.",
+        "Một số mặt bằng trong 12 điểm mới thực sự quá gần điểm cũ (<1.5 km) không thể lấp ghế: xem xét hợp nhất 2 điểm sát nhau khi hết hạn cọc."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Same-Store vs Cohort Dilution Analysis, Spatial Cannibalization & Sales Incentive Misalignment (% Revenue vs % Gross Profit).",
+      commonTrap: "Nhìn số bình quân toàn chuỗi (-45%) rồi kết luận thị trường bão hòa, hoặc không phát hiện ra 25% hoa hồng trên Doanh thu đồng nghĩa 55.6% Gross Profit khi vật tư chiếm 55%.",
+      whyAlternativesFail: "Mở thêm điểm chỉ làm nặng thêm bài toán pha loãng định phí, còn đóng cửa đồng loạt 12 cơ sở đang lãi +9.6 tỷ sẽ đốt sạch vốn đầu tư thiết bị y tế."
+    }
+  },
+  {
+    id: "gen-08",
+    code: "GEN-08",
+    track: "general",
+    subtrack: "general",
+    industry: "Sản xuất Bao bì B2B",
+    difficulty: "Trung bình",
+    lang: "vi",
+    title: "PackPro — Thua thầu B2B liên tiếp vì giá chào cao hơn đối thủ 8%",
+    hook: "Chào giá 30.0 triệu/tấn (biên lãi chỉ 6.7%) nhưng thua sạch trước đối thủ chào 27.6 triệu/tấn — đối thủ có thực sự bán lỗ?",
+    prompt: "PackPro sản xuất 10,000 tấn bao bì nhựa/năm (nhà máy định phí 60 tỷ/năm) và chào thầu ở mức 30.0 triệu VND/tấn (chỉ lời mỏng 2.0 triệu/tấn = 6.7%). Trong 6 tháng qua, PackPro thua 4/5 gói thầu lớn vì một đối thủ có quy mô máy tương đương chào giá 27.6 triệu/tấn (-8.0%). Giám đốc kinh doanh khẳng định đối thủ đang bán phá giá chịu lỗ. Hãy kiểm chứng và đề xuất chiến lược phản công.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Bóc tách Giá thành trên 1 tấn thành phẩm (Triệu VND/tấn)",
+        headers: ["Thành phần chi phí / tấn", "PackPro (10,000 tấn · OEE 60%)", "Đối thủ (13,333 tấn · OEE 80%)", "Chênh lệch (Gap)"],
+        rows: [
+          ["Nguyên liệu nhựa/giấy lý thuyết", "14.0M", "14.0M", "0.0M (mua cùng giá đầu vào)"],
+          ["Phế phẩm & Hao hụt cài máy (Scrap)", "1.5M (tỷ lệ 9.7%)", "0.5M (tỷ lệ 3.4%)", "+1.0M/tấn"],
+          ["Định phí nhà máy (60 tỷ / Sản lượng)", "6.0M (60B / 10k tấn)", "4.5M (60B / 13.33k tấn)", "+1.5M/tấn"],
+          ["Điện năng & Nhân công trực tiếp", "4.5M", "3.8M", "+0.7M/tấn"],
+          ["Vận chuyển & SG&A", "2.0M", "1.8M", "+0.2M/tấn"],
+          ["Tổng Giá thành & Biên tại giá chào", "28.0M -> Chào 30.0M (Lãi +2.0M)", "24.6M -> Chào 27.6M (Lãi +3.0M!)", "Gap tổng = +3.4M/tấn"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Chẩn đoán nguyên nhân OEE thấp (60%) & Hao hụt 9.7% tại PackPro",
+        headers: ["Chỉ số vận hành", "PackPro hiện tại", "Chuẩn đối thủ (Best Practice)", "Nguyên nhân gốc tại PackPro"],
+        rows: [
+          ["Thời gian dừng chuyển đổi khuôn", "22% tổng giờ máy", "7% tổng giờ máy", "Nhận ồ ạt đơn lô siêu nhỏ (<500kg) không MOQ"],
+          ["Phế phẩm đầu chuyền (Setup waste)", "9.7% (1.5M/tấn)", "3.4% (0.5M/tấn)", "Mỗi lần đổi khuôn mất ~120kg nhựa xả thử"],
+          ["Tiềm năng cải thiện (SMED + MOQ)", "OEE 60% -> 78–80%; Scrap <= 4%", "Giảm tổng giá thành ~ -2.9M/tấn", "Giá thành mới ~ 25.1M/tấn -> Chào 27.4M vẫn lãi +2.3M (8.4%)!"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify đầu tiên giúp tránh kết luận võ đoán 'đối thủ bán lỗ phá giá'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận hai bên có đấu thầu cùng tiêu chuẩn chất lượng/độ dày nhựa không, và mục tiêu là hạ giá thành thực chất để thắng thầu có lãi (tối thiểu >= 8% biên) chứ không bán dưới giá vốn.",
+            isCorrect: true,
+            feedback: "Rất chính xác! Phải loại trừ trường hợp đối thủ giảm chất lượng (độ dày/nhựa tái sinh) trước khi đối chiếu cấu trúc hiệu suất sản xuất."
+          },
+          {
+            label: "Hỏi năm sinh của giám đốc nhà máy đối thủ.",
+            isCorrect: false,
+            feedback: "Không liên quan tới phân tích giá thành."
+          },
+          {
+            label: "Hỏi PackPro đang sử dụng phần mềm kế toán nào.",
+            isCorrect: false,
+            feedback: "Không giải thích chênh lệch chi phí sản xuất."
+          },
+          {
+            label: "Hỏi màu sắc hạt nhựa nguyên sinh phổ biến nhất.",
+            isCorrect: false,
+            feedback: "Không phải nguyên nhân thua thầu 8%."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích Cost Benchmarking sản xuất nào bóc đúng 3.4 triệu/tấn chênh lệch?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chỉ xem bảng báo giá hạt nhựa từ nhà cung cấp.",
+            isCorrect: false,
+            feedback: "Chênh lệch có thể nằm ở hiệu suất chuyển đổi, phế phẩm và hấp thụ định phí chứ không chỉ giá hạt nhựa."
+          },
+          {
+            label: "Phân rã Cost/Tấn giao khách: [Giá nguyên liệu đầu vào] + [Hao hụt phế phẩm Scrap] + [Định phí nhà máy hấp thụ theo OEE] + [Điện & Nhân công biến đổi] + [Logistics], từ đó tìm nguyên nhân vận hành (quy mô lô hàng & đổi khuôn).",
+            isCorrect: true,
+            feedback: "Chuẩn xác tuyệt đối cho Manufacturing Operations Case!"
+          },
+          {
+            label: "Phỏng vấn nhân viên phòng marketing về thiết kế logo trên thùng carton.",
+            isCorrect: false,
+            feedback: "Thị trường B2B đấu thầu dựa trên giá thành và tiêu chuẩn kỹ thuật, không phải logo quảng cáo."
+          },
+          {
+            label: "Chỉ đề xuất giảm lương công nhân 20% để giảm giá bán.",
+            isCorrect: false,
+            feedback: "Cắt lương công nhân trực tiếp không đủ kéo 3.4M/tấn lại gây nghỉ việc hàng loạt."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần xin bộ dữ liệu nào để chứng minh đối thủ có đang bán lỗ hay không và tìm đòn bẩy cắt giá thành?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách tất cả khách hàng từ 5 năm trước.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phản ánh cấu trúc giá thành hiện tại."
+          },
+          {
+            label: "Xin bảng bóc tách Giá thành trên 1 tấn (so sánh với benchmark đối thủ) và dữ liệu vận hành dây chuyền (OEE, thời gian đổi khuôn, tỷ lệ phế phẩm, kích thước lô hàng).",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chuẩn xác! Exhibit 1 & Exhibit 2 chứng minh ngay đối thủ không hề bán lỗ mà đang thắng nhờ OEE và kiểm soát phế phẩm."
+          },
+          {
+            label: "Xin số lượng bóng đèn LED lắp trong kho thành phẩm.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi tiết quá nhỏ nhặt."
+          },
+          {
+            label: "Xin hợp đồng thuê xe đưa đón nhân viên văn phòng.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không liên quan tới khoảng cách 8% giá thầu."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, nhận định nào là sự thật định lượng đằng sau giá chào 27.6 triệu/tấn của đối thủ?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "So sánh Cấu trúc Giá thành / tấn (Triệu VND): PackPro vs Đối thủ",
+          unit: "M VND/tấn",
+          labels: ["Phế phẩm Scrap", "Định phí hấp thụ", "Điện & Nhân công", "Tổng giá thành"],
+          series: [
+            { name: "PackPro (OEE 60%)", data: [1.5, 6.0, 4.5, 28.0] },
+            { name: "Đối thủ (OEE 80%)", data: [0.5, 4.5, 3.8, 24.6] }
+          ]
+        },
+        choices: [
+          {
+            label: "Đối thủ chắc chắn đang bán lỗ 0.4M/tấn ở giá 27.6M giống như PackPro sẽ lỗ nếu hạ giá ngay.",
+            isCorrect: false,
+            feedback: "Sai! Đối thủ có giá thành chỉ 24.6M/tấn nên chào 27.6M họ vẫn lời 3.0M/tấn (biên 10.9%, cao hơn cả biên 6.7% của PackPro!)."
+          },
+          {
+            label: "Đối thủ không hề bán lỗ: giá thành họ chỉ 24.6M/tấn (lãi +3.0M/tấn ở giá 27.6M). PackPro đắt hơn 3.4M/tấn chủ yếu do (1) OEE 60% vs 80% làm định phí mỗi tấn đội thêm +1.5M và điện/nhân công +0.7M, (2) Phế phẩm đổi khuôn 9.7% làm tốn thêm +1.0M/tấn — cả hai đều bắt nguồn từ việc nhận quá nhiều đơn lô siêu nhỏ.",
+            isCorrect: true,
+            feedback: "Phân tích chuẩn B2B Manufacturing! Chính xác tới từng 0.1 triệu/tấn."
+          },
+          {
+            label: "Nguyên liệu nhựa của đối thủ rẻ hơn PackPro 3.4M/tấn.",
+            isCorrect: false,
+            feedback: "Cả hai cùng mua nguyên liệu lý thuyết 14.0M/tấn; chênh lệch nằm hoàn toàn ở vận hành trong nhà máy."
+          },
+          {
+            label: "Chỉ cần giảm 5% chi phí vận chuyển (0.1M/tấn) là PackPro thắng lại thầu ngay.",
+            isCorrect: false,
+            feedback: "0.1M/tấn không thấm vào đâu so với chênh lệch 3.4M/tấn."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis chấn chỉnh lại góc nhìn của Giám đốc Kinh doanh?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Đối thủ không bán phá giá — họ đạt giá thành thấp hơn ta tới 3.4M/tấn (24.6M vs 28.0M) nhờ OEE 80% & phế phẩm 3.4%. Hạ giá ngay lập tức sẽ làm ta lỗ; lối ra duy nhất là xử lý nút thắt đổi khuôn đơn nhỏ để hạ giá thành xuống ~25.1M trước.",
+            isCorrect: true,
+            feedback: "Sắc bén! Đặt đúng bài toán nội bộ lên bàn lãnh đạo thay vì đổ lỗi thị trường."
+          },
+          {
+            label: "Nên tố cáo đối thủ bán phá giá lên hiệp hội ngành.",
+            isCorrect: false,
+            feedback: "Đối thủ lãi tới 10.9%, hoàn toàn không có hành vi bán phá giá dưới giá vốn."
+          },
+          {
+            label: "Từ bỏ phân khúc bao bì nhựa FMCG vì không bao giờ cạnh tranh nổi.",
+            isCorrect: false,
+            feedback: "PackPro có năng lực nguyên liệu ngang ngửa (14.0M/tấn) và cùng định phí 60B; chỉ cần tối ưu lịch chạy máy là lấy lại lợi thế."
+          },
+          {
+            label: "Vay tiền mua gấp thêm 2 dây chuyền mới dù dây chuyền cũ mới chạy 60% công suất.",
+            isCorrect: false,
+            feedback: "Mua thêm máy khi OEE chỉ 60% sẽ đẩy định phí tăng thêm và làm giá thành càng đắt."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Kế hoạch 4 tháng lấy lại sức cạnh tranh đấu thầu ở mức giá ~27.4 triệu/tấn có lãi?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Giảm giá bán xuống 27.4 triệu/tấn ngay hôm nay dù giá thành vẫn là 28.0 triệu.",
+            isCorrect: false,
+            feedback: "Lỗ -0.6M mỗi tấn giao đi."
+          },
+          {
+            label: "(1) Áp ngưỡng đặt hàng tối thiểu (MOQ) & phụ phí chuyển đổi khuôn cho đơn lẻ <500kg (loại bỏ đơn gây 22% downtime); (2) Áp dụng kỹ thuật đổi khuôn nhanh (SMED) & gộp lịch chạy cùng họ màu/kích thước để kéo OEE từ 60% lên ~78–80% và hạ phế phẩm từ 9.7% xuống <= 4.0% -> Cắt ~2.9M/tấn giá thành xuống còn ~25.1M/tấn; (3) Đấu thầu lại khách lớn ở mức 27.4M/tấn với biên lãi +8.4%.",
+            isCorrect: true,
+            feedback: "Khuyến nghị đầy đủ quy trình kỹ thuật (SMED + Batch Scheduling + MOQ) quy đổi trực tiếp ra lợi thế giá đấu thầu 27.4M/tấn có lãi!"
+          },
+          {
+            label: "Chỉ nhận đơn hàng vào ban đêm để tiết kiệm điện mà không sửa lịch đổi khuôn.",
+            isCorrect: false,
+            feedback: "Tiết kiệm giá điện giờ thấp điểm không bù nổi 22% thời gian máy chết và 1.5M/tấn phế phẩm."
+          },
+          {
+            label: "Chuyển sang dùng 100% nhựa tái chế kém chất lượng mà không báo khách FMCG.",
+            isCorrect: false,
+            feedback: "Vi phạm hợp đồng chất lượng và mất vĩnh viễn khách hàng lớn."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Không hạ giá chịu lỗ theo kiểu phản xạ; triển khai MOQ + phụ phí đơn nhỏ kết hợp SMED & gộp lịch chạy để nâng OEE từ 60% -> 80% và giảm scrap từ 9.7% -> <=4%, đưa giá thành từ 28.0M về ~25.1M/tấn trước khi chào thầu 27.4M có lãi.",
+      reasoning: [
+        "Đối thủ không hề bán lỗ: nhờ OEE 80% (13,333 tấn/năm) và scrap 3.4%, giá thành họ chỉ là 24.6M/tấn -> chào 27.6M vẫn đạt biên 10.9% (+3.0M/tấn).",
+        "PackPro đắt hơn 3.4M/tấn ở 3 khoản nội bộ: Định phí phân bổ kém (+1.5M/tấn), phế phẩm khởi động máy (+1.0M/tấn) và điện/nhân công (+0.7M/tấn).",
+        "Gộp lô theo họ màu & đặt MOQ cắt giảm phân nửa thời gian đổi khuôn (22% -> ~9%), hạ giá thành ~2.9M/tấn xuống ~25.1M để đấu thầu thắng lợi ở 27.4M/tấn (biên 8.4%)."
+      ],
+      risks: [
+        "Khách hàng nhỏ phàn nàn về phụ phí đổi khuôn/MOQ: cung cấp lựa chọn đặt lịch giao gộp theo chu kỳ tháng cố định thay vì bắt buộc phải từ chối họ.",
+        "Công nhân kỹ thuật chưa quen quy trình SMED: chạy đào tạo chuẩn hóa trên 1 chuyền mẫu trước khi nhân rộng toàn xưởng."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Should-Cost / Unit Cost Benchmarking, OEE Fixed-Cost Absorption Math & Manufacturing Scheduling Economics.",
+      commonTrap: "Tin lời bộ phận kinh doanh rằng đối thủ đang 'bán lỗ phá giá' khi thấy giá họ thấp hơn cost của mình, hoặc quên tính lượng tấn hữu ích tăng thêm làm giảm định phí trên mỗi tấn.",
+      whyAlternativesFail: "Giảm giá trước khi giảm cost gây lỗ trực tiếp (-0.6M/tấn), còn mua thêm máy khi OEE mới 60% chỉ nhân đôi gánh nặng định phí."
+    }
+  },
+  {
+    id: "fin-07",
+    code: "FIN-07",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "Bán lẻ Điện máy / IPO Valuation",
+    difficulty: "Nâng cao",
+    lang: "vi",
+    title: "TechMart — Định giá IPO, Pha loãng cổ phần & Bẫy P/E",
+    hook: "Chuyên viên phân tích định giá 3,920 tỷ bằng NTM P/E 14x, nhưng CFO dùng EV/EBITDA trừ nợ thuê IFRS 16 lại chỉ ra con số thấp hơn hẳn.",
+    prompt: "Chuỗi bán lẻ điện máy TechMart chuẩn bị IPO phát hành cổ phần sơ cấp để huy động 500 tỷ VND tiền mặt mở rộng hệ thống. Dự phóng 12 tháng tới (NTM): EBITDA = 500 tỷ, Lợi nhuận ròng = 280 tỷ (hiện có 100 triệu cổ phiếu trước IPO). Trên bảng cân đối: Tổng nợ vay & Nợ thuê tài chính mặt bằng dài hạn = 1,700 tỷ, Tiền mặt = 200 tỷ (Net Debt = 1,500 tỷ). Trung vị các hãng niêm yết cùng ngành có NTM EV/EBITDA = 9.0x và NTM P/E = 14.0x (với đòn bẩy trung bình ngành chỉ ~1.0x vs 3.0x của TechMart, và TechMart đang hưởng ưu đãi thuế 10% sắp hết hạn năm sau). Thông lệ IPO cần chiết khấu ~15–17%. Nên định giá chào bán thế nào?",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: Dữ liệu Định giá So sánh (TechMart vs Ngành)",
+        headers: ["Chỉ tiêu tài chính", "TechMart (NTM)", "Trung vị Peers ngành", "Lưu ý chuẩn hóa"],
+        rows: [
+          ["NTM EBITDA / Net Income", "500 tỷ / 280 tỷ", "Bội số: 9.0x EV/EBITDA · 14.0x P/E", "Net Income TechMart hưởng thuế ưu đãi 10% sắp hết"],
+          ["Tổng Nợ (gồm Nợ thuê mặt bằng) - Tiền", "1,700 - 200 = 1,500 tỷ Net Debt", "Net Debt / EBITDA ~ 1.0x", "TechMart vay & thuê đòn bẩy tới 3.0x EBITDA!"],
+          ["Pre-Money EV (500 × 9.0x)", "4,500 tỷ", "—", "EV/EBITDA chuẩn hóa khác biệt đòn bẩy & thuế"],
+          ["Pre-Money Equity Value hợp lý", "4,500 - 1,500 = 3,000 tỷ (30,000đ/cp)", "Bẫy P/E thô: 280 × 14 = 3,920 tỷ", "P/E định giá vống +30.7% do quên nợ thuê & ưu đãi thuế!"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Cấu trúc chào bán IPO (Huy động 500 tỷ) & Tác động pha loãng",
+        headers: ["Hạng mục IPO", "Giá trị ở mức Chiết khấu ~16.7%", "Công thức kiểm tra"],
+        rows: [
+          ["Giá trị Pre-Money sau chiết khấu IPO", "2,500 tỷ VND", "3,000 tỷ × (1 - 16.7%) = 2,500 tỷ -> 25,000đ/cp"],
+          ["Số cổ phiếu phát hành mới (huy động 500 tỷ)", "20 triệu cổ phiếu", "500 tỷ / 25,000đ = 20M cp mới"],
+          ["Tổng cổ phiếu Post-IPO & Post-Money Cap", "120 triệu cp · 3,000 tỷ", "Cổ đông mới nắm 20 / 120 = 16.7%"],
+          ["Pha loãng EPS ngắn hạn & Ngưỡng ROE biên", "2,800đ -> 2,333đ (-16.7%)", "500 tỷ vốn mới cần tạo >= 56 tỷ LNST/năm (ROE >= 11.2%) để bù EPS"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Trước khi tính giá chào sàn, câu hỏi Clarify nào quyết định chọn đúng bội số định giá và cấu trúc đợt phát hành?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận mục tiêu phát hành cổ phiếu sơ cấp (tiền 500 tỷ đi vào công ty chứ không phải cổ đông sáng lập bán tháo) và làm rõ nghĩa vụ Nợ thuê mặt bằng (Lease Liabilities) cũng như tính bền vững của thuế suất TNDN năm sau.",
+            isCorrect: true,
+            feedback: "Chuẩn Investment Banking! Nợ thuê mặt bằng + thuế ưu đãi sắp hết là hai yếu tố khiến EV/EBITDA và P/E tách nhau tới 30%."
+          },
+          {
+            label: "Hỏi sàn chứng khoán HOSE dự kiến mất bao nhiêu ngày mở mã mới.",
+            isCorrect: false,
+            feedback: "Thủ tục hành chính không quyết định mức định giá chào bán."
+          },
+          {
+            label: "Hỏi chuỗi có bán tủ lạnh kèm bảo hành 2 năm không.",
+            isCorrect: false,
+            feedback: "Quá chi tiết vận hành bán lẻ."
+          },
+          {
+            label: "Hỏi tên công ty thiết kế bản cáo bạch.",
+            isCorrect: false,
+            feedback: "Không liên quan tới định giá IPO."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung 4 bước Định giá & Cấu trúc chào bán IPO cho TechMart?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Lấy trung bình cộng giữa giá từ P/E (3,920 tỷ) và EV (4,500 tỷ).",
+            isCorrect: false,
+            feedback: "Sai nguyên tắc tài chính: 4,500 tỷ là Enterprise Value (nợ + vốn), không thể cộng trung bình với Equity Value!"
+          },
+          {
+            label: "(1) Chọn EV/EBITDA để trung hòa khác biệt đòn bẩy 3.0x và thuế ưu đãi; (2) Cầu nối từ EV sang Pre-Money Equity Value (trừ 1,500 tỷ Net Debt); (3) Áp chiết khấu IPO (~15–17%) -> Giá chào bán/cp; (4) Tính số cổ phần sơ cấp phát hành thêm & mức pha loãng EPS + ROE biên tối thiểu.",
+            isCorrect: true,
+            feedback: "Cấu trúc hoàn hảo chuẩn Equity Capital Markets (ECM)."
+          },
+          {
+            label: "Chỉ lấy giá trị sổ sách tài sản cố định chia 100 triệu cổ phiếu.",
+            isCorrect: false,
+            feedback: "Chuỗi bán lẻ điện máy định giá theo khả năng sinh lời dòng tiền (EV/EBITDA), không phải giá trị thanh lý tài sản."
+          },
+          {
+            label: "Đặt giá chào sàn bằng đúng đối thủ cao nhất thị trường mà không cần chiết khấu IPO.",
+            isCorrect: false,
+            feedback: "Không có IPO discount khiến quỹ tổ chức không có động lực tham gia dựng sổ."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần mở khóa bộ dữ liệu nào để giải thích chênh lệch giữa định giá P/E và EV/EBITDA cũng như tính pha loãng?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin số lượng điều hòa bán ra trong tháng 6 năm ngoái.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không đủ dữ liệu định giá toàn chuỗi."
+          },
+          {
+            label: "Xin bảng đối chiếu bội số ngành (EV/EBITDA vs P/E), chi tiết Nợ & Nợ thuê mặt bằng (1,700 tỷ), thuế suất ưu đãi sắp hết, và tham số phát hành sơ cấp 500 tỷ.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chính xác! Exhibit 1 & Exhibit 2 cung cấp đủ toàn bộ dữ liệu để tính giá IPO & pha loãng EPS."
+          },
+          {
+            label: "Xin hợp đồng quảng cáo của đối thủ số 1.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không nằm trong công thức định giá doanh nghiệp."
+          },
+          {
+            label: "Xin mức lương của nhân viên thu ngân cửa hàng.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Chi phí lương đã nằm trong NTM EBITDA 500 tỷ."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, giá cổ phiếu IPO hợp lý (sau chiết khấu ~16.7%) và mức pha loãng EPS tức thời là bao nhiêu?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "So sánh Định giá Pre-Money Equity Value (Tỷ VND)",
+          unit: "tỷ VND",
+          labels: ["Bẫy P/E (Chưa điều chỉnh)", "Hợp lý (EV/EBITDA - Debt)", "Pre-Money IPO (-16.7%)"],
+          series: [
+            { name: "Tỷ VND", data: [3920, 3000, 2500] }
+          ]
+        },
+        choices: [
+          {
+            label: "Dùng P/E ra Pre-Money 3,920 tỷ -> giá chào hợp lý là 39,200đ/cp.",
+            isCorrect: false,
+            feedback: "Định giá vống tới +920 tỷ (+30.7%) do bỏ qua đòn bẩy nợ/thuê 1,500 tỷ (3.0x EBITDA) và thuế ưu đãi sắp hết hạn!"
+          },
+          {
+            label: "EV = 500 × 9.0x = 4,500 tỷ -> Trừ 1,500 tỷ Net Debt còn 3,000 tỷ Equity hợp lý (30k/cp). Sau chiết khấu IPO 16.7% còn Pre-Money 2,500 tỷ -> Giá chào 25,000đ/cp. Huy động 500 tỷ cần phát hành 20M cổ phiếu mới (tổng 120M cp), làm EPS tạm thời pha loãng 16.7% từ 2,800đ xuống 2,333đ/cp.",
+            isCorrect: true,
+            feedback: "Tính toán chuẩn chỉnh tuyệt đối! Mọi bước từ EV -> Equity Value -> IPO Discount -> Primary Dilution đều khớp chính xác."
+          },
+          {
+            label: "Vì có 200 tỷ tiền mặt nên được cộng thêm 200 tỷ vào 4,500 tỷ thành 4,700 tỷ (47,000đ/cp).",
+            isCorrect: false,
+            feedback: "Quên trừ tổng nợ vay & nợ thuê dài hạn 1,700 tỷ! Net Debt = 1,700 - 200 = 1,500 tỷ phải TRỪ khỏi EV."
+          },
+          {
+            label: "Phát hành 20 triệu cổ phiếu mới làm tổng cổ phiếu tăng nhưng EPS vẫn giữ nguyên 2,800đ/cp ngay lập tức.",
+            isCorrect: false,
+            feedback: "Mẫu số cổ phiếu tăng ngay từ 100M lên 120M trước khi 500 tỷ vốn mới kịp đầu tư mở cửa hàng sinh lợi -> EPS giảm xuống 2,333đ."
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis giúp thuyết phục cổ đông sáng lập TechMart chấp nhận vùng giá 25,000đ/cp thay vì 33,000–39,000đ?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Định giá theo P/E thô (3,920 tỷ) bỏ qua gánh nặng nợ thuê 1,500 tỷ và cú nhảy thuế năm sau; chào bán quanh 25,000đ/cp (chiết khấu ~16.7% trên Equity Value 3,000 tỷ) giúp dựng sổ thành công 500 tỷ và tạo dư địa tăng giá hậu niêm yết thay vì 'vỡ giá' ngày lên sàn.",
+            isCorrect: true,
+            feedback: "Thuyết phục cả về kỹ thuật tài chính lẫn chiến lược thị trường vốn (ECM)."
+          },
+          {
+            label: "Nên hoãn IPO vô thời hạn hoặc bán toàn bộ 100% công ty ở giá 15,000đ/cp.",
+            isCorrect: false,
+            feedback: "Không cần hoãn nếu vùng giá 25,000đ đã thu đủ 500 tỷ vốn tăng trưởng với bội số EV/EBITDA hợp lý 7.5x post-discount."
+          },
+          {
+            label: "Chủ động vay thêm 500 tỷ ngân hàng để giữ nguyên 39,200đ/cp khi lên sàn.",
+            isCorrect: false,
+            feedback: "Đòn bẩy hiện tại đã 3.0x EBITDA (gấp 3 trung vị ngành), vay thêm sẽ làm giảm mạnh định giá Equity."
+          },
+          {
+            label: "Công bố lợi nhuận ròng cao gấp đôi bằng cách tạm hoãn bảo trì cửa hàng.",
+            isCorrect: false,
+            feedback: "Làm đẹp sổ sách ngắn hạn sẽ bị kiểm toán & quỹ ngoại phát hiện khi Due Diligence."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Khuyến nghị cơ cấu đợt IPO TechMart trình HĐQT?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Chốt cứng mức giá 39,000đ/cp theo công thức NTM P/E 14x.",
+            isCorrect: false,
+            feedback: "Gần như chắc chắn thất bại dựng sổ khi nhà đầu tư tổ chức trừ nợ thuê IFRS 16."
+          },
+          {
+            label: "(1) Định vị khung giá dựng sổ (Bookbuilding) quanh 24,500đ–26,000đ/cp (mục tiêu 25,000đ/cp theo EV/EBITDA 9.0x chuẩn hóa trừ 1,500 tỷ Net Debt và chiết khấu IPO ~16.7%); (2) Phát hành ~20 triệu cổ phiếu sơ cấp (pha loãng 16.7%) thu 500 tỷ; (3) Cam kết rõ lộ trình giải ngân 500 tỷ vào các điểm bán hoàn vốn nhanh đạt ROE biên >= 11.2% (+56 tỷ LNST/năm) trong 18 tháng để bù trọn phần pha loãng EPS.",
+            isCorrect: true,
+            feedback: "Khuyến nghị chuẩn mực bậc thầy: vừa chốt khung giá thực tế vừa trao cho nhà đầu tư câu chuyện 'anti-dilution' thuyết phục."
+          },
+          {
+            label: "Chỉ phát hành 5 triệu cổ phiếu với giá 100,000đ/cp để giữ pha loãng dưới 5%.",
+            isCorrect: false,
+            feedback: "Không thể bán cổ phiếu ở bội số P/E > 35x khi trung vị ngành chỉ 14x."
+          },
+          {
+            label: "Dùng 500 tỷ huy động được để chia cổ tức ngay cho cổ đông hiện hữu.",
+            isCorrect: false,
+            feedback: "Nhà đầu tư IPO rót vốn sơ cấp (primary) để tài trợ tăng trưởng mở rộng cửa hàng, không phải để trả cổ tức cho chủ cũ."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Dùng EV/EBITDA (9.0x) trừ 1,500 tỷ Net Debt + chiết khấu IPO ~16.7% để chào bán mục tiêu 25,000đ/cp (20M cổ phiếu mới thu 500 tỷ, pha loãng 16.7%) kèm cam kết ROE vốn mới >= 11.2%.",
+      reasoning: [
+        "TechMart có đòn bẩy + nợ thuê tới 3.0x EBITDA (vs ngành 1.0x) và thuế ưu đãi sắp hết -> NTM P/E 14x (3,920 tỷ) định giá vống +30.7% so với thực chất EV/EBITDA (4,500 tỷ EV - 1,500 tỷ Net Debt = 3,000 tỷ Equity).",
+        "Chiết khấu IPO ~16.7% đưa Pre-Money Equity Value về 2,500 tỷ (25,000đ/cp), phát hành 20M cổ phiếu mới (tổng 120M cp) -> EPS tạm điều chỉnh từ 2,800đ xuống 2,333đ (-16.7%).",
+        "Khoản vốn mới 500 tỷ cần tạo thêm >= 56 tỷ lợi nhuận sau thuế/năm (ROE biên 11.2%) để khôi phục EPS về 2,800đ (336 tỷ / 120M)."
+      ],
+      risks: [
+        "Thị trường chứng khoán biến động giảm sát ngày chốt sổ: chuẩn bị sẵn dải giá 24,500đ–26,000đ và chốt trước tối thiểu 40–50% với nhà đầu tư neo (cornerstone investors).",
+        "Giải ngân mở mới cửa hàng chậm hơn dự kiến làm kéo dài pha loãng EPS: ưu tiên trước 15 mặt bằng đã có lưu lượng sẵn."
+      ]
+    },
+    intentReveal: {
+      skillTested: "EV/EBITDA vs P/E Valuation Divergence (Capital Structure & Tax Distortion), IPO Liquidity Discount & Primary EPS Dilution.",
+      commonTrap: "Nhân thẳng NTM Net Income với P/E trung vị ngành mà quên điều chỉnh đòn bẩy nợ thuê IFRS 16 (1,500 tỷ Net Debt) và ưu đãi thuế tạm thời, hoặc cộng nhầm tiền mặt mà quên trừ tổng nợ.",
+      whyAlternativesFail: "Chào giá theo P/E vống 39k sẽ thất bại khi dựng sổ với quỹ tổ chức; ngược lại không tính ngưỡng bù pha loãng ROE >=11.2% khiến câu chuyện IPO thiếu sức thuyết phục."
+    }
+  },
+  {
+    id: "fin-08",
+    code: "FIN-08",
+    track: "functional-finance",
+    subtrack: "finance",
+    industry: "F&B / Chuỗi Nhà hàng",
+    difficulty: "Cơ bản",
+    lang: "vi",
+    title: "BistroHouse — Biên lợi nhuận gộp 62% nhưng EBITDA vẫn âm",
+    hook: "Giá vốn đồ ăn chỉ 38% (biên gộp tới 62%), nhưng mỗi nhà hàng vẫn lỗ -20 triệu/tháng; tái cấu trúc điểm hòa vốn thế nào?",
+    prompt: "Chuỗi nhà hàng BistroHouse (10 cơ sở ở vị trí đắc địa) có doanh thu bình quân 500 triệu VND/cơ sở/tháng, giá vốn thực phẩm/đồ uống 38% (= 190 triệu -> Biên lợi nhuận gộp 62%!). Thế nhưng chuỗi đang lỗ EBITDA -20 triệu/cơ sở/tháng (-2.4 tỷ/năm toàn chuỗi). Nhà sáng lập không hiểu vì sao biên gộp cao ngất mà tiền vẫn hụt. Hãy chẩn đoán Đòn bẩy hoạt động (Operating Leverage) và tái cấu trúc để chuỗi có lãi.",
+    exhibits: {
+      ex1: {
+        type: "table",
+        title: "Exhibit 1: P&L bình quân 1 cửa hàng / tháng (Triệu VND)",
+        headers: ["Chỉ tiêu (Triệu VND/tháng)", "Hiện tại", "% Doanh thu", "Ngưỡng chuẩn ngành F&B"],
+        rows: [
+          ["Doanh thu thuần", "500.0M", "100%", "—"],
+          ["Giá vốn F&B (COGS)", "-190.0M", "38%", "35–40% (Đang tốt!)"],
+          ["Phí biến đổi khác (GrabFood, thẻ, hộp)", "-35.0M", "7%", "6–8%"],
+          ["Contribution Margin (CM)", "275.0M", "55.0%", "54–58%"],
+          ["Tiền thuê mặt bằng cố định", "-135.0M", "27.0%", "Ngưỡng an toàn <= 12–15%!"],
+          ["Lương nhân sự full-time cố định", "-110.0M", "22.0%", "Ngưỡng chuẩn 15–18% (dư nhân sự sáng thứ 2–5)"],
+          ["Điện nước, MKT & Bảo trì cố định", "-50.0M", "10.0%", "8–10%"],
+          ["Tổng Định phí & EBITDA/cơ sở", "Fixed 295M -> EBITDA -20M", "-4.0%", "BEP hiện tại = 295 / 55% = 536.4M/tháng!"]
+        ]
+      },
+      ex2: {
+        type: "table",
+        title: "Exhibit 2: Kịch bản Chuyển Định phí sang Biến phí (Fixed-to-Variable Restructuring)",
+        headers: ["Đòn bẩy tái cấu trúc", "Thay đổi cấu trúc", "Tác động tại 500M Doanh thu & BEP mới"],
+        rows: [
+          ["Đàm phán thuê mặt bằng chia sẻ doanh thu", "Từ 135M cứng -> 65M cứng + 10% doanh thu", "Tiền thuê ở 500M DT = 115M (-20M), CM% còn 45.0%"],
+          ["Tối ưu lịch ca Part-time sáng thứ 2–5", "Cắt dư thừa định phí lương 110M -> 90M", "Tiết kiệm thêm -20M định phí/tháng"],
+          ["Kết quả sau tái cấu trúc (tại 500M DT)", "CM mới 225M (45%) - Fixed mới 205M (65+90+50)", "EBITDA = +20M/cơ sở/tháng; BEP hạ từ 536.4M -> 455.6M!"]
+        ]
+      }
+    },
+    steps: [
+      {
+        stage: "clarify",
+        prompt: "Câu hỏi Clarify đầu tiên khi thấy một chuỗi F&B có biên gộp 62% nhưng lỗ vận hành?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xác nhận chất lượng món ăn và độ hài lòng khách hàng vẫn ổn định (chứng tỏ COGS 38% đang lành mạnh), đồng thời làm rõ thời hạn tái đàm phán mặt bằng và mục tiêu đưa chuỗi về EBITDA dương trong 3–6 tháng.",
+            isCorrect: true,
+            feedback: "Rất chính xác! Xác nhận biên gộp 62% không phải lỗi hay ăn bớt nguyên liệu để tập trung ngay vào các dòng chi phí bên dưới Gross Profit."
+          },
+          {
+            label: "Hỏi chuỗi đang dùng phần mềm POS nào để xuất hóa đơn.",
+            isCorrect: false,
+            feedback: "Không giải thích mức lỗ -20 triệu/cơ sở/tháng."
+          },
+          {
+            label: "Hỏi thực đơn hiện tại có bao nhiêu món tráng miệng.",
+            isCorrect: false,
+            feedback: "Chi tiết quá nhỏ so với cấu trúc định phí nhà hàng."
+          },
+          {
+            label: "Hỏi xem đối thủ có mở chi nhánh tại Đà Nẵng không.",
+            isCorrect: false,
+            feedback: "Chưa liên quan tới lỗ dòng tiền tại 10 cửa hàng hiện tại."
+          }
+        ]
+      },
+      {
+        stage: "structure",
+        prompt: "Khung phân tích Tài chính Vận hành giải thích 'Biên gộp cao nhưng EBITDA âm'?",
+        exhibit: null,
+        choices: [
+          {
+            label: "So sánh thực đơn của BistroHouse với nhà hàng Michelin.",
+            isCorrect: false,
+            feedback: "Không phải khung tài chính vận hành."
+          },
+          {
+            label: "Phân tích P&L từ Gross Profit (62%) xuống EBITDA qua Contribution Margin% và Cấu trúc Định phí (Mặt bằng + Nhân sự + Tiện ích) đối chiếu chuẩn ngành, sau đó tính Điểm hòa vốn (BEP = Fixed / CM%) và các đòn bẩy chuyển định phí thành biến phí.",
+            isCorrect: true,
+            feedback: "Cấu trúc Break-even & Operating Leverage chuẩn mực cho ngành F&B / Bán lẻ!"
+          },
+          {
+            label: "Chỉ cắt 100% chi phí marketing để chuyển ngay thành lãi.",
+            isCorrect: false,
+            feedback: "Cắt sạch marketing dễ kéo doanh thu rơi xuống dưới 450M, làm lỗ nặng hơn nữa."
+          },
+          {
+            label: "Tính chi phí khấu hao nội thất bàn ghế trong 20 năm.",
+            isCorrect: false,
+            feedback: "Khấu hao không nằm trong EBITDA tiền mặt đang âm -20M/tháng."
+          }
+        ]
+      },
+      {
+        stage: "data",
+        prompt: "Bạn cần yêu cầu dữ liệu nào để chỉ ra đúng thủ phạm ăn mòn biên gộp 62%?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Xin danh sách nhà cung cấp rau củ ở Đà Lạt.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Giá vốn 38% (biên gộp 62%) đã nằm ở mức chuẩn tốt rồi!"
+          },
+          {
+            label: "Xin P&L chi tiết từng khoản bên dưới Gross Profit (biến phí sàn, thuê mặt bằng, lương theo ca ngày thường/cuối tuần) đối chiếu chuẩn F&B và phương án chuyển sang thuê chia sẻ doanh thu.",
+            isCorrect: true,
+            dataUnlocked: "ex1,ex2",
+            feedback: "Chuẩn xác! Exhibit 1 & Exhibit 2 chỉ thẳng mặt bằng chiếm 27% doanh thu và định phí lương cứng."
+          },
+          {
+            label: "Xin số lượng ly tách bị vỡ hàng tuần.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không đáng kể so với 295 triệu định phí cố định mỗi tháng."
+          },
+          {
+            label: "Xin thời gian giao hàng của ứng dụng giao đồ ăn.",
+            isCorrect: false,
+            dataUnlocked: null,
+            feedback: "Không phải vấn đề cốt lõi của cửa hàng vật lý."
+          }
+        ]
+      },
+      {
+        stage: "analysis",
+        prompt: "Từ Exhibit 1 & Exhibit 2, tính Điểm hòa vốn (BEP) hiện tại vs BEP sau tái cấu trúc, và lý giải nguyên nhân gốc?",
+        exhibit: {
+          type: "chart",
+          chartType: "bar",
+          title: "So sánh Điểm hòa vốn BEP & EBITDA/cơ sở (Triệu VND/tháng)",
+          unit: "M VND",
+          labels: ["BEP Hiện tại", "BEP Tái cấu trúc", "EBITDA Hiện tại", "EBITDA Mới"],
+          series: [
+            { name: "Triệu VND/tháng", data: [536.4, 455.6, -20.0, 20.0] }
+          ]
+        },
+        choices: [
+          {
+            label: "Nguyên nhân gốc là giá vốn 38% quá cao; phải ép giảm giá vốn xuống 30% mới hòa vốn.",
+            isCorrect: false,
+            feedback: "COGS 38% (GP 62%) đang cực kỳ tốt! Ép giá vốn xuống 30% làm hỏng chất lượng món ăn."
+          },
+          {
+            label: "Dù CM% đạt 55% (275M), tổng định phí phình tới 295M/tháng (riêng tiền thuê chiếm 27% = 135M gấp đôi chuẩn 12–15%, cộng lương full-time 22% = 110M) -> BEP = 295 / 55% = 536.4M > doanh thu 500M nên lỗ -20M/tháng. Chuyển sang thuê 65M + 10% DT & cắt dư ca ngày thường giúp hạ định phí còn 205M (CM% mới 45%) -> BEP tụt xuống 455.6M (-80.8M!) và EBITDA đảo chiều thành +20M/tháng.",
+            isCorrect: true,
+            feedback: "Tính toán xuất sắc! Cả 2 con số BEP (536.4M -> 455.6M) và bước nhảy EBITDA (-20M -> +20M = +4.8 tỷ/năm cho chuỗi 10 điểm) đều chính xác tuyệt đối."
+          },
+          {
+            label: "Điểm hòa vốn hiện tại chỉ là 300 triệu/tháng nên không hiểu sao lại lỗ.",
+            isCorrect: false,
+            feedback: "Bạn quên chia Định phí 295M cho tỷ lệ CM% (0.55): 295 / 0.55 = 536.4 triệu!"
+          },
+          {
+            label: "Nếu doanh thu vẫn 500M mà tăng CM% lên 45% thì EBITDA chắc chắn giảm đi.",
+            isCorrect: false,
+            feedback: "CM% giảm từ 55% xuống 45% (do thêm 10% biến phí thuê theo doanh thu), nhưng Định phí cứng lại giảm tới -90M (từ 295M xuống 205M), nên Lợi nhuận ròng tăng thêm +40M/tháng!"
+          }
+        ]
+      },
+      {
+        stage: "synthesis",
+        prompt: "Thông điệp Synthesis trả lời thẳng thắc mắc của Nhà sáng lập BistroHouse?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Biên gộp 62% là lợi thế rất tốt của bếp và định giá, nhưng chuỗi bị 'ngạt thở' dưới đòn bẩy hoạt động quá cứng (tiền thuê chiếm 27% doanh thu + nhân sự full-time sáng thứ 2–5), đẩy điểm hòa vốn lên 536.4M vượt khả năng thu 500M hiện tại.",
+            isCorrect: true,
+            feedback: "Giải thích cực kỳ dễ hiểu, giữ niềm tin vào chất lượng sản phẩm và đánh đúng chỗ phải sửa."
+          },
+          {
+            label: "Ngành F&B không thể kiếm tiền trừ khi tăng giá món ăn lên gấp đôi.",
+            isCorrect: false,
+            feedback: "Tăng giá gấp đôi làm mất sạch khách, kéo doanh thu sụt xuống dưới BEP sâu hơn."
+          },
+          {
+            label: "Phải sa thải toàn bộ đầu bếp chính để tiết kiệm lương.",
+            isCorrect: false,
+            feedback: "Đầu bếp chính giữ chất lượng tạo ra biên gộp 62%; cái cần cắt là sự dư thừa giờ trực vắng khách bằng part-time."
+          },
+          {
+            label: "Bỏ hoàn toàn việc bán qua GrabFood để tiết kiệm 7% phí biến đổi.",
+            isCorrect: false,
+            feedback: "Mỗi đơn bán thêm mang về CM dương, bỏ đi sẽ càng khó vượt qua điểm hòa vốn định phí 295M."
+          }
+        ]
+      },
+      {
+        stage: "recommend",
+        prompt: "Gói giải pháp tái cấu trúc toàn chuỗi đưa BistroHouse từ lỗ -2.4 tỷ sang lãi +2.4 tỷ/năm?",
+        exhibit: null,
+        choices: [
+          {
+            label: "Giảm định lượng khẩu phần ăn để hạ giá vốn từ 38% xuống 28%.",
+            isCorrect: false,
+            feedback: "Cắt xén khẩu phần làm sụt tỷ lệ khách quay lại và phá vỡ doanh thu 500M."
+          },
+          {
+            label: "(1) Đàm phán lại hợp đồng thuê với chủ nhà theo cấu trúc chia sẻ doanh thu (65M nền + 10% DT -> tổng 115M tại 500M DT; đóng/chuyển 2–3 mặt bằng nếu chủ nhà từ chối ở điểm lỗ nặng); (2) Chuyển 40% ca phục vụ sáng/chiều thứ 2–5 sang nhân sự Part-time tiết kiệm 20M/cơ sở -> Hạ BEP từ 536.4M xuống 455.6M và chuyển EBITDA sang +20M/cơ sở/tháng; (3) Bán thêm set trưa văn phòng tận dụng công suất bàn trống ban ngày.",
+            isCorrect: true,
+            feedback: "Gói giải pháp hoàn chỉnh cả về đàm phán BĐS, sắp xếp ca kíp vận hành lẫn khai thác công suất nhàn rỗi!"
+          },
+          {
+            label: "Vay thêm ngân hàng 10 tỷ để mở tiếp 5 nhà hàng vị trí đắc địa hơn nữa.",
+            isCorrect: false,
+            feedback: "Nhân rộng mô hình âm EBITDA -20M/tháng chỉ làm tăng lỗ nhanh hơn."
+          },
+          {
+            label: "Đóng cửa nhà hàng các ngày thứ 2 đến thứ 5, chỉ mở cuối tuần.",
+            isCorrect: false,
+            feedback: "Tiền thuê mặt bằng và phần lớn định phí vẫn phải trả đủ 30 ngày, đóng cửa làm mất hết doanh thu ngày thường."
+          }
+        ]
+      }
+    ],
+    finalAnswer: {
+      recommendation: "Giữ nguyên chất lượng món ăn (COGS 38%), tái cấu trúc định phí bằng mô hình thuê chia sẻ doanh thu (65M + 10% DT) và lịch ca Part-time ngày thường (-20M/tháng), hạ BEP từ 536.4M xuống 455.6M/tháng để đảo EBITDA lên +20M/cơ sở/tháng.",
+      reasoning: [
+        "Biên gộp 62% (CM 55% = 275M/tháng) không phải lỗi; vấn đề là Định phí quá nặng (295M/tháng) do tiền thuê chiếm tới 27% doanh thu (gấp đôi chuẩn F&B 12–15%) và dư nhân sự full-time.",
+        "Điểm hòa vốn hiện tại = 295 / 55% = 536.4M/tháng > 500M thực tế -> lỗ -20M/tháng.",
+        "Chuyển sang 65M cứng + 10% doanh thu & tối ưu part-time cắt tổng định phí xuống 205M (CM mới 45%) -> BEP giảm 80.8M xuống còn 455.6M/tháng, xoay chuyển +4.8 tỷ EBITDA/năm cho chuỗi 10 điểm."
+      ],
+      risks: [
+        "Chủ nhà từ chối mô hình chia sẻ doanh thu: xếp hạng 10 điểm bán và kiên quyết trả mặt bằng 2–3 điểm lỗ sâu nhất khi hết kỳ thuê nếu không đàm phán được trần <= 18% DT.",
+        "Chất lượng phục vụ part-time kém ổn định: chuẩn hóa SOP 5 bước và giữ tổ trưởng ca full-time điều phối."
+      ]
+    },
+    intentReveal: {
+      skillTested: "Operating Leverage, Break-even Revenue Formula (Fixed ÷ CM%) & Fixed-to-Variable Cost Restructuring.",
+      commonTrap: "Nhìn Gross Margin cao (62%) rồi băn khoăn vô ích hoặc muốn cắt nguyên liệu (COGS) làm hỏng chất lượng món, thay vì tính thẳng Fixed / CM% (295M / 55% = 536.4M) để phát hiện tiền thuê chiếm 27% doanh thu.",
+      whyAlternativesFail: "Cắt nguyên liệu hay cắt sạch marketing đánh sập doanh thu dưới mức hòa vốn, còn mở rộng tiếp khi BEP > doanh thu thực tế chỉ nhân rộng khoản lỗ."
+    }
+  }
+);
