@@ -982,6 +982,12 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
 #feedback-btn{position:fixed;right:16px;bottom:16px;z-index:37;background:var(--feature);color:var(--feature-ink);border:0;border-radius:var(--radius-sm);padding:9px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);}
 @media (max-width:900px){#feedback-btn{bottom:calc(64px + env(safe-area-inset-bottom, 0px));right:12px;}}
 @media print{#feedback-btn{display:none;}}
+.contest{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px 24px;padding:18px 2px;border-bottom:1px solid var(--line);}
+.contest h3{font-size:18px;margin-bottom:2px;}
+.contest p{font-size:14px;color:var(--ink-soft);}
+.contest .contest-meta{font-size:12.5px;color:var(--ink-faint);margin-bottom:6px;}
+.contest-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right;font-size:13px;font-weight:500;}
+@media (max-width:640px){.contest{grid-template-columns:minmax(0,1fr);}.contest-side{align-items:flex-start;text-align:left;}}
 </style>
 </head>
 <body>
@@ -1021,6 +1027,7 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
       </div>
       <div class="nav-group grp-res">
         <div class="nav-group-head">Tra cứu</div>
+        <a href="#contests" data-id="contests"><span class="num"></span><span class="nav-title">Cuộc thi</span></a>
         <a href="#library" data-id="library"><span class="num"></span><span class="nav-title">Tài liệu</span></a>
       </div>
     </nav>
@@ -1275,6 +1282,18 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
   <div class="check-row"><input type="checkbox" id="done-caseinterview"><label for="done-caseinterview">Tôi đã luyện hoàn chỉnh ít nhất 1 Case Interview 6 bước</label></div>
 </section>
 
+<section class="section" id="sec-contests">
+  <div class="eyebrow">Tra cứu</div>
+  <h2>Cuộc thi business case cho sinh viên</h2>
+  <p class="lede">Lịch và thể lệ có thể thay đổi, hãy kiểm tra với ban tổ chức trước khi đăng ký. Cập nhật lần cuối <span id="contest-checked"></span>.</p>
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+    <button type="button" class="pill-btn on" data-scope="all">Tất cả</button>
+    <button type="button" class="pill-btn" data-scope="vn">Việt Nam</button>
+    <button type="button" class="pill-btn" data-scope="intl">Quốc tế</button>
+  </div>
+  <div id="contest-list" style="border-top:2px solid var(--ink)"></div>
+</section>
+
 <!-- ================= LIBRARY ================= -->
 <section class="section" id="sec-library">
   <div class="eyebrow cat-res">Tra cứu</div>
@@ -1374,21 +1393,23 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=20261204i"></script>
-<script defer src="data/quizzes.js?v=20261204i"></script>
-<script defer src="data/cases.js?v=20261204i"></script>
-<script defer src="data/content-index.js?v=20261204i"></script>
-<script defer src="data/schema.js?v=20261204i"></script>
-<script defer src="supabase-config.js?v=20261204i"></script>
-<script defer src="backend.js?v=20261204i"></script>
-<script defer src="analytics.js?v=20261204i"></script>
-<script defer src="firebase-config.js?v=20261204i"></script>
-<script defer src="sync.js?v=20261204i"></script>
-<script defer src="doc-viewer.js?v=20261204i"></script>
-<script defer src="docgate.js?v=20261204i"></script>
-<script defer src="feedback.js?v=20261204i"></script>
-<script defer src="aptitude.js?v=20261204i"></script>
-<script defer src="case-interview.js?v=20261204i"></script>
-<script defer src="app.js?v=20261204i"></script>
+<script defer src="data/frameworks.js?v=20261204j"></script>
+<script defer src="data/quizzes.js?v=20261204j"></script>
+<script defer src="data/cases.js?v=20261204j"></script>
+<script defer src="data/content-index.js?v=20261204j"></script>
+<script defer src="data/schema.js?v=20261204j"></script>
+<script defer src="supabase-config.js?v=20261204j"></script>
+<script defer src="backend.js?v=20261204j"></script>
+<script defer src="analytics.js?v=20261204j"></script>
+<script defer src="firebase-config.js?v=20261204j"></script>
+<script defer src="sync.js?v=20261204j"></script>
+<script defer src="doc-viewer.js?v=20261204j"></script>
+<script defer src="docgate.js?v=20261204j"></script>
+<script defer src="feedback.js?v=20261204j"></script>
+<script defer src="aptitude.js?v=20261204j"></script>
+<script defer src="case-interview.js?v=20261204j"></script>
+<script defer src="data/competitions.js?v=20261204j"></script>
+<script defer src="contests.js?v=20261204j"></script>
+<script defer src="app.js?v=20261204j"></script>
 </body>
 </html>

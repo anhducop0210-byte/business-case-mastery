@@ -812,6 +812,7 @@ const SECTION_LABEL = {
   practice:"5. Đề case thật (PDF + đáp án)",
   aptitude:"6. Thi thử Aptitude Test",
   caseinterview:"7. Case Interview tương tác",
+  contests:"Cuộc thi",
   library:"Tủ tài liệu gốc"
 };
 const MOBILE_GROUP_META = {
