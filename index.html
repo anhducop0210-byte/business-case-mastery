@@ -1002,32 +1002,39 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
 .tl-legend[hidden],.tl-scroll[hidden]{display:none;}
 .tl-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink-soft);padding:14px 0;}
 .tl-legend span{display:inline-flex;align-items:center;gap:6px;}
-.tl-key{width:22px;height:10px;border-radius:5px;display:inline-block;}
-.tl-key.apply,.tl-bar.apply{background:var(--mark);}
-.tl-key.event,.tl-bar.event{background:var(--accent);}
-.tl-key.guess,.tl-bar.guess{background:repeating-linear-gradient(135deg,var(--accent) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--accent);}
+.tl-key{width:22px;height:8px;border-radius:2px;display:inline-block;}
+.tl-key.apply,.tl-bar.apply{background:#f6913d;}
+.tl-key.vn,.tl-bar.vn{background:#1f6fe0;}
+.tl-key.intl,.tl-bar.intl{background:#12b0c4;}
 .tl-scroll{overflow-x:auto;}
-.tl{min-width:720px;}
-.tl-row{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:stretch;list-style:none;}
+.tl{min-width:760px;}
+.tl-row{display:grid;grid-template-columns:250px minmax(0,1fr);align-items:stretch;list-style:none;height:30px;}
 summary.tl-row{cursor:pointer;border-bottom:1px solid var(--line-soft);}
 summary.tl-row::-webkit-details-marker{display:none;}
 summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
-.tl-name{padding:9px 10px 9px 2px;font-size:13.5px;line-height:1.3;}
-.tl-name b{font-weight:600;display:block;}
-.tl-name small{color:var(--ink-faint);font-size:11.5px;}
-.tl-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row dense;align-content:center;row-gap:3px;
+.tl-name{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;padding-right:8px;}
+.tl-name b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tl-badge{flex:none;width:36px;text-align:center;font-style:normal;font-size:10px;font-weight:600;border-radius:4px;padding:1px 0;}
+.tl-badge.vn{background:color-mix(in srgb,#1f6fe0 14%,transparent);color:var(--accent);}
+.tl-badge.intl{background:color-mix(in srgb,#12b0c4 18%,transparent);color:var(--ink-soft);}
+.tl-track{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:7px 7px;align-content:center;row-gap:2px;
   background:repeating-linear-gradient(90deg,var(--line-soft) 0 1px,transparent 1px calc(100% / 12));}
-.tl-bar{height:10px;border-radius:5px;margin:0 3px;}
+.tl-item .tl-track::after{content:"";position:absolute;top:0;bottom:0;left:var(--today);border-left:1px dashed var(--bad);}
+.tl-bar{position:relative;border-radius:2px;margin:0 2px;font-style:normal;}
 .tl-bar.apply{grid-row:1;}
-.tl-bar.event,.tl-bar.guess{grid-row:2;}
-.tl-head{border-bottom:2px solid var(--ink);font-size:12px;color:var(--ink-faint);}
-.tl-head .tl-track{background:none;}
-.tl-head span{text-align:center;padding:6px 0;}
+.tl-bar.vn,.tl-bar.intl{grid-row:2;}
+.tl-bar.apply:only-child{grid-row:1 / 3;align-self:center;height:7px;}
+.tl-bar.vn:only-child,.tl-bar.intl:only-child{grid-row:1 / 3;align-self:center;height:9px;}
+.tl-bar.to::after,.tl-bar.from::before{content:"›";position:absolute;top:50%;transform:translateY(-50%);color:#fff;font-size:11px;font-weight:700;}
+.tl-bar.to::after{right:2px;}
+.tl-bar.from::before{left:2px;}
+.tl-head{border-bottom:2px solid var(--ink);font-size:11.5px;color:var(--ink-faint);}
+.tl-head .tl-track{background:none;grid-template-rows:none;row-gap:0;}
+.tl-head span{display:flex;align-items:center;justify-content:center;}
 .tl-head span.now{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--mark);}
-.tl-head small{display:block;font-size:10px;}
 .tl-detail{padding:12px 14px 16px;font-size:13.5px;color:var(--ink-soft);display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--surface-2);}
 .tl-undated{margin-top:16px;font-size:13px;color:var(--ink-faint);}
-@media (max-width:640px){.tl{min-width:600px;}.tl-row{grid-template-columns:140px minmax(0,1fr);}.tl-detail{position:sticky;left:0;max-width:calc(100vw - 40px);}}
+@media (max-width:640px){.tl{min-width:620px;}.tl-row{grid-template-columns:170px minmax(0,1fr);}.tl-detail{position:sticky;left:0;max-width:calc(100vw - 40px);}}
 </style>
 </head>
 <body>
@@ -1437,23 +1444,23 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=20261204m"></script>
-<script defer src="data/quizzes.js?v=20261204m"></script>
-<script defer src="data/cases.js?v=20261204m"></script>
-<script defer src="data/content-index.js?v=20261204m"></script>
-<script defer src="data/schema.js?v=20261204m"></script>
-<script defer src="supabase-config.js?v=20261204m"></script>
-<script defer src="backend.js?v=20261204m"></script>
-<script defer src="analytics.js?v=20261204m"></script>
-<script defer src="firebase-config.js?v=20261204m"></script>
-<script defer src="sync.js?v=20261204m"></script>
-<script defer src="doc-viewer.js?v=20261204m"></script>
-<script defer src="docgate.js?v=20261204m"></script>
-<script defer src="feedback.js?v=20261204m"></script>
-<script defer src="aptitude.js?v=20261204m"></script>
-<script defer src="case-interview.js?v=20261204m"></script>
-<script defer src="data/competitions.js?v=20261204m"></script>
-<script defer src="contests.js?v=20261204m"></script>
-<script defer src="app.js?v=20261204m"></script>
+<script defer src="data/frameworks.js?v=20261204n"></script>
+<script defer src="data/quizzes.js?v=20261204n"></script>
+<script defer src="data/cases.js?v=20261204n"></script>
+<script defer src="data/content-index.js?v=20261204n"></script>
+<script defer src="data/schema.js?v=20261204n"></script>
+<script defer src="supabase-config.js?v=20261204n"></script>
+<script defer src="backend.js?v=20261204n"></script>
+<script defer src="analytics.js?v=20261204n"></script>
+<script defer src="firebase-config.js?v=20261204n"></script>
+<script defer src="sync.js?v=20261204n"></script>
+<script defer src="doc-viewer.js?v=20261204n"></script>
+<script defer src="docgate.js?v=20261204n"></script>
+<script defer src="feedback.js?v=20261204n"></script>
+<script defer src="aptitude.js?v=20261204n"></script>
+<script defer src="case-interview.js?v=20261204n"></script>
+<script defer src="data/competitions.js?v=20261204n"></script>
+<script defer src="contests.js?v=20261204n"></script>
+<script defer src="app.js?v=20261204n"></script>
 </body>
 </html>

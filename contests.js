@@ -6,20 +6,20 @@
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Trục thời gian: 12 tháng tính từ tháng hiện tại
+  // Trục cố định T1 đến T12 (lịch lặp lại hằng năm), có vạch đánh dấu hôm nay
   const now = new Date();
-  const months = Array.from({ length: 12 }, (_, i) => new Date(now.getFullYear(), now.getMonth() + i, 1));
-  const col = (m) => months.findIndex((d) => d.getMonth() + 1 === m);
+  const todayPos = ((now.getMonth() + (now.getDate() - 1) / 31) / 12 * 100).toFixed(2);
 
-  // Một khoảng tháng có thể vắt qua mép trục, khi đó vẽ thành hai đoạn
+  // Một khoảng vắt qua năm mới được vẽ thành hai đoạn, đoạn nối tiếp có dấu ›
   function bars(range, cls, label) {
     if (!range) return "";
-    const a = col(range[0]), b = col(range[1]);
-    const parts = a <= b ? [[a, b]] : [[a, 11], [0, b]];
-    return parts.map((p) => '<i class="tl-bar ' + cls + '" style="grid-column:' + (p[0] + 1) + " / " + (p[1] + 2) + '" title="' + label + '"></i>').join("");
+    const a = range[0], b = range[1];
+    const parts = a <= b ? [[a, b, ""]] : [[a, 12, " to"], [1, b, " from"]];
+    return parts.map((p) => '<i class="tl-bar ' + cls + p[2] + '" style="grid-column:' + p[0] + " / " + (p[1] + 1) + '" title="' + label + '"></i>').join("");
   }
+  const shortName = (n) => n.replace(/\s*\([^)]*\)/g, "").split(" – ")[0].replace(/ (Business )?(Case )?Competition$/, " Case").trim();
   const span = (r) => (r[0] === r[1] ? "tháng " + r[0] : "tháng " + r[0] + " đến " + r[1]);
-  const next = (c) => { const r = c.apply || c.event; return r ? col(r[0]) : 99; };
+  const next = (c) => { const r = c.apply || c.event; return r ? r[0] : 99; };
 
   const CATS = { all: "Mọi nhóm", case: "Business case, chiến lược", mkt: "Marketing, sáng tạo", fin: "Tài chính, kế toán", log: "Logistics",
     tech: "Công nghệ, dữ liệu, TMĐT", startup: "Khởi nghiệp, bền vững", biz: "Nhân sự, kinh doanh, mô phỏng", job: "Chương trình tuyển dụng (MT)" };
@@ -36,7 +36,7 @@
       c.event ? "Thi " + span(c.event) + (c.confirmed ? " (lịch 2027 đã công bố)" : " (dự đoán)") : ""].filter(Boolean).join(". ");
     const rows = [["Đơn vị", c.org], ["Đối tượng", c.who], ["Lệ phí", c.fee], ["Giải thưởng", c.prize], ["Ngôn ngữ", c.language], ["Độ khó", c.level], ["Ghi chú", c.note]]
       .filter((r) => r[1]).map((r) => "<p><b>" + r[0] + ":</b> " + esc(r[1]) + "</p>").join("");
-    return '<div class="tl-detail">' + (info ? "<p>" + esc(info) + ".</p>" : "") + rows +
+    return '<div class="tl-detail"><p><b>' + esc(c.name) + "</b></p>" + (info ? "<p>" + esc(info) + ".</p>" : "") + rows +
       (c.confidence ? "<p>" + CONF[c.confidence] + ".</p>" : "") +
       '<a class="pill-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener">Xem nguồn</a></div>';
   }
@@ -49,14 +49,14 @@
       (!q || (c.name + " " + (c.org || "") + " " + (c.field || "")).toLowerCase().includes(q))).sort((a, b) => next(a) - next(b));
     const dated = rows.filter((c) => c.apply || c.event);
     const undated = rows.filter((c) => !c.apply && !c.event);
-    const head = months.map((d, i) => "<span" + (i === 0 ? ' class="now"' : "") + ">T" + (d.getMonth() + 1) +
-      (i === 0 || d.getMonth() === 0 ? "<small>" + d.getFullYear() + "</small>" : "") + "</span>").join("");
+    const head = Array.from({ length: 12 }, (_, i) => "<span" + (i === now.getMonth() ? ' class="now"' : "") + ">T" + (i + 1) + "</span>").join("");
+    const badge = (c) => '<em class="tl-badge ' + c.scope + '">' + (c.scope === "vn" ? "VN" : "INTL") + "</em>";
     root.innerHTML =
-      '<div class="tl-legend"><span><i class="tl-key apply"></i>Mở đơn (dự đoán)</span><span><i class="tl-key event"></i>Thi, đã công bố</span><span><i class="tl-key guess"></i>Thi (dự đoán)</span></div>' +
-      '<div class="tl-scroll"><div class="tl"><div class="tl-row tl-head"><div class="tl-name">Cuộc thi</div><div class="tl-track">' + head + "</div></div>" +
-      dated.map((c) => '<details class="tl-item"><summary class="tl-row"><div class="tl-name"><b>' + esc(c.name) + "</b><small>" + sub(c) +
-        '</small></div><div class="tl-track">' + bars(c.apply, "apply", "Mở đơn (dự đoán)") + bars(c.event, c.confirmed ? "event" : "guess", "Thời gian thi") +
-        "</div></summary>" + detail(c) + "</details>").join("") + "</div></div>" +
+      '<div class="tl-legend"><span><i class="tl-key apply"></i>Mở đơn</span><span><i class="tl-key vn"></i>Thi, Việt Nam</span><span><i class="tl-key intl"></i>Thi, quốc tế</span><span>✓ đã công bố lịch 2027, còn lại là dự đoán</span></div>' +
+      '<div class="tl-scroll"><div class="tl" style="--today:' + todayPos + '%"><div class="tl-row tl-head"><div class="tl-name">Cuộc thi / chương trình</div><div class="tl-track">' + head + "</div></div>" +
+      dated.map((c) => '<details class="tl-item"><summary class="tl-row"><div class="tl-name" title="' + esc(c.name) + '">' + badge(c) + "<b>" +
+        esc(shortName(c.name)) + (c.confirmed ? " ✓" : "") + '</b></div><div class="tl-track">' + bars(c.apply, "apply", "Mở đơn") +
+        bars(c.event, c.scope, "Thời gian thi") + "</div></summary>" + detail(c) + "</details>").join("") + "</div></div>" +
       (undated.length ? '<h3 class="tl-sub">Chưa đủ dữ liệu để đoán lịch (' + undated.length + ")</h3>" + undated.map((c) =>
         '<details class="tl-item tl-plain"><summary><b>' + esc(c.name) + "</b><small>" + sub(c) + "</small></summary>" + detail(c) + "</details>").join("") : "") +
       (rows.length ? "" : '<p class="tl-undated">Không có cuộc thi nào khớp.</p>');
