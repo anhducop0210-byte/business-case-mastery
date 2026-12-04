@@ -1036,6 +1036,31 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
 .tl-undated{margin-top:16px;font-size:13px;color:var(--ink-faint);}
 @media (max-width:640px){.tl{min-width:620px;}.tl-row{grid-template-columns:170px minmax(0,1fr);}.tl-detail{position:sticky;left:0;max-width:calc(100vw - 40px);}}
 #lang-toggle{background:none;border:0;padding:4px 0;min-height:30px;font-size:12.5px;color:var(--ink-faint);text-align:left;text-decoration:underline;text-underline-offset:2px;}
+/* Giải case: thanh công cụ cuộn theo trang, đề bài và exhibit được ghim */
+#case-root .qr-bar{position:static;}
+.ci-split-binder{position:sticky; top:12px; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto;}
+@media (max-width:960px){.ci-split-binder{position:static; max-height:none;}}
+.ci-langseg{display:inline-flex; padding:3px; gap:2px; border:1px solid var(--line); border-radius:999px; background:var(--surface-2);}
+.ci-langseg button{border:0; background:none; border-radius:999px; padding:5px 13px; min-height:30px; font-size:12.5px; font-weight:600; color:var(--ink-faint);}
+.ci-langseg button[aria-pressed="true"]{background:var(--surface); color:var(--accent); box-shadow:0 1px 3px rgba(12,18,28,.16);}
+/* Chế độ tập trung và tờ nháp */
+body.focus-mode #sidebar{display:none;}
+body.focus-mode main{max-width:1440px;}
+.ws-fab{position:fixed; z-index:50; bottom:calc(22px + env(safe-area-inset-bottom, 0px)); border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:10px 16px; font-size:13px; font-weight:600; box-shadow:0 6px 18px rgba(12,18,28,.14);}
+.ws-fab[hidden]{display:none;}
+.ws-open{right:150px;}
+.ws-focus{right:238px;}
+.ws-pad{position:fixed; z-index:60; right:16px; bottom:76px; width:min(440px, calc(100vw - 32px)); height:min(520px, 70vh); display:flex; flex-direction:column; gap:8px; padding:12px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 48px rgba(12,18,28,.22);}
+.ws-pad[hidden],.ws-pad [hidden]{display:none;}
+.ws-pad.big{inset:12px; width:auto; height:auto;}
+.ws-head{display:flex; flex-wrap:wrap; gap:6px;}
+.ws-btn{border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft); border-radius:999px; padding:5px 11px; min-height:32px; font-size:12px; font-weight:600;}
+.ws-btn.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+.ws-text,.ws-canvas{flex:1; min-height:0; width:100%; border:1px solid var(--line); border-radius:10px; background:var(--surface);}
+.ws-text{resize:none; padding:12px; color:var(--ink); font:inherit; font-size:16px; line-height:1.6;}
+.ws-canvas{touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+.ws-note{font-size:11.5px; color:var(--ink-faint);}
+@media (max-width:900px){.ws-focus{display:none;}.ws-fab{bottom:calc(140px + env(safe-area-inset-bottom, 0px));}.ws-open{right:14px;}.ws-pad{bottom:calc(70px + env(safe-area-inset-bottom, 0px));}}
 </style>
 </head>
 <body>
@@ -1257,7 +1282,7 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
 <section class="section" id="sec-practice">
   <div class="eyebrow cat-pdf">Phần 5 · Tự giải, không chấm máy</div>
   <h2>Đề thi thật, tự giải rồi đối chiếu</h2>
-  <p class="lede">Đây là các đề thi thật nguyên bản từ Harvard Case Competition, HSBC DEAR TOP16, CBS và UVTN — tải đề trên trình duyệt, tự bấm giờ làm trên giấy rồi mở PDF đáp án vô địch để đối chiếu.</p>
+  <p class="lede">Đây là các đề thi thật nguyên bản từ Harvard Case Competition, HSBC, CBS và UVTN — tải đề trên trình duyệt, tự bấm giờ làm trên giấy rồi mở PDF đáp án vô địch để đối chiếu.</p>
 
   <div class="callout">
     <b>Cách luyện đúng (quan trọng):</b> (1) Đọc đề, tự bấm giờ 20–30 phút tự xây structure trên giấy. (2) Viết hẳn ra, đừng chỉ nghĩ trong đầu. (3) Chỉ sau đó mới mở đáp án để so sánh cách tiếp cận — muốn làm trắc nghiệm hoặc case mô phỏng chấm điểm tự động từng bước, hãy dùng nhóm <b>Luyện có chấm điểm</b> (phần 6 và 7).
@@ -1269,7 +1294,7 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
   </div>
 
   <div class="block">
-    <h3>HSBC — DEAR TOP16</h3>
+    <h3>HSBC Business Case</h3>
     <div id="hsbc-list"></div>
   </div>
 
@@ -1445,24 +1470,25 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=20261204r"></script>
-<script defer src="data/quizzes.js?v=20261204r"></script>
-<script defer src="data/cases.js?v=20261204r"></script>
-<script defer src="data/content-index.js?v=20261204r"></script>
-<script defer src="data/schema.js?v=20261204r"></script>
-<script defer src="supabase-config.js?v=20261204r"></script>
-<script defer src="backend.js?v=20261204r"></script>
-<script defer src="analytics.js?v=20261204r"></script>
-<script defer src="firebase-config.js?v=20261204r"></script>
-<script defer src="sync.js?v=20261204r"></script>
-<script defer src="doc-viewer.js?v=20261204r"></script>
-<script defer src="docgate.js?v=20261204r"></script>
-<script defer src="feedback.js?v=20261204r"></script>
-<script defer src="aptitude.js?v=20261204r"></script>
-<script defer src="case-interview.js?v=20261204r"></script>
-<script defer src="data/competitions.js?v=20261204r"></script>
-<script defer src="contests.js?v=20261204r"></script>
-<script defer src="app.js?v=20261204r"></script>
-<script defer src="i18n.js?v=20261204r"></script>
+<script defer src="data/frameworks.js?v=20261204s"></script>
+<script defer src="data/quizzes.js?v=20261204s"></script>
+<script defer src="data/cases.js?v=20261204s"></script>
+<script defer src="data/content-index.js?v=20261204s"></script>
+<script defer src="data/schema.js?v=20261204s"></script>
+<script defer src="supabase-config.js?v=20261204s"></script>
+<script defer src="backend.js?v=20261204s"></script>
+<script defer src="analytics.js?v=20261204s"></script>
+<script defer src="firebase-config.js?v=20261204s"></script>
+<script defer src="sync.js?v=20261204s"></script>
+<script defer src="doc-viewer.js?v=20261204s"></script>
+<script defer src="docgate.js?v=20261204s"></script>
+<script defer src="feedback.js?v=20261204s"></script>
+<script defer src="aptitude.js?v=20261204s"></script>
+<script defer src="case-interview.js?v=20261204s"></script>
+<script defer src="data/competitions.js?v=20261204s"></script>
+<script defer src="contests.js?v=20261204s"></script>
+<script defer src="app.js?v=20261204s"></script>
+<script defer src="workspace.js?v=20261204s"></script>
+<script defer src="i18n.js?v=20261204s"></script>
 </body>
 </html>

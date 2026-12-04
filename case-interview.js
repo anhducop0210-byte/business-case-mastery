@@ -636,6 +636,21 @@
     return true;
   }
 
+  function shuffled(n) {
+    const a = Array.from({ length: n }, function (_, i) { return i; });
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function langSwitchHTML() {
+    return '<span class="ci-langseg" role="group" aria-label="Ngôn ngữ đề bài">' + [["vi", "Tiếng Việt"], ["en", "English"]].map(function (l) {
+      return '<button type="button" data-ci-runlang="' + l[0] + '" aria-pressed="' + (activeSession.lang === l[0]) + '">' + l[1] + "</button>";
+    }).join("") + "</span>";
+  }
+
   function renderRunner() {
     if (!mountEl || !activeSession) return;
     const raw = getCaseById(activeSession.caseId);
@@ -665,7 +680,7 @@
           '<span class="ci-code">' + esc(c.code || c.id.toUpperCase()) + "</span>" +
           '<span class="qr-mode-tag">' + esc(c.industry) + "</span>" +
           '<button type="button" class="pill-btn" id="ci-copy-link">' + esc(t.copyLink) + "</button>" +
-          (c.hasEn ? '<button type="button" class="pill-btn" id="ci-toggle-lang">' + (activeSession.lang === "vi" ? "Switch to English" : "Chuyển Tiếng Việt") + "</button>" : "") +
+          (c.hasEn ? langSwitchHTML() : "") +
           (global.BCMAptitude ? '<button type="button" class="pill-btn ' + (calcState !== "hidden" ? "on" : "") + '" id="ci-calc-btn">' + esc(t.calcBtn) + "</button>" : "") +
         "</div>" +
       "</div>" +
@@ -726,7 +741,10 @@
       ? srvStep.optimalChoiceIndex
       : step.choices.findIndex(function (x) { return Boolean(x && x.isCorrect); });
 
-    step.choices.forEach(function (ch, ci) {
+    activeSession.order = activeSession.order || {};
+    const order = activeSession.order[sIdx] || (activeSession.order[sIdx] = shuffled(step.choices.length));
+    order.forEach(function (ci, pos) {
+      const ch = step.choices[ci];
       const isSelected = selIdx === ci;
       let cls = "ci-choice";
       if (isSelected) cls += " sel";
@@ -736,7 +754,7 @@
         else if (isSelected) cls += " wrong";
       }
       stepHTML += '<button type="button" class="' + cls + '" data-ci-choice="' + ci + '"' + (isLocked ? " disabled" : "") + ">" +
-        '<span class="ci-choice-let mono">' + (letters[ci] || (ci + 1)) + "</span>" +
+        '<span class="ci-choice-let mono">' + (letters[pos] || (pos + 1)) + "</span>" +
         '<span class="ci-choice-txt">' + esc(ch.label) + "</span>" +
         "</button>";
     });
@@ -807,10 +825,10 @@
 
     wireCopyButton(document.getElementById("ci-copy-link"), c, t);
 
-    const langBtn = document.getElementById("ci-toggle-lang");
-    if (langBtn) {
+    mountEl.querySelectorAll("[data-ci-runlang]").forEach(function (langBtn) {
       langBtn.addEventListener("click", async function () {
-        const nextLang = activeSession.lang === "vi" ? "en" : "vi";
+        const nextLang = langBtn.getAttribute("data-ci-runlang");
+        if (nextLang === activeSession.lang) return;
         activeSession.lang = nextLang;
         uiLang = nextLang;
         const curIdx = activeSession.stepIdx;
@@ -831,7 +849,7 @@
         }
         renderRunner();
       });
-    }
+    });
 
     const calcBtn = document.getElementById("ci-calc-btn");
     if (calcBtn) {
@@ -976,7 +994,7 @@
       '<div class="qr-bar-right">' +
         '<span class="ci-code">' + esc(c.code || c.id.toUpperCase()) + "</span>" +
         '<button type="button" class="pill-btn" id="ci-copy-link">' + esc(t.copyLink) + "</button>" +
-        (c.hasEn ? '<button type="button" class="pill-btn" id="ci-toggle-lang">' + (activeSession.lang === "vi" ? "Switch to English" : "Chuyển Tiếng Việt") + "</button>" : "") +
+        (c.hasEn ? langSwitchHTML() : "") +
       "</div>" +
       "</div></div>";
 
@@ -1101,10 +1119,10 @@
     document.getElementById("ci-redo-btn").addEventListener("click", function () {
       startCase(c.id);
     });
-    const langBtn = document.getElementById("ci-toggle-lang");
-    if (langBtn) {
+    mountEl.querySelectorAll("[data-ci-runlang]").forEach(function (langBtn) {
       langBtn.addEventListener("click", async function () {
-        const nextLang = activeSession.lang === "vi" ? "en" : "vi";
+        const nextLang = langBtn.getAttribute("data-ci-runlang");
+        if (nextLang === activeSession.lang) return;
         activeSession.lang = nextLang;
         uiLang = nextLang;
         if (global.BCMBackend && global.BCMBackend.isConfigured() && (!activeSession.serverDebrief || !activeSession.serverDebrief[nextLang])) {
@@ -1118,7 +1136,7 @@
         }
         renderRunner();
       });
-    }
+    });
     mountEl.querySelectorAll("[data-ci-related]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         startCase(btn.getAttribute("data-ci-related"));
