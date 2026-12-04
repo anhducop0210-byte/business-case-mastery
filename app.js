@@ -67,6 +67,19 @@ function renderRoadmap(){
     el.addEventListener("click", ()=>{ location.hash = "#"+el.getAttribute("data-goto"); });
   });
 }
+// Mỗi ngày giới thiệu một case, lần lượt hết danh sách rồi quay vòng
+function renderTodayCase(){
+  const list = window.CASE_INTERVIEWS || [];
+  if(!list.length) return;
+  const now = new Date();
+  const day = Math.floor((now.getTime() - now.getTimezoneOffset()*60000) / 86400000);
+  const c = list[day % list.length];
+  mount("today-case", `<div class="today">
+    <div class="today-kicker"><b>Case hôm nay</b><span>${esc(c.industry)}</span><span>${esc(c.difficulty)}</span></div>
+    <div><h3>${esc(c.title)}</h3><p>${esc(c.hook)}</p></div>
+    <a href="#case/${esc(c.code)}">Giải case này</a>
+  </div>`);
+}
 function renderFunnel(){
   mount("mt-funnel", MT_FUNNEL.map((s,i)=>`
     <div class="fstep">
@@ -1209,7 +1222,7 @@ function init(){
       onOpenConfigModal: openAuthModal
     });
   }
-  renderRoadmap(); renderFunnel(); renderSkills(); renderFAQ();
+  renderRoadmap(); renderTodayCase(); renderFunnel(); renderSkills(); renderFAQ();
   renderProcess(); renderFrameworks(); renderToolkitFiles();
   renderMkt4P(); renderBrandFunnel(); renderMarketingFiles();
   renderCaseTypes(); renderPractice(); renderAptitude(); wireAptTabs(); renderQuizRoot();
