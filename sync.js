@@ -986,7 +986,8 @@
         emitAuth();
         global.BCMBackend.loadUserProgress().then(async function (remoteData) {
           const owner = lsGet(KEYS.ownerUid);
-          if (guestSnapshot && remoteData && (!owner || owner === sbUser.uid)) {
+          const otherAccount = owner && owner !== sbUser.uid && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(owner);
+          if (guestSnapshot && remoteData && !otherAccount) {
             await global.BCMBackend.pushLocalProgress(guestSnapshot, remoteData);
           }
           let finalData = remoteData || guestSnapshot || readLocalData();
@@ -1021,7 +1022,12 @@
       }
     }
 
-    const restoredPhone = restorePhoneSession();
+    if (sbConfigured) {
+      // Phiên SĐT/demo cũ đã ngừng dùng; tiến độ vẫn nằm trên máy và được gộp khi đăng nhập Google
+      lsRemove(KEYS.phoneSession);
+      lsRemove(KEYS.demoSession);
+    }
+    const restoredPhone = sbConfigured ? false : restorePhoneSession();
     if (sbConfigured) {
       if (global.BCMBackend.onAuthChange) {
         global.BCMBackend.onAuthChange(handleSupabaseUser);
@@ -1031,8 +1037,7 @@
           handleSupabaseUser(sbUser);
         } else if (state.configured) {
           initFirebaseSDK();
-        } else if (!restoredPhone) {
-          restoreDemoSession();
+        } else {
           emitAuth();
           emitData();
         }

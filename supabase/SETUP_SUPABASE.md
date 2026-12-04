@@ -5,8 +5,8 @@ Trang web **Business Case Mastery** đã cài sẵn toàn bộ tầng tích hợ
 > **Trạng thái 04/12/2026:** project của bản web đang chạy **đã được thiết lập xong** (schema, seed, Site URL, tắt *Confirm email*, publishable key trong `supabase-config.js`). Các bước bên dưới chỉ cần khi dựng lại project mới.
 >
 > - Xem học viên: **Table Editor → `profiles`** hoặc view **`v_admin_user_overview`** (đăng nhập dashboard là xem được, không cần phong role admin).
-> - Chưa bật đăng nhập Google. Sau khi bật provider Google trong Supabase, đổi `googleEnabled: true` trong `supabase-config.js`.
-> - Vì *Confirm email* đang tắt, email đăng ký **không được xác minh**; đừng dùng email của học viên làm căn cứ cấp quyền. Muốn bật lại cần cấu hình SMTP riêng.
+> - **Chỉ đăng nhập bằng Google** (provider Email đã tắt). OAuth client nằm ở Google Cloud project `business-case-mastery`.
+> - Đăng nhập dùng PKCE; `index.html` có CSP, thêm dịch vụ ngoài nào thì phải khai báo ở đó. Các bước 3 bên dưới về Email/*Confirm email* không còn áp dụng.
 
 ---
 

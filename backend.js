@@ -51,33 +51,51 @@
     });
   }
 
-  function captureOAuthHashIfAny() {
-    const h = String((global.location && global.location.hash) || "");
-    if (h.indexOf("access_token=") === -1) return false;
-    const sp = new URLSearchParams(h.replace(/^#/, ""));
-    const token = sp.get("access_token");
-    if (!token) return false;
-    const expiresIn = Number(sp.get("expires_in") || 3600);
-    const sess = {
-      access_token: token,
-      refresh_token: sp.get("refresh_token") || "",
-      expires_at: Math.floor(Date.now() / 1000) + expiresIn,
-      user: null
-    };
-    saveSession(sess);
+  // Đăng nhập dùng PKCE: chỉ trình duyệt đã bấm nút (giữ verifier) mới đổi được ?code= lấy phiên.
+  // Cố ý KHÔNG nhận access_token từ URL, tránh bị gửi link để đăng nhập vào tài khoản người khác.
+  const PKCE_KEY = "bcm_sb_pkce";
+
+  function base64Url(bytes) {
+    return global.btoa(String.fromCharCode.apply(null, bytes))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function completeOAuthIfAny() {
+    const params = new URLSearchParams((global.location && global.location.search) || "");
+    const code = params.get("code");
+    if (!code && !params.get("error")) return;
+    let verifier = null;
     try {
-      if (global.history && global.history.replaceState) {
-        global.history.replaceState(null, "", global.location.pathname + "#overview");
-      }
+      verifier = global.localStorage.getItem(PKCE_KEY);
+      global.localStorage.removeItem(PKCE_KEY);
     } catch (e) {}
-    return true;
+    try {
+      global.history.replaceState(null, "", global.location.pathname + global.location.hash);
+    } catch (e) {}
+    if (!code || !verifier) return;
+    const c = cfg();
+    try {
+      const res = await fetch(c.url + "/auth/v1/token?grant_type=pkce", {
+        method: "POST",
+        headers: { apikey: c.anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.access_token) return;
+      saveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || "",
+        expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
+        user: data.user || null
+      });
+    } catch (e) {}
   }
 
   async function init() {
     if (!isConfigured()) return null;
-    const hadOAuthHash = captureOAuthHashIfAny();
     currentSession = currentSession || loadStoredSession();
-    if (hadOAuthHash || (currentSession && !currentSession.user)) {
+    await completeOAuthIfAny();
+    if (currentSession && !currentSession.user) {
       await fetchCurrentUser();
     } else if (currentSession) {
       await ensureFreshToken();
@@ -177,81 +195,15 @@
     return h;
   }
 
-  async function signUpEmail(displayName, email, password) {
-    if (!isConfigured()) return { ok: false, error: "Chưa cấu hình Supabase." };
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanName = String(displayName || "").trim();
-    const pwd = String(password || "");
-    if (!cleanName || cleanName.length < 2) return { ok: false, error: "Nhập họ tên tối thiểu 2 ký tự." };
-    if (!cleanEmail || cleanEmail.indexOf("@") === -1) return { ok: false, error: "Email không hợp lệ." };
-    if (pwd.length < 6) return { ok: false, error: "Mật khẩu tối thiểu 6 ký tự." };
-
+  async function signInGoogle() {
+    if (!isConfigured() || !global.crypto || !global.crypto.subtle) return;
     const c = cfg();
-    try {
-      const res = await fetch(c.url + "/auth/v1/signup", {
-        method: "POST",
-        headers: { apikey: c.anonKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: cleanEmail,
-          password: pwd,
-          data: { full_name: cleanName }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        return { ok: false, error: (data && (data.msg || data.error_description || data.message)) || "Đăng ký thất bại." };
-      }
-      if (data && data.access_token) {
-        saveSession({
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || "",
-          expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
-          user: data.user || { id: data.user && data.user.id, email: cleanEmail, user_metadata: { full_name: cleanName } }
-        });
-        emitAuth();
-        return { ok: true, needsConfirm: false, user: getUser() };
-      }
-      return { ok: true, needsConfirm: true, message: "Đã gửi email xác nhận. Hãy mở hộp thư bấm xác nhận rồi đăng nhập." };
-    } catch (err) {
-      return { ok: false, error: "Lỗi kết nối máy chủ Supabase." };
-    }
-  }
-
-  async function signInEmail(email, password) {
-    if (!isConfigured()) return { ok: false, error: "Chưa cấu hình Supabase." };
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    const pwd = String(password || "");
-    if (!cleanEmail || !pwd) return { ok: false, error: "Vui lòng nhập đầy đủ Email và Mật khẩu." };
-
-    const c = cfg();
-    try {
-      const res = await fetch(c.url + "/auth/v1/token?grant_type=password", {
-        method: "POST",
-        headers: { apikey: c.anonKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail, password: pwd })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.access_token) {
-        return { ok: false, error: (data && (data.error_description || data.msg || data.message)) || "Sai email hoặc mật khẩu." };
-      }
-      saveSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token || "",
-        expires_at: Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600),
-        user: data.user || { email: cleanEmail }
-      });
-      emitAuth();
-      return { ok: true, user: getUser() };
-    } catch (err) {
-      return { ok: false, error: "Lỗi kết nối máy chủ Supabase." };
-    }
-  }
-
-  function signInGoogle() {
-    if (!isConfigured()) return;
-    const c = cfg();
+    const verifier = base64Url(Array.from(global.crypto.getRandomValues(new Uint8Array(48))));
+    const digest = await global.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+    try { global.localStorage.setItem(PKCE_KEY, verifier); } catch (e) { return; }
     const redir = encodeURIComponent(global.location.origin + global.location.pathname);
-    global.location.href = c.url + "/auth/v1/authorize?provider=google&redirect_to=" + redir;
+    global.location.href = c.url + "/auth/v1/authorize?provider=google&redirect_to=" + redir +
+      "&code_challenge=" + base64Url(Array.from(new Uint8Array(digest))) + "&code_challenge_method=s256";
   }
 
   async function signOut() {
@@ -454,8 +406,6 @@
     getUser: getUser,
     getSession: function () { return currentSession; },
     onAuthChange: onAuthChange,
-    signUpEmail: signUpEmail,
-    signInEmail: signInEmail,
     signInGoogle: signInGoogle,
     signOut: signOut,
     fetchCaseForPlay: fetchCaseForPlay,

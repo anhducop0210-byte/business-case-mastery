@@ -587,12 +587,13 @@
       if (cachedBuf) {
         cacheHit = true;
         loadingMsgEl.textContent = "Đang mở từ bộ nhớ đệm trình duyệt…";
-        loadingTask = pdfjs.getDocument({ data: cachedBuf });
+        loadingTask = pdfjs.getDocument({ data: cachedBuf, isEvalSupported: false });
       } else {
         loadingMsgEl.textContent = "Đang tải nhanh trang đầu PDF (Fast Web View)…";
         armWatchdog("Hết thời gian tải tệp PDF. Kiểm tra mạng hoặc tải file gốc.");
         loadingTask = pdfjs.getDocument({
           url: pdfUrl,
+          isEvalSupported: false,
           withCredentials: false,
           disableRange: false,
           disableStream: false,

@@ -40,7 +40,7 @@ BEGIN
   INSERT INTO public.profiles (id, display_name, email)
   VALUES (
     NEW.id,
-    COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'full_name'), ''), split_part(COALESCE(NEW.email, 'user'), '@', 1)),
+    left(COALESCE(NULLIF(trim(NEW.raw_user_meta_data->>'full_name'), ''), split_part(COALESCE(NEW.email, 'user'), '@', 1)), 120),
     NEW.email
   )
   ON CONFLICT (id) DO NOTHING;
@@ -762,3 +762,33 @@ GRANT SELECT ON public.v_admin_user_overview, public.v_admin_daily_traffic,
   public.v_admin_case_performance TO authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
+-- 10. Hardening: giới hạn kích thước dữ liệu người dùng tự ghi + thu hẹp quyền gọi hàm
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_len_chk;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_len_chk
+  CHECK (char_length(display_name) <= 120 AND char_length(coalesce(last_section, '')) <= 40);
+
+ALTER TABLE public.analytics_events DROP CONSTRAINT IF EXISTS analytics_len_chk;
+ALTER TABLE public.analytics_events ADD CONSTRAINT analytics_len_chk
+  CHECK (char_length(coalesce(route, '')) <= 200 AND char_length(coalesce(target_id, '')) <= 160
+         AND coalesce(viewport_w, 0) BETWEEN 0 AND 20000);
+
+ALTER TABLE public.user_quiz_attempts DROP CONSTRAINT IF EXISTS quiz_att_chk;
+ALTER TABLE public.user_quiz_attempts ADD CONSTRAINT quiz_att_chk
+  CHECK (char_length(quiz_id) <= 80 AND char_length(quiz_category) <= 20 AND char_length(mode) <= 20
+         AND total BETWEEN 0 AND 500 AND correct BETWEEN 0 AND total AND duration_sec >= 0
+         AND coalesce(pg_column_size(breakdown_json), 0) <= 4000);
+
+ALTER TABLE public.user_case_attempts DROP CONSTRAINT IF EXISTS case_att_chk;
+ALTER TABLE public.user_case_attempts ADD CONSTRAINT case_att_chk
+  CHECK (total_steps BETWEEN 1 AND 20 AND score BETWEEN 0 AND total_steps
+         AND pg_column_size(selections_json) <= 4000);
+
+ALTER FUNCTION public.prevent_role_self_escalation() SET search_path = public;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.prevent_role_self_escalation() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.upsert_module_done(text, boolean) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.record_asset_read(text) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.get_my_progress_snapshot() FROM PUBLIC, anon;

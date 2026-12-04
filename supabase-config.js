@@ -12,8 +12,8 @@ window.BCM_SUPABASE_CONFIG = {
   url: "https://vvvfjfloavijoeeadist.supabase.co",
   // Publishable key: được phép công khai, dữ liệu được bảo vệ bằng RLS. KHÔNG dán secret key vào đây.
   anonKey: "sb_publishable_oaw4_MtArvpzJT7z8JRWcQ_j5J9p-TS",
-  // Đổi thành true sau khi bật provider Google trong Supabase
-  googleEnabled: false
+  // Đăng nhập chỉ qua Google (provider Email đã tắt trong Supabase)
+  googleEnabled: true
 };
 
 window.BCM_ANALYTICS_CONFIG = {
