@@ -1358,7 +1358,7 @@
           "q": "Hỏi: 'Tổng lợi nhuận ròng cuối cùng của chiến dịch 4 kênh (sau khi trừ thêm cả chi phí nhân sự vận hành team Marketing) là bao nhiêu?' — Đánh giá 2 dữ kiện:",
           "dsStatements": [
             "(1) Lương và phúc lợi team Marketing chiếm đúng 8% tổng doanh thu thu về từ 4 kênh.",
-            "(2) Chi phí hoa hồng cổng thanh toán đã nằm sẵn trong giá vốn (tức đã trừ để ra Biên gộp)."
+            "(2) Ngoài giá vốn, tiền quảng cáo và chi phí team Marketing, chiến dịch không phát sinh khoản chi nào khác."
           ],
           "opts": [
             "Chỉ (1) đủ, còn (2) riêng lẻ không đủ",
@@ -1367,7 +1367,7 @@
             "Ngay cả kết hợp cả (1) và (2) vẫn không đủ"
           ],
           "correct": 2,
-          "explain": "Từ bảng tính được Đóng góp ròng sau Ads = 217,8 tr và Tổng Doanh thu = 1.444 tr. Nhờ (1) tính được chi phí team = 8%×1.444 = 115,52 tr. Nhưng vẫn cần (2) để khẳng định không còn chi phí thanh toán ẩn ngoài COGS trước khi kết luận lợi nhuận ròng cuối cùng."
+          "explain": "Từ bảng tính được Đóng góp ròng sau Ads = 217,8 tr và Tổng Doanh thu = 1.444 tr. Nhờ (1) tính được chi phí team = 8%×1.444 = 115,52 tr. Nhưng (1) chưa cho biết còn khoản chi nào khác hay không; cần thêm (2) mới kết luận được lợi nhuận cuối cùng."
         }
       ]
     },
