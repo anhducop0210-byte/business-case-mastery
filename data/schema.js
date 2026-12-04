@@ -93,7 +93,9 @@
   function getRelatedForCase(caseId) {
     const c = getById(caseId);
     if (!c) return { assets: [], modules: [], quizzes: [] };
-    const assets = resolveList(c.relatedAssets, "asset");
+    const assets = (global.BCMContentIndex && global.BCMContentIndex.getRelatedDocsFor)
+      ? global.BCMContentIndex.getRelatedDocsFor(caseId)
+      : resolveList(c.relatedAssets, "asset");
     const modules = resolveList(c.relatedModules, "module");
     const tagSet = Object.create(null);
     (c.tags || []).forEach(function (t) { tagSet[String(t).toLowerCase()] = true; });
@@ -106,7 +108,9 @@
   function getRelatedForQuiz(quizId) {
     const q = getById(quizId);
     if (!q) return { assets: [], modules: [], cases: [] };
-    const assets = resolveList(q.relatedAssets, "asset");
+    const assets = (global.BCMContentIndex && global.BCMContentIndex.getRelatedDocsFor)
+      ? global.BCMContentIndex.getRelatedDocsFor(quizId)
+      : resolveList(q.relatedAssets, "asset");
     const modules = resolveList(q.relatedModules, "module");
     const tagSet = Object.create(null);
     (q.tags || []).forEach(function (t) { tagSet[String(t).toLowerCase()] = true; });
@@ -119,8 +123,11 @@
   function getRelatedForModule(moduleId) {
     const m = getById(moduleId);
     if (!m) return { assets: [], quizzes: [], cases: [] };
+    const assets = (global.BCMContentIndex && global.BCMContentIndex.getRelatedDocsFor)
+      ? global.BCMContentIndex.getRelatedDocsFor(moduleId)
+      : resolveList(m.relatedAssets, "asset");
     return {
-      assets: resolveList(m.relatedAssets, "asset"),
+      assets: assets,
       quizzes: resolveList(m.relatedQuizzes, "quiz"),
       cases: resolveList(m.relatedCases, "case")
     };
@@ -134,7 +141,7 @@
     const assetsRead = snap.assetsRead || {};
 
     const learningModules = getByType("module").filter(function (m) {
-      return m.group === "learn" || m.group === "practice";
+      return m.group === "learn" || m.group === "selfstudy" || m.group === "interactive" || m.group === "practice";
     });
     const modulesJoined = learningModules.map(function (m) {
       return {
@@ -198,6 +205,10 @@
   }
 
   function validateIntegrity() {
+    const contentCheck = (global.BCMContentIndex && global.BCMContentIndex.validate)
+      ? global.BCMContentIndex.validate()
+      : { ok: true, missingFields: [], badViewer: [] };
+
     _cache = null;
     const store = idx();
     const danglingRefs = [];
@@ -212,7 +223,7 @@
       });
       [
         ["relatedAssets", "asset"],
-        ["relatedModules", "module"],
+        ["relatedModules", null],
         ["relatedQuizzes", "quiz"],
         ["relatedCases", "case"]
       ].forEach(function (pair) {
@@ -220,14 +231,18 @@
         if (!Array.isArray(list)) return;
         list.forEach(function (refId) {
           const target = store.byId[refId];
-          if (!target || target.entityType !== pair[1]) {
+          if (!target || (pair[1] && target.entityType !== pair[1])) {
             danglingRefs.push({ from: ent.id, field: pair[0], refId: refId });
           }
         });
       });
     });
 
-    const ok = store.duplicateIds.length === 0 && danglingRefs.length === 0 && missingMeta.length === 0;
+    const ok =
+      store.duplicateIds.length === 0 &&
+      danglingRefs.length === 0 &&
+      missingMeta.length === 0 &&
+      contentCheck.ok;
     return {
       ok: ok,
       schemaVersion: SCHEMA_VERSION,
@@ -242,7 +257,8 @@
       },
       duplicateIds: store.duplicateIds,
       danglingRefs: danglingRefs,
-      missingMeta: missingMeta
+      missingMeta: missingMeta,
+      contentIndexCheck: contentCheck
     };
   }
 

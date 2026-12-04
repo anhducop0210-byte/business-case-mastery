@@ -24,6 +24,10 @@
   --line:#dbe1e8; --line-soft:#e9edf1;
   --accent:#146b5e; --accent-ink:#ffffff; --accent-soft:#e3f1ee;
   --gold:#a9711e; --gold-soft:#f6ead2;
+  --cat-learn:#146b5e; --cat-learn-soft:#e3f1ee;
+  --cat-pdf:#a9711e; --cat-pdf-soft:#f6ead2;
+  --cat-sim:#4338ca; --cat-sim-soft:#ebeafc;
+  --cat-res:#475569; --cat-res-soft:#eef2f6;
   --good:#1f7a4d; --warn:#9a6b11; --bad:#b1402f;
   --font-display:'Be Vietnam Pro',system-ui,sans-serif;
   --font-body:'Be Vietnam Pro',system-ui,sans-serif;
@@ -39,6 +43,10 @@
     --line:#2a3342; --line-soft:#232b38;
     --accent:#3cc9ad; --accent-ink:#06211c; --accent-soft:#17332d;
     --gold:#e3b24d; --gold-soft:#332817;
+    --cat-learn:#3cc9ad; --cat-learn-soft:#17332d;
+    --cat-pdf:#e3b24d; --cat-pdf-soft:#332817;
+    --cat-sim:#818cf8; --cat-sim-soft:#22244a;
+    --cat-res:#94a3b8; --cat-res-soft:#1e2633;
     --good:#4cd38a; --warn:#e3b24d; --bad:#f08571;
     color-scheme: dark;
   }
@@ -49,6 +57,10 @@
   --line:#2a3342; --line-soft:#232b38;
   --accent:#3cc9ad; --accent-ink:#06211c; --accent-soft:#17332d;
   --gold:#e3b24d; --gold-soft:#332817;
+  --cat-learn:#3cc9ad; --cat-learn-soft:#17332d;
+  --cat-pdf:#e3b24d; --cat-pdf-soft:#332817;
+  --cat-sim:#818cf8; --cat-sim-soft:#22244a;
+  --cat-res:#94a3b8; --cat-res-soft:#1e2633;
   --good:#4cd38a; --warn:#e3b24d; --bad:#f08571;
   color-scheme: dark;
 }
@@ -102,9 +114,13 @@ nav#navlist{padding:10px 10px 12px; display:flex; flex-direction:column; gap:2px
 .nav-group{margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); display:flex; flex-direction:column; gap:2px;}
 .nav-group-head{
   display:flex; align-items:center; justify-content:space-between; gap:6px;
-  padding:2px 8px 5px; font-size:10.5px; font-weight:800; letter-spacing:.06em;
+  padding:2px 8px 5px; font-size:10.5px; font-weight:800; letter-spacing:.05em;
   text-transform:uppercase; color:var(--ink-faint);
 }
+.nav-group.grp-learn .nav-group-head{color:var(--cat-learn);}
+.nav-group.grp-pdf .nav-group-head{color:var(--cat-pdf);}
+.nav-group.grp-sim .nav-group-head{color:var(--cat-sim);}
+.nav-group.grp-res .nav-group-head{color:var(--cat-res);}
 .nav-gcount{
   font-family:var(--font-mono); font-size:10px; font-weight:700;
   background:var(--surface-2); border:1px solid var(--line-soft); color:var(--ink-faint);
@@ -120,14 +136,31 @@ nav#navlist a .num{
   display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex:none;
   font-family:var(--font-mono); margin-top:1px;
 }
+.nav-group.grp-pdf a .num{background:var(--cat-pdf-soft); color:var(--cat-pdf);}
+.nav-group.grp-sim a .num{background:var(--cat-sim-soft); color:var(--cat-sim);}
+.nav-group.grp-res a .num{background:var(--cat-res-soft); color:var(--cat-res);}
 nav#navlist a .nav-txt{display:flex; flex-direction:column; min-width:0; flex:1;}
+nav#navlist a .nav-title-row{display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap;}
 nav#navlist a .nav-title{overflow-wrap:anywhere;}
+nav#navlist a .nav-mode-badge{
+  font-size:9.5px; font-weight:800; letter-spacing:.02em; padding:1.5px 6px; border-radius:99px;
+  white-space:nowrap; flex:none;
+}
+.nav-mode-badge.pdf{background:var(--cat-pdf-soft); color:var(--cat-pdf);}
+.nav-mode-badge.sim{background:var(--cat-sim-soft); color:var(--cat-sim);}
+.nav-mode-badge.res{background:var(--cat-res-soft); color:var(--cat-res);}
 nav#navlist a .nav-sub{font-size:11px; font-weight:500; color:var(--ink-faint); margin-top:2px; line-height:1.25;}
 nav#navlist a.done .num{background:var(--good); color:#fff;}
 nav#navlist a:hover{background:var(--surface-2); color:var(--ink);}
 nav#navlist a.active{background:var(--accent-soft); color:var(--accent);}
 nav#navlist a.active .nav-sub{color:color-mix(in srgb, var(--accent) 78%, var(--ink-soft));}
 nav#navlist a.active .num{background:var(--accent); color:var(--accent-ink);}
+.nav-group.grp-pdf a.active{background:var(--cat-pdf-soft); color:var(--cat-pdf);}
+.nav-group.grp-pdf a.active .num{background:var(--cat-pdf); color:#fff;}
+.nav-group.grp-sim a.active{background:var(--cat-sim-soft); color:var(--cat-sim);}
+.nav-group.grp-sim a.active .num{background:var(--cat-sim); color:#fff;}
+.nav-group.grp-res a.active{background:var(--cat-res-soft); color:var(--ink);}
+.nav-group.grp-res a.active .num{background:var(--cat-res); color:#fff;}
 
 #sidebar-foot{padding:12px 16px 16px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-faint); display:flex; flex-direction:column; gap:8px;}
 #auth-box{display:flex; flex-direction:column; gap:6px;}
@@ -224,12 +257,18 @@ nav#navlist a.active .num{background:var(--accent); color:var(--accent-ink);}
   box-shadow:0 -6px 24px -8px rgba(18,26,40,.14);
 }
 .mtab-btn{
-  border:none; background:transparent; color:var(--ink-faint); padding:5px 4px; border-radius:10px;
+  border:none; background:transparent; color:var(--ink-faint); padding:5px 2px; border-radius:10px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-  font-size:11px; font-weight:700; min-height:44px; min-width:0;
+  font-size:10.5px; font-weight:700; min-height:44px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .mtab-btn .mtab-ico{font-size:15px; line-height:1;}
 .mtab-btn.active{background:var(--accent-soft); color:var(--accent);}
+.mtab-btn.active[data-mtab="selfstudy"]{background:var(--cat-pdf-soft); color:var(--cat-pdf);}
+.mtab-btn.active[data-mtab="interactive"]{background:var(--cat-sim-soft); color:var(--cat-sim);}
+.mtab-btn.active[data-mtab="library"]{background:var(--cat-res-soft); color:var(--ink);}
+@media (max-width:420px){
+  .mtab-btn{font-size:9.8px;}
+}
 #mobile-group-sheet{
   display:none; position:fixed; left:12px; right:12px; bottom:calc(68px + env(safe-area-inset-bottom, 0px)); z-index:39;
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
@@ -258,6 +297,12 @@ main{flex:1; padding:38px 42px 90px; max-width:1020px; width:100%; min-width:0; 
 
 .eyebrow{font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
 .eyebrow .dash{width:16px;height:2px;background:var(--gold);border-radius:2px;}
+.eyebrow.cat-pdf{color:var(--cat-pdf);}
+.eyebrow.cat-pdf .dash{background:var(--cat-pdf);}
+.eyebrow.cat-sim{color:var(--cat-sim);}
+.eyebrow.cat-sim .dash{background:var(--cat-sim);}
+.eyebrow.cat-res{color:var(--cat-res);}
+.eyebrow.cat-res .dash{background:var(--cat-res);}
 .section > h2{font-size:30px; margin-bottom:10px;}
 .section > .lede{font-size:16px; color:var(--ink-soft); max-width:62ch; margin-bottom:28px;}
 .block{margin:34px 0; min-width:0;}
@@ -417,7 +462,7 @@ main{flex:1; padding:38px 42px 90px; max-width:1020px; width:100%; min-width:0; 
   #sidebar.open{transform:translateX(0);}
   #sidebar-close{display:flex;}
   #topbar{display:flex;}
-  #mobile-tabbar{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px;}
+  #mobile-tabbar{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:2px;}
   nav#navlist a{padding:9px 10px; min-height:42px;}
   main{padding:22px 16px 104px;}
   .section > h2{font-size:24px;}
@@ -819,6 +864,10 @@ main.lib-split-wide{max-width:1340px;}
 .lib-workspace.split-open{display:grid; grid-template-columns:minmax(310px, 0.9fr) minmax(0, 1.45fr); gap:18px; align-items:start;}
 .lib-list-col{min-width:0;}
 .lib-workspace.split-open #lib-list{max-height:calc(100vh - 230px); overflow-y:auto; padding-right:4px;}
+#lib-list > .file{flex:0 0 auto;}
+.lib-workspace.split-open #lib-list > .file{flex-wrap:wrap; gap:8px 10px;}
+.lib-workspace.split-open #lib-list > .file .meta{flex:1 1 170px;}
+.lib-workspace.split-open #lib-list > .file .file-actions{margin-left:auto;}
 .lib-viewer-col{
   position:sticky; top:16px; background:var(--surface); border:1px solid var(--line);
   border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
@@ -840,8 +889,127 @@ main.lib-split-wide{max-width:1340px;}
   display:inline-flex; align-items:center; justify-content:center;
 }
 .file .go-ext:hover{border-color:var(--accent); color:var(--accent);}
+.lib-filter-block{display:flex; flex-direction:column; gap:8px; margin-bottom:14px;}
+.lib-filter-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.lib-filter-lbl{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); min-width:54px;}
+.lib-rel-row{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;}
+.lib-rel-pill{
+  font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:99px;
+  background:var(--surface-2); border:1px solid var(--line); color:var(--ink-soft);
+  max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.lib-rel-pill:hover{border-color:var(--accent); color:var(--accent);}
+.lib-doc-badges{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:4px;}
+.lib-cat-tag,.lib-type-tag{font-size:10px; font-weight:800; padding:1.5px 7px; border-radius:6px;}
+.lib-cat-tag{background:var(--accent-soft); color:var(--accent);}
+.lib-type-tag{background:var(--surface-2); border:1px solid var(--line-soft); color:var(--ink-soft);}
+
+/* Case Binder Related Docs (E4/E6) */
+.ci-binder-docs{
+  margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);
+}
+.ci-binder-docs summary{
+  cursor:pointer; font-size:12px; font-weight:800; color:var(--accent); list-style:none;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 0;
+}
+.ci-binder-docs summary::-webkit-details-marker{display:none;}
+.ci-binder-docs-list{display:flex; flex-direction:column; gap:7px; margin-top:8px;}
+.ci-binder-docs-list .file{padding:9px 10px;}
+
+/* E6: Universal PDF.js & Office Document Viewer */
+#doc-viewer-modal{
+  display:none; position:fixed; inset:0; z-index:110;
+  background:rgba(12,18,28,.64); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+  padding:14px; align-items:center; justify-content:center;
+}
+#doc-viewer-modal.open{display:flex;}
+.dv-modal-box{
+  width:min(1080px, 100%); height:min(90vh, 880px); height:min(90dvh, 880px);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.45); overflow:hidden; display:flex; flex-direction:column; min-width:0;
+}
+@media (max-width:768px){
+  #doc-viewer-modal{padding:0;}
+  .dv-modal-box{width:100%; height:100vh; height:100dvh; border-radius:0; border:none;}
+}
+.lib-viewer-col .dv-shell{height:calc(100vh - 76px); min-height:520px;}
+.dv-shell{display:flex; flex-direction:column; width:100%; height:100%; min-height:0; min-width:0; background:var(--surface);}
+.dv-head{
+  flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  padding:calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+  border-bottom:1px solid var(--line); background:var(--surface-2);
+}
+.dv-title-wrap{display:flex; align-items:center; gap:8px; min-width:0; flex:1 1 200px;}
+.dv-mode-badge{font-family:var(--font-mono); font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; flex:none;}
+.dv-mode-badge.pdf{background:var(--accent-soft); color:var(--accent);}
+.dv-mode-badge.conv{background:var(--cat-pdf-soft); color:var(--cat-pdf);}
+.dv-mode-badge.office{background:var(--cat-sim-soft); color:var(--cat-sim);}
+.dv-title{font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.dv-head-actions{display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:none;}
+.dv-head-actions .pill-btn{padding:6px 10px; font-size:11.8px; min-height:34px; display:inline-flex; align-items:center;}
+.dv-close-btn{border-color:var(--bad); color:var(--bad);}
+.dv-toolbar{
+  flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  padding:7px 12px; border-bottom:1px solid var(--line-soft); background:var(--surface); z-index:2;
+}
+.dv-tb-group{display:inline-flex; align-items:center; gap:5px;}
+.dv-tb-btn{
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  border-radius:8px; padding:5px 10px; font-size:12px; font-weight:700; min-height:34px; min-width:34px;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.dv-tb-btn:hover,.dv-tb-btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+.dv-page-ind{font-size:12px; font-weight:700; color:var(--ink-soft); padding:0 4px; white-space:nowrap;}
+.dv-searchbar{
+  flex:none; display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  padding:7px 12px; background:var(--surface-2); border-bottom:1px solid var(--line-soft);
+}
+.dv-search-inp{
+  flex:1; min-width:140px; padding:6px 10px; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-size:13px; min-height:34px;
+}
+.dv-find-count{font-size:11.5px; color:var(--ink-soft); white-space:nowrap;}
+.dv-info-strip{
+  flex:none; padding:7px 12px; font-size:12px; color:var(--ink);
+  background:var(--gold-soft); border-bottom:1px solid color-mix(in srgb, var(--gold) 25%, var(--line));
+}
+.dv-stage{
+  flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch;
+  background:var(--bg); padding:14px 10px calc(18px + env(safe-area-inset-bottom, 0px));
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+.dv-iframe-stage{padding:0; display:block;}
+.dv-iframe{width:100%; height:100%; min-height:460px; border:0; display:block; background:#fff;}
+.dv-page{
+  position:relative; background:#fff; border-radius:6px; overflow:hidden; flex:none;
+  box-shadow:0 2px 12px rgba(18,26,40,.14); border:1px solid var(--line);
+}
+.dv-page canvas{display:block; background:#fff;}
+.dv-page-num{
+  position:absolute; right:8px; bottom:6px; font-size:10px; font-weight:800;
+  padding:1px 6px; border-radius:99px; background:rgba(18,26,40,.65); color:#fff; pointer-events:none;
+}
+.dv-hl-layer{position:absolute; inset:0; pointer-events:none;}
+.dv-hl-box{position:absolute; background:rgba(250, 204, 21, .42); border:1px solid rgba(202, 138, 4, .75); border-radius:2px;}
+.dv-hl-box.active{background:rgba(249, 115, 22, .45); border-color:#ea580c;}
+.dv-loading{margin:auto; text-align:center; padding:32px 16px; color:var(--ink-soft); font-size:13.5px; display:flex; flex-direction:column; align-items:center; gap:10px;}
+.dv-spinner{width:28px; height:28px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--accent); animation:dvspin .8s linear infinite;}
+@keyframes dvspin{to{transform:rotate(360deg);}}
+.dv-error{
+  margin:auto; max-width:460px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:24px 20px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.dv-err-ico{font-size:28px;}
+.dv-error h4{font-size:16px;}
+.dv-error p{font-size:13px; color:var(--ink-soft); line-height:1.5;}
+.dv-err-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;}
+@media (max-width:440px){
+  .dv-head{padding:calc(8px + env(safe-area-inset-top, 0px)) 8px 8px;}
+  .dv-toolbar{padding:6px 8px; gap:5px;}
+  .dv-tb-btn{padding:4px 8px; font-size:11.5px;}
+}
 @media print{
-  #ci-calc-dock, .lib-viewer-col{display:none !important;}
+  #ci-calc-dock, .lib-viewer-col, #doc-viewer-modal{display:none !important;}
 }
 </style>
 </head>
@@ -871,7 +1039,7 @@ main.lib-split-wide{max-width:1340px;}
         <span class="nav-txt"><span class="nav-title">Trang chủ</span><span class="nav-sub">Lộ trình học &amp; tổng quan</span></span>
       </a>
 
-      <div class="nav-group">
+      <div class="nav-group grp-learn">
         <div class="nav-group-head"><span>📘 Học lý thuyết</span><span class="nav-gcount">4</span></div>
         <a href="#whatiscase" data-id="whatiscase">
           <span class="num">1</span>
@@ -891,27 +1059,43 @@ main.lib-split-wide{max-width:1340px;}
         </a>
       </div>
 
-      <div class="nav-group">
-        <div class="nav-group-head"><span>🎯 Luyện tập &amp; mô phỏng</span><span class="nav-gcount">3</span></div>
+      <div class="nav-group grp-pdf">
+        <div class="nav-group-head"><span>📄 Thực hành tự giải</span><span class="nav-gcount">1</span></div>
         <a href="#practice" data-id="practice">
           <span class="num">5</span>
-          <span class="nav-txt"><span class="nav-title">Đề case thật (PDF + đáp án)</span><span class="nav-sub">Harvard, HSBC, UVTN · tự giải</span></span>
-        </a>
-        <a href="#aptitude" data-id="aptitude">
-          <span class="num">6</span>
-          <span class="nav-txt"><span class="nav-title">Thi thử Aptitude Test</span><span class="nav-sub">24 đề chấm điểm + Mock Exam</span></span>
-        </a>
-        <a href="#caseinterview" data-id="caseinterview">
-          <span class="num">7</span>
-          <span class="nav-txt"><span class="nav-title">Case Interview tương tác</span><span class="nav-sub">24 case mô phỏng 6 bước</span></span>
+          <span class="nav-txt">
+            <span class="nav-title-row"><span class="nav-title">Đề case thật</span><span class="nav-mode-badge pdf">PDF tự giải</span></span>
+            <span class="nav-sub">Harvard, HSBC, UVTN · tự đối chiếu</span>
+          </span>
         </a>
       </div>
 
-      <div class="nav-group">
-        <div class="nav-group-head"><span>🗂 Tài nguyên</span><span class="nav-gcount">48</span></div>
+      <div class="nav-group grp-sim">
+        <div class="nav-group-head"><span>⚡ Mô phỏng tương tác</span><span class="nav-gcount">2</span></div>
+        <a href="#aptitude" data-id="aptitude">
+          <span class="num">6</span>
+          <span class="nav-txt">
+            <span class="nav-title-row"><span class="nav-title">Thi thử Aptitude Test</span><span class="nav-mode-badge sim">24 đề</span></span>
+            <span class="nav-sub">Chấm điểm ngay + Mock Exam</span>
+          </span>
+        </a>
+        <a href="#caseinterview" data-id="caseinterview">
+          <span class="num">7</span>
+          <span class="nav-txt">
+            <span class="nav-title-row"><span class="nav-title">Case Interview</span><span class="nav-mode-badge sim">Mô phỏng 6 bước</span></span>
+            <span class="nav-sub">24 case GEN/FIN + giải mã ý đồ</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="nav-group grp-res">
+        <div class="nav-group-head"><span>🗂 Kho tài liệu gốc</span><span class="nav-gcount">48</span></div>
         <a href="#library" data-id="library">
           <span class="num">⌕</span>
-          <span class="nav-txt"><span class="nav-title">Tủ tài liệu gốc</span><span class="nav-sub">PDF &amp; PPTX gắn trực tiếp</span></span>
+          <span class="nav-txt">
+            <span class="nav-title-row"><span class="nav-title">Tủ tài liệu gốc</span><span class="nav-mode-badge res">Tra cứu</span></span>
+            <span class="nav-sub">Xem PDF.js ngay trong web</span>
+          </span>
         </a>
       </div>
     </nav>
@@ -939,15 +1123,15 @@ main.lib-split-wide{max-width:1340px;}
 <section class="section" id="sec-overview">
   <div class="eyebrow"><span class="dash"></span>TRANG CHỦ · LỘ TRÌNH HỌC</div>
   <h2>Học Business Case từ con số 0, có lộ trình, có tài liệu thật.</h2>
-  <p class="lede">Trang học được chia rạch ròi 3 chặng MECE: <b>Học lý thuyết</b> (Module 1–4) → <b>Luyện tập &amp; mô phỏng</b> (Module 5–7) → <b>Tủ tài liệu gốc</b> (48 file PDF/PPTX). Không lẫn lý thuyết với thực hành.</p>
+  <p class="lede">Trang học chia thành <b>4 nhóm MECE theo chế độ tương tác</b>: <b>Học lý thuyết</b> (Module 1–4) → <b>Thực hành tự giải PDF</b> (Module 5) → <b>Mô phỏng tương tác chấm điểm</b> (Module 6–7) → <b>Kho tài liệu gốc</b> (48 file xem ngay qua PDF.js).</p>
 
   <div id="continue-banner"></div>
 
   <div class="stat-row">
-    <div class="stat"><div class="n">7</div><div class="l">module theo 2 chặng</div></div>
+    <div class="stat"><div class="n">7</div><div class="l">module · 4 nhóm MECE</div></div>
     <div class="stat"><div class="n">24</div><div class="l">Case Interview 6 bước</div></div>
     <div class="stat"><div class="n">24</div><div class="l">đề Aptitude + Mock Exam</div></div>
-    <div class="stat"><div class="n">48</div><div class="l">tài liệu gốc gắn sẵn</div></div>
+    <div class="stat"><div class="n">48</div><div class="l">tài liệu xem trực tiếp</div></div>
   </div>
 
   <div class="block">
@@ -1102,7 +1286,7 @@ main.lib-split-wide{max-width:1340px;}
     <div class="grid c2" id="casetype-grid"></div>
   </div>
 
-  <div class="block">
+  <div class="block" id="industry-playbook-block">
     <h3>Playbook theo ngành</h3>
     <p class="lede" style="margin-bottom:14px;">Mỗi ngành có đặc thù riêng về cấu trúc chi phí, hành vi khách hàng, chỉ số cần nhìn.</p>
     <div id="industry-files" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1113,12 +1297,12 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 5. PRACTICE ================= -->
 <section class="section" id="sec-practice">
-  <div class="eyebrow"><span class="dash"></span>LUYỆN TẬP &amp; MÔ PHỎNG · MODULE 5</div>
-  <h2>Đề case thật (PDF + đáp án)</h2>
-  <p class="lede">Đây là các đề thi thật từ Harvard Case Competition, HSBC DEAR TOP16, CBS và UVTN — kèm đáp án/lời giải thật để bạn đối chiếu.</p>
+  <div class="eyebrow cat-pdf"><span class="dash"></span>THỰC HÀNH TỰ GIẢI (PDF) · MODULE 5 · KHÔNG CHẤM MÁY</div>
+  <h2>Đề case thật (PDF + đáp án tự đối chiếu)</h2>
+  <p class="lede">Đây là các đề thi thật nguyên bản từ Harvard Case Competition, HSBC DEAR TOP16, CBS và UVTN — tải đề trên trình duyệt, tự bấm giờ làm trên giấy rồi mở PDF đáp án vô địch để đối chiếu.</p>
 
   <div class="callout">
-    <b>Cách luyện đúng (quan trọng):</b> (1) Đọc đề, tự bấm giờ 20–30 phút tự xây structure trên giấy. (2) Viết hẳn ra, đừng chỉ nghĩ trong đầu. (3) Chỉ sau đó mới mở đáp án để so sánh cách tiếp cận — không đọc đáp án trước, sẽ mất tác dụng luyện tư duy.
+    <b>Cách luyện đúng (quan trọng):</b> (1) Đọc đề, tự bấm giờ 20–30 phút tự xây structure trên giấy. (2) Viết hẳn ra, đừng chỉ nghĩ trong đầu. (3) Chỉ sau đó mới mở đáp án để so sánh cách tiếp cận — muốn làm trắc nghiệm hoặc case mô phỏng chấm điểm tự động từng bước, hãy dùng nhóm <b>⚡ Mô phỏng tương tác</b> (Module 6–7).
   </div>
 
   <div class="block">
@@ -1141,9 +1325,8 @@ main.lib-split-wide{max-width:1340px;}
     <div id="cbs-list"></div>
   </div>
 
-  <div class="block">
-    <h3>📚 Sách case-interview kinh điển (đọc thêm)</h3>
-    <div id="books-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  <div class="callout gold">
+    <b>📚 Sách Case Interview tham khảo:</b> Để tránh trùng lặp, 3 đầu sách kinh điển (<i>Case in Point</i>, <i>Mastering Case Interviews</i>, <i>Cracked It!</i>) nằm tại <a href="#toolkit"><b>Module 2</b></a> hoặc bạn có thể <a href="#library?type=t%C3%A0i%20li%E1%BB%87u%20tham%20kh%E1%BA%A3o"><b>lọc "Tài liệu tham khảo" trong Kho tài liệu →</b></a>
   </div>
 
   <div class="check-row"><input type="checkbox" id="done-practice"><label for="done-practice">Tôi đã tự luyện ít nhất 1 case thật</label></div>
@@ -1151,7 +1334,7 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 6. APTITUDE ================= -->
 <section class="section" id="sec-aptitude">
-  <div class="eyebrow"><span class="dash"></span>LUYỆN TẬP &amp; MÔ PHỎNG · MODULE 6</div>
+  <div class="eyebrow cat-sim"><span class="dash"></span>MÔ PHỎNG TƯƠNG TÁC · MODULE 6 · CHẤM ĐIỂM TỰ ĐỘNG</div>
   <h2>Thi thử Aptitude Test</h2>
   <p class="lede">Vòng 2 tuyển dụng MT &amp; Consulting (chuẩn UVTN · SHL · Korn Ferry · BCG/CCAT) — gồm <b>24 đề (192 câu)</b> tự biên soạn hoàn toàn: Numerical đa bước + Data Sufficiency, Verbal True/False/Cannot Say chặt chẽ, và Ma trận 3×3 SVG + Logic đa quy luật.</p>
 
@@ -1164,16 +1347,17 @@ main.lib-split-wide{max-width:1340px;}
   <div class="block">
     <div style="display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;">
       <button class="pill-btn apt-tab on" data-apttab="interactive">🖥 Luyện tương tác (24 đề · 192 câu)</button>
-      <button class="pill-btn apt-tab" data-apttab="files">📄 Tài liệu gốc (9 file)</button>
+      <button class="pill-btn apt-tab" data-apttab="files">📎 Tài liệu tham khảo từ Kho gốc (9 file)</button>
     </div>
 
     <div id="apt-pane-interactive">
       <div class="callout gold" style="margin-bottom:18px;">
-        <b>Lưu ý:</b> các đề dưới đây là đề <b>tự biên soạn</b> (gốc, không sao chép từ sách/đề thi có bản quyền), đúng format và độ khó của Numerical/Verbal/Logical Reasoning thật — để luyện phản xạ, chấm điểm ngay. Đề gốc PDF thật vẫn ở tab "Tài liệu gốc" bên cạnh.
+        <b>Lưu ý:</b> các đề dưới đây là đề <b>tự biên soạn</b> (gốc, không sao chép từ sách/đề thi có bản quyền), đúng format và độ khó của Numerical/Verbal/Logical Reasoning thật — để luyện phản xạ, chấm điểm ngay. Đề gốc PDF thật vẫn mở xem trực tiếp ở tab tham khảo bên cạnh.
       </div>
       <div id="quiz-root"></div>
     </div>
     <div id="apt-pane-files" style="display:none;">
+      <div style="margin-bottom:10px;"><a class="pill-btn" href="#library?cat=Aptitude">🗂 Mở lọc Aptitude trong Kho tài liệu gốc →</a></div>
       <div id="aptitude-files" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </div>
@@ -1183,7 +1367,7 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 7. CASE INTERVIEW ================= -->
 <section class="section" id="sec-caseinterview">
-  <div class="eyebrow"><span class="dash"></span>LUYỆN TẬP &amp; MÔ PHỎNG · MODULE 7</div>
+  <div class="eyebrow cat-sim"><span class="dash"></span>MÔ PHỎNG TƯƠNG TÁC · MODULE 7 · 6 BƯỚC CÓ ĐÁP ÁN</div>
   <h2>Case Interview Tương Tác (6 bước)</h2>
   <p class="lede">Mô phỏng phỏng vấn case chuẩn McKinsey / Bain / BCG và Finance Case thực tế: đi trọn 6 bước từ làm rõ mục tiêu, mở khóa dữ liệu đúng trọng tâm, tính toán bằng số thật tới khuyến nghị &amp; giải mã ý đồ ra đề.</p>
   <div id="case-root"></div>
@@ -1192,15 +1376,18 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= LIBRARY ================= -->
 <section class="section" id="sec-library">
-  <div class="eyebrow"><span class="dash"></span>TÀI NGUYÊN · TỦ TÀI LIỆU</div>
+  <div class="eyebrow cat-res"><span class="dash"></span>KHO TÀI LIỆU GỐC · TRA CỨU 48 FILE (PDF.JS)</div>
   <h2>Tủ tài liệu gốc (48 file)</h2>
-  <p class="lede" id="lib-lede">Tìm nhanh bất kỳ file nào mà không cần mở lại ổ D. Bấm để xem trực tiếp trong trang (Desktop) hoặc mở trình xem gốc (iPad/Mobile).</p>
+  <p class="lede" id="lib-lede">Xem trực tiếp toàn bộ 48 tài liệu (PDF lẫn bản slide PPTX đã chuyển PDF) ngay trên web bằng trình đọc PDF.js nội bộ, hỗ trợ tìm chữ &amp; zoom mượt mà trên cả Desktop, iPad và Điện thoại — không cần tải về máy.</p>
   <div class="lib-workspace" id="lib-workspace">
     <div class="lib-list-col">
       <div id="lib-controls">
-        <input id="lib-search" type="text" placeholder="Tìm theo tên file...">
+        <input id="lib-search" type="text" placeholder="Tìm theo tên file, tag, loại tài liệu hoặc nguồn...">
       </div>
-      <div id="lib-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+      <div class="lib-filter-block">
+        <div class="lib-filter-row" id="lib-cat-pills"></div>
+        <div class="lib-filter-row" id="lib-type-pills"></div>
+      </div>
       <div id="lib-count"></div>
       <div id="lib-list"></div>
     </div>
@@ -1210,18 +1397,19 @@ main.lib-split-wide{max-width:1340px;}
 
     </main>
     <footer class="pagefoot">
-      Trang học riêng tư, dựng từ tài liệu ôn thi cá nhân — mọi file PDF/PPTX mở trực tiếp trên trình duyệt, không cần tải về.
+      Trang học riêng tư, dựng từ tài liệu ôn thi cá nhân — mọi tài liệu PDF và slide PPTX đều mở xem trực tiếp trong web qua PDF.js mà không cần tải về.
       Mã nguồn &amp; tài liệu: <a href="https://github.com/anhducop0210-byte/business-case-mastery" target="_blank" rel="noopener">github.com/anhducop0210-byte/business-case-mastery</a>.
     </footer>
   </div>
 </div>
 
-<!-- MOBILE / IPAD PORTRAIT QUICK-NAV -->
+<!-- MOBILE / IPAD PORTRAIT QUICK-NAV (5 MECE Groups) -->
 <div id="mobile-group-sheet" role="dialog" aria-label="Chọn module theo nhóm"></div>
-<nav id="mobile-tabbar" aria-label="Điều hướng nhanh">
-  <button type="button" class="mtab-btn" data-mtab="overview"><span class="mtab-ico">⌂</span><span>Trang chủ</span></button>
-  <button type="button" class="mtab-btn" data-mtab="learn"><span class="mtab-ico">📘</span><span>Học (1–4)</span></button>
-  <button type="button" class="mtab-btn" data-mtab="practice"><span class="mtab-ico">🎯</span><span>Luyện (5–7)</span></button>
+<nav id="mobile-tabbar" aria-label="Điều hướng nhanh MECE">
+  <button type="button" class="mtab-btn" data-mtab="overview"><span class="mtab-ico">⌂</span><span>Chủ</span></button>
+  <button type="button" class="mtab-btn" data-mtab="learn"><span class="mtab-ico">📘</span><span>Lý thuyết</span></button>
+  <button type="button" class="mtab-btn" data-mtab="selfstudy"><span class="mtab-ico">📄</span><span>Case PDF</span></button>
+  <button type="button" class="mtab-btn" data-mtab="interactive"><span class="mtab-ico">⚡</span><span>Mô phỏng</span></button>
   <button type="button" class="mtab-btn" data-mtab="library"><span class="mtab-ico">🗂</span><span>Tài liệu</span></button>
 </nav>
 
@@ -1272,13 +1460,14 @@ main.lib-split-wide{max-width:1340px;}
   </div>
 </div>
 
-<script src="data/assets.js"></script>
 <script src="data/frameworks.js"></script>
 <script src="data/quizzes.js"></script>
 <script src="data/cases.js"></script>
+<script src="data/content-index.js"></script>
 <script src="data/schema.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
+<script src="doc-viewer.js"></script>
 <script src="aptitude.js"></script>
 <script src="case-interview.js"></script>
 <script>
@@ -1310,13 +1499,21 @@ function fileIcon(ext){
 }
 function fileCardHTML(a){
   if(!a) return "";
+  const readMap = (window.BCMSync && BCMSync.getAssetsRead) ? BCMSync.getAssetsRead() : {};
+  const isRead = Boolean(readMap[a.id]);
+  const readBadge = isRead ? '<span class="file-read-tag">✓ Đã đọc</span>' : '';
+  const sz = a.sizeMb != null ? a.sizeMb : a.mb;
+  const subType = a.type || CATS[a.cat] || a.cat;
   return `<div class="file" data-asset-track="${esc(a.id)}">
     <div class="ico">${fileIcon(a.ext)}</div>
     <div class="meta">
       <div class="t">${esc(a.title)}</div>
-      <div class="d">${esc(CATS[a.cat]||a.cat)} · ${a.mb.toFixed(2)} MB · .${a.ext}</div>
+      <div class="d">${esc(subType)} · ${Number(sz).toFixed(2)} MB · .${a.ext}${readBadge}</div>
     </div>
-    <a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Mở file ↗</a>
+    <div class="file-actions">
+      <button type="button" class="go" data-doc-view="${esc(a.id)}">👁 Xem ngay</button>
+      <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>
+    </div>
   </div>`;
 }
 function mount(id, html){ const el=document.getElementById(id); if(el) el.innerHTML = html; }
@@ -1326,22 +1523,28 @@ function mount(id, html){ const el=document.getElementById(id); if(el) el.innerH
    ============================================================ */
 function renderRoadmap(){
   const learn = ROADMAP.slice(0, 4);
-  const prac = ROADMAP.slice(4);
-  const stepHTML = r => `
+  const selfStudy = ROADMAP.slice(4, 5);
+  const interactive = ROADMAP.slice(5, 7);
+  const stepHTML = (r, badge) => `
     <div class="rstep" data-goto="${r.k}">
       <div class="rn">${r.n}</div>
-      <div class="rc"><h4>${esc(r.t)}</h4><p>${esc(r.d)}</p></div>
+      <div class="rc">
+        <h4>${esc(r.t)}${badge ? ` <span class="nav-mode-badge ${badge.cls}" style="margin-left:6px;vertical-align:1px;">${esc(badge.text)}</span>` : ""}</h4>
+        <p>${esc(r.d)}</p>
+      </div>
       <div class="rgo">›</div>
     </div>`;
   mount("roadmap-list", `
-    <div class="roadmap-group-head">📘 Chặng 1 — Học lý thuyết (Module 1–4)</div>
-    ${learn.map(stepHTML).join("")}
-    <div class="roadmap-group-head">🎯 Chặng 2 — Luyện tập &amp; mô phỏng (Module 5–7)</div>
-    ${prac.map(stepHTML).join("")}
-    <div class="roadmap-group-head">🗂 Chặng 3 — Tài nguyên gốc</div>
+    <div class="roadmap-group-head" style="color:var(--cat-learn);">📘 Nhóm 1 — Học lý thuyết (Module 1–4)</div>
+    ${learn.map(r=>stepHTML(r, null)).join("")}
+    <div class="roadmap-group-head" style="color:var(--cat-pdf);">📄 Nhóm 2 — Thực hành tự giải · Đề PDF thật (Module 5)</div>
+    ${selfStudy.map(r=>stepHTML(r, {cls:"pdf", text:"PDF tự giải"})).join("")}
+    <div class="roadmap-group-head" style="color:var(--cat-sim);">⚡ Nhóm 3 — Mô phỏng tương tác · Chấm điểm tự động (Module 6–7)</div>
+    ${interactive.map((r,i)=>stepHTML(r, i===0 ? {cls:"sim", text:"Trắc nghiệm · 24 đề"} : {cls:"sim", text:"Mô phỏng 6 bước"})).join("")}
+    <div class="roadmap-group-head" style="color:var(--cat-res);">🗂 Nhóm 4 — Kho tài liệu gốc (Tra cứu 48 file)</div>
     <div class="rstep" data-goto="library">
       <div class="rn">⌕</div>
-      <div class="rc"><h4>Tủ tài liệu gốc (48 file PDF / PPTX)</h4><p>Tra cứu toàn bộ Case Mastery 1–8, Playbook 6 ngành, đề Harvard/HSBC/UVTN/CBS, template slide &amp; sách gốc.</p></div>
+      <div class="rc"><h4>Tủ tài liệu gốc (48 file PDF / PPTX) <span class="nav-mode-badge res" style="margin-left:6px;vertical-align:1px;">PDF.js trực tiếp</span></h4><p>Lọc 2 chiều theo Mảng &amp; Loại, tra cứu và đọc mọi tài liệu (kể cả slide PPTX) ngay trên trình duyệt.</p></div>
       <div class="rgo">›</div>
     </div>`);
   document.querySelectorAll("[data-goto]").forEach(el=>{
@@ -1437,7 +1640,6 @@ function renderPractice(){
   mount("uvtn-list", `<div class="practice-group">${pairRow("uvtn-de","uvtn-t1","Đề bài","Lời giải — Team 1")}
     <div style="margin-top:8px;">${pairRow("uvtn-de","uvtn-t2","(đề bài, xem lại ở trên)","Lời giải — Team 2")}</div></div>`);
   mount("cbs-list", fileCardHTML(A("cbs-case")));
-  mount("books-list", ["book-cip","book-mci","book-ci"].map(id=>fileCardHTML(A(id))).join(""));
 }
 function renderAptitude(){
   mount("aptitude-files", ["apt-guide","apt-real","func-case","iq-numeracy","iq-verbal","iq-num1-q","iq-num1-s","big4-ey","big4-kpmg"].map(id=>fileCardHTML(A(id))).join(""));
@@ -1899,10 +2101,13 @@ function renderQuizRunner(){
 }
 
 /* ============================================================
-   LIBRARY (search + filter + D4 Desktop Split-Screen Viewer)
+   LIBRARY (BCMContentIndex dual filter + Split-Screen & Modal PDF.js)
    ============================================================ */
 let libCat = "all";
+let libType = "all";
 let libViewingId = null;
+let prevLibMobileState = null;
+
 function isTouchIPadOrMobile(){
   if(window.innerWidth < 1024) return true;
   const ua = navigator.userAgent || "";
@@ -1916,15 +2121,21 @@ function closeLibViewer(){
   const ws = document.getElementById("lib-workspace");
   const vc = document.getElementById("lib-viewer-col");
   const mainEl = document.querySelector("main");
+  if(window.BCMDocViewer && BCMDocViewer.destroyContainer && vc){
+    BCMDocViewer.destroyContainer(vc);
+  }
   if(ws) ws.classList.remove("split-open");
   if(vc){ vc.style.display = "none"; vc.innerHTML = ""; }
   if(mainEl) mainEl.classList.remove("lib-split-wide");
   document.querySelectorAll("#lib-list .file.viewing").forEach(el=> el.classList.remove("viewing"));
 }
 function openLibViewer(assetId){
-  const a = A(assetId);
-  if(!a || isTouchIPadOrMobile()) return;
-  if(window.BCMSync && BCMSync.recordAssetRead) BCMSync.recordAssetRead(a.id);
+  const a = (window.BCMContentIndex && BCMContentIndex.getById(assetId)) || A(assetId);
+  if(!a) return;
+  if(isTouchIPadOrMobile()){
+    if(window.BCMDocViewer) BCMDocViewer.openModal(a);
+    return;
+  }
   libViewingId = a.id;
   const ws = document.getElementById("lib-workspace");
   const vc = document.getElementById("lib-viewer-col");
@@ -1935,64 +2146,69 @@ function openLibViewer(assetId){
   vc.style.display = "flex";
   if(mainEl) mainEl.classList.add("lib-split-wide");
 
-  const bodyHTML = a.ext === "pdf"
-    ? `<iframe class="lib-viewer-frame" src="${esc(a.url)}" title="${esc(a.title)}"></iframe>`
-    : `<div class="lib-pptx-card">
-        <div class="ci-step-eyebrow">Slide PowerPoint (.pptx)</div>
-        <h4>${esc(a.title)}</h4>
-        <p style="font-size:13.2px;color:var(--ink-soft);max-width:44ch;">Trình duyệt không render trực tiếp định dạng .pptx trong khung nhúng. Bạn có thể mở hoặc tải về để mở bằng PowerPoint / Keynote / Google Slides.</p>
-        <a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">Mở / Tải file PPTX (${a.mb.toFixed(2)} MB) ↗</a>
-      </div>`;
-
-  vc.innerHTML = `<div class="lib-viewer-head">
-      <div class="lib-viewer-title" title="${esc(a.title)}">${esc(a.title)}</div>
-      <div class="lib-viewer-actions">
-        <a class="pill-btn" href="${esc(a.url)}" target="_blank" rel="noopener">Tab mới ↗</a>
-        <button type="button" class="pill-btn" id="lib-viewer-close">Đóng ✕</button>
-      </div>
-    </div>${bodyHTML}`;
-
-  document.getElementById("lib-viewer-close").addEventListener("click", closeLibViewer);
+  if(window.BCMDocViewer && BCMDocViewer.mountInline){
+    BCMDocViewer.mountInline(vc, a, { onClose: closeLibViewer });
+  }
   document.querySelectorAll("#lib-list .file").forEach(el=> el.classList.toggle("viewing", el.getAttribute("data-asset-id") === a.id));
-  renderLibReadBadge(a.id);
 }
 function renderLibReadBadge(assetId){
-  const el = document.querySelector('#lib-list .file[data-asset-id="'+assetId+'"] .meta .d');
-  if(!el || el.querySelector(".file-read-tag")) return;
-  el.insertAdjacentHTML("beforeend", '<span class="file-read-tag">✓ Đã đọc</span>');
+  document.querySelectorAll('.file[data-asset-track="'+assetId+'"] .meta .d').forEach(el=>{
+    if(!el.querySelector(".file-read-tag")){
+      el.insertAdjacentHTML("beforeend", '<span class="file-read-tag">✓ Đã đọc</span>');
+    }
+  });
 }
 function libRowHTML(a){
   if(!a) return "";
   const readMap = (window.BCMSync && BCMSync.getAssetsRead) ? BCMSync.getAssetsRead() : {};
   const isRead = Boolean(readMap[a.id]);
-  if(isTouchIPadOrMobile()){
-    return fileCardHTML(a);
-  }
-  const activeCls = libViewingId === a.id ? " viewing" : "";
+  const activeCls = (!isTouchIPadOrMobile() && libViewingId === a.id) ? " viewing" : "";
   const readBadge = isRead ? '<span class="file-read-tag">✓ Đã đọc</span>' : '';
+  const sz = a.sizeMb != null ? a.sizeMb : a.mb;
+  const relItems = (window.BCMContentIndex && BCMContentIndex.getRelatedContentForDoc)
+    ? BCMContentIndex.getRelatedContentForDoc(a.id).slice(0, 3)
+    : [];
+  const relHTML = relItems.length
+    ? `<div class="lib-rel-row">${relItems.map(r=>`<a class="lib-rel-pill" href="${esc(r.hash)}" title="${esc(r.title)}">${esc(r.label)}</a>`).join("")}</div>`
+    : "";
+  const srcLine = (a.source && a.source.label) ? ` · Nguồn: ${esc(a.source.label)}` : "";
+
   return `<div class="file${activeCls}" data-asset-id="${esc(a.id)}" data-asset-track="${esc(a.id)}">
     <div class="ico">${fileIcon(a.ext)}</div>
     <div class="meta">
+      <div class="lib-doc-badges">
+        <span class="lib-cat-tag">${esc(a.category || "General")}</span>
+        <span class="lib-type-tag">${esc(a.type || (CATS[a.cat]||a.cat))}</span>
+      </div>
       <div class="t">${esc(a.title)}</div>
-      <div class="d">${esc(CATS[a.cat]||a.cat)} · ${a.mb.toFixed(2)} MB · .${a.ext}${readBadge}</div>
+      <div class="d">${Number(sz).toFixed(2)} MB · .${a.ext}${a.viewerType==="converted-pdf"?" (xem bản PDF)":""}${srcLine}${readBadge}</div>
+      ${relHTML}
     </div>
     <div class="file-actions">
-      <button type="button" class="go" data-lib-open="${esc(a.id)}">Xem ngay</button>
-      <a class="go-ext" href="${esc(a.url)}" target="_blank" rel="noopener" title="Mở trong tab mới">↗</a>
+      <button type="button" class="go" data-lib-open="${esc(a.id)}">👁 Xem ngay</button>
+      <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>
     </div>
   </div>`;
 }
 function renderLibPills(){
-  const cats = ["all", ...Object.keys(CATS)];
-  mount("lib-pills", cats.map(c=>`<button class="pill-btn ${c===libCat?'on':''}" data-cat="${c}">${c==="all"?"Tất cả":esc(CATS[c])}</button>`).join(""));
+  const cats = ["all", ...(window.BCM_DOC_CATEGORIES || ["General","Marketing","Finance","Industry","Aptitude","Real Case"])];
+  const types = ["all", ...(window.BCM_DOC_TYPES || [])];
+  mount("lib-cat-pills", `<span class="lib-filter-lbl">Mảng:</span>` +
+    cats.map(c=>`<button type="button" class="pill-btn ${c===libCat?'on':''}" data-cat="${esc(c)}">${c==="all"?"Tất cả":esc(c)}</button>`).join(""));
+  mount("lib-type-pills", `<span class="lib-filter-lbl">Loại:</span>` +
+    types.map(t=>`<button type="button" class="pill-btn ${t===libType?'on':''}" data-doctype="${esc(t)}">${t==="all"?"Tất cả loại":esc(t)}</button>`).join(""));
   document.querySelectorAll("[data-cat]").forEach(b=> b.addEventListener("click", ()=>{ libCat=b.getAttribute("data-cat"); renderLibPills(); renderLibList(); }));
+  document.querySelectorAll("[data-doctype]").forEach(b=> b.addEventListener("click", ()=>{ libType=b.getAttribute("data-doctype"); renderLibPills(); renderLibList(); }));
 }
 function renderLibList(){
-  if(isTouchIPadOrMobile() && libViewingId) closeLibViewer();
-  const q = (document.getElementById("lib-search").value||"").toLowerCase();
-  const items = ASSETS.filter(a => (libCat==="all"||a.cat===libCat) && a.title.toLowerCase().includes(q));
+  prevLibMobileState = isTouchIPadOrMobile();
+  if(prevLibMobileState && libViewingId) closeLibViewer();
+  const q = (document.getElementById("lib-search").value||"").trim();
+  const items = (window.BCMContentIndex && BCMContentIndex.getDocs)
+    ? BCMContentIndex.getDocs({ category: libCat, type: libType, query: q })
+    : ASSETS.filter(a => (libCat==="all"||a.category===libCat||a.cat===libCat) && a.title.toLowerCase().includes(q.toLowerCase()));
   document.getElementById("lib-count").textContent = items.length + " / " + ASSETS.length + " tài liệu";
-  mount("lib-list", items.map(libRowHTML).join("") || '<p style="color:var(--ink-faint);font-size:13px;">Không tìm thấy file nào.</p>');
+  mount("lib-list", items.map(libRowHTML).join("") || '<p style="color:var(--ink-faint);font-size:13px;">Không tìm thấy tài liệu phù hợp bộ lọc hiện tại.</p>');
   document.querySelectorAll("[data-lib-open]").forEach(btn=>{
     btn.addEventListener("click", ()=> openLibViewer(btn.getAttribute("data-lib-open")));
   });
@@ -2015,7 +2231,7 @@ const SECTION_LABEL = {
 };
 const MOBILE_GROUP_META = {
   learn: {
-    head: "📘 Chặng 1 — Học lý thuyết (1–4)",
+    head: "📘 Nhóm 1 — Học lý thuyết (1–4)",
     items: [
       { id:"whatiscase", n:"1", t:"Business Case là gì", sub:"Khái niệm & vòng tuyển MT" },
       { id:"toolkit",    n:"2", t:"Khung tư duy giải case", sub:"Quy trình 6 bước & framework" },
@@ -2023,11 +2239,10 @@ const MOBILE_GROUP_META = {
       { id:"casetypes",  n:"4", t:"Các dạng case & ngành", sub:"7 dạng case · 6 playbook" }
     ]
   },
-  practice: {
-    head: "🎯 Chặng 2 — Luyện tập & mô phỏng (5–7)",
+  interactive: {
+    head: "⚡ Nhóm 3 — Mô phỏng chấm điểm (6–7)",
     items: [
-      { id:"practice",      n:"5", t:"Đề case thật (PDF + đáp án)", sub:"Harvard, HSBC, UVTN · tự giải" },
-      { id:"aptitude",      n:"6", t:"Thi thử Aptitude Test", sub:"24 đề chấm điểm + Mock Exam" },
+      { id:"aptitude",      n:"6", t:"Thi thử Aptitude Test", sub:"Trắc nghiệm 24 đề + Mock Exam" },
       { id:"caseinterview", n:"7", t:"Case Interview tương tác", sub:"24 case mô phỏng 6 bước" }
     ]
   }
@@ -2063,7 +2278,8 @@ function openMobileSheet(groupKey){
 function updateMobileTabActive(target){
   let group = "overview";
   if(["whatiscase","toolkit","marketing","casetypes"].includes(target)) group = "learn";
-  else if(["practice","aptitude","caseinterview"].includes(target)) group = "practice";
+  else if(target === "practice") group = "selfstudy";
+  else if(["aptitude","caseinterview"].includes(target)) group = "interactive";
   else if(target === "library") group = "library";
   document.querySelectorAll("#mobile-tabbar .mtab-btn").forEach(b=>{
     b.classList.toggle("active", b.getAttribute("data-mtab") === group);
@@ -2079,7 +2295,10 @@ function openSidebar(){
   document.getElementById("sidebar-backdrop").classList.add("open");
 }
 function go(hash, fromUser){
-  const raw = (hash||"#overview").replace(/^#/,"").trim();
+  const rawFull = (hash||"#overview").replace(/^#/,"").trim();
+  const qIdx = rawFull.indexOf("?");
+  const raw = qIdx === -1 ? rawFull : rawFull.slice(0, qIdx).trim();
+  const queryStr = qIdx === -1 ? "" : rawFull.slice(qIdx + 1);
   let target = "overview";
   let deepCaseSlug = null;
   let deepQuizId = null;
@@ -2096,6 +2315,8 @@ function go(hash, fromUser){
   }
   activeTargetId = target;
 
+  if(window.BCMDocViewer) BCMDocViewer.closeModal();
+
   if(target !== "aptitude" && quizSession){
     stopQuizTimer();
     quizSession = null;
@@ -2108,6 +2329,15 @@ function go(hash, fromUser){
   if(target !== "library"){
     closeLibViewer();
   } else {
+    if(queryStr){
+      const sp = new URLSearchParams(queryStr);
+      libCat = sp.has("cat") ? (sp.get("cat") || "all") : "all";
+      libType = sp.has("type") ? (sp.get("type") || "all") : "all";
+    } else {
+      libCat = "all";
+      libType = "all";
+    }
+    renderLibPills();
     renderLibList();
   }
 
@@ -2133,7 +2363,12 @@ function go(hash, fromUser){
     }
   }
 
-  if(!deepCaseSlug) window.scrollTo({top:0});
+  if(raw === "industries"){
+    const indEl = document.getElementById("industry-playbook-block");
+    if(indEl) indEl.scrollIntoView({ behavior:"smooth", block:"start" });
+  } else if(!deepCaseSlug){
+    window.scrollTo({top:0});
+  }
   closeSidebar();
   if(target !== "library" && target !== "overview" && window.BCMSync){
     BCMSync.setLastSection(target);
@@ -2143,7 +2378,9 @@ function go(hash, fromUser){
 window.addEventListener("hashchange", ()=> go(location.hash, true));
 window.addEventListener("resize", ()=>{
   const libSec = document.getElementById("sec-library");
-  if(libSec && libSec.classList.contains("active")) renderLibList();
+  if(libSec && libSec.classList.contains("active") && isTouchIPadOrMobile() !== prevLibMobileState){
+    renderLibList();
+  }
 });
 
 function renderContinueBanner(){
@@ -2221,6 +2458,7 @@ function wireMobile(){
     btn.addEventListener("click", ()=>{
       const grp = btn.getAttribute("data-mtab");
       if(grp === "overview"){ closeMobileSheet(); location.hash = "#overview"; }
+      else if(grp === "selfstudy"){ closeMobileSheet(); location.hash = "#practice"; }
       else if(grp === "library"){ closeMobileSheet(); location.hash = "#library"; }
       else { openMobileSheet(grp); }
     });
@@ -2374,6 +2612,13 @@ function init(){
   renderLibPills(); renderLibList();
   document.getElementById("lib-search").addEventListener("input", renderLibList);
   document.addEventListener("click", e=>{
+    const viewBtn = e.target && e.target.closest ? e.target.closest("[data-doc-view]") : null;
+    if(viewBtn && window.BCMDocViewer){
+      e.preventDefault();
+      const did = viewBtn.getAttribute("data-doc-view");
+      if(did) BCMDocViewer.openModal(did);
+      return;
+    }
     const link = e.target && e.target.closest ? e.target.closest(".file[data-asset-track] a.go, .file[data-asset-track] a.go-ext") : null;
     if(link && window.BCMSync && BCMSync.recordAssetRead){
       const card = link.closest(".file[data-asset-track]");

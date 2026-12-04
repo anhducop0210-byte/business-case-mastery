@@ -73,7 +73,10 @@
       copyLink: "Sao chép link",
       copiedLink: "Đã chép ✓",
       relatedTitle: "Case liên quan nên luyện tiếp",
-      relatedResourcesTitle: "Tài liệu gốc & Module lý thuyết liên quan"
+      relatedResourcesTitle: "Tài liệu gốc & Module lý thuyết liên quan",
+      binderDocsSummary: "Tài liệu liên quan từ Kho docs/",
+      viewDocBtn: "👁 Xem ngay",
+      downloadOrigTitle: "Tải về file gốc"
     },
     en: {
       trackGeneral: "General Case Interview",
@@ -126,7 +129,10 @@
       copyLink: "Copy link",
       copiedLink: "Copied ✓",
       relatedTitle: "Related Cases to Practice Next",
-      relatedResourcesTitle: "Related Theory Modules & Reading Assets"
+      relatedResourcesTitle: "Related Theory Modules & Reading Assets",
+      binderDocsSummary: "Related Reading from Docs Library",
+      viewDocBtn: "👁 View",
+      downloadOrigTitle: "Download original file"
     }
   };
 
@@ -201,6 +207,35 @@
       return '<div class="src-cite"><span>' + esc(prefix) + '</span> <a href="' + esc(source.url) + '" target="_blank" rel="noopener">' + esc(source.label) + " ↗</a></div>";
     }
     return '<div class="src-cite"><span>' + esc(prefix) + " " + esc(source.label) + "</span></div>";
+  }
+
+  function resolveCaseDocs(rawCase, limit) {
+    if (global.BCMContentIndex && global.BCMContentIndex.getRelatedDocsFor) {
+      return global.BCMContentIndex.getRelatedDocsFor(rawCase.id, limit);
+    }
+    if (global.BCMData && global.BCMData.getRelatedForCase) {
+      const list = global.BCMData.getRelatedForCase(rawCase.id).assets || [];
+      return limit ? list.slice(0, limit) : list;
+    }
+    return [];
+  }
+
+  function renderDocFileRowHTML(a, t) {
+    if (!a) return "";
+    const metaParts = [];
+    if (a.type) metaParts.push(a.type);
+    if (a.category) metaParts.push(a.category);
+    const sz = a.sizeMb != null ? a.sizeMb : a.mb;
+    if (sz != null) metaParts.push(Number(sz).toFixed(2) + " MB");
+    if (a.ext) metaParts.push("." + a.ext);
+    const srcText = (a.source && a.source.label) ? " · Nguồn: " + a.source.label : "";
+    return '<div class="file" data-asset-track="' + esc(a.id) + '">' +
+      '<div class="meta"><div class="t">' + esc(a.title) + '</div><div class="d">' + esc(metaParts.join(" · ") + srcText) + "</div></div>" +
+      '<div class="file-actions">' +
+        '<button type="button" class="go" data-doc-view="' + esc(a.id) + '">' + esc(t.viewDocBtn) + "</button>" +
+        '<a class="go-ext" href="' + esc(a.url) + '" download title="' + esc(t.downloadOrigTitle) + '">⬇</a>' +
+      "</div>" +
+    "</div>";
   }
 
   function renderExhibitHTML(exhibit) {
@@ -657,6 +692,14 @@
     } else {
       binderHTML += '<div class="ci-empty-exhibit">' + esc(t.noExhibitsYet) + "</div>";
     }
+    const binderDocs = resolveCaseDocs(raw, 4);
+    if (binderDocs.length) {
+      binderHTML += '<details class="ci-binder-docs"><summary>📚 ' + esc(t.binderDocsSummary) + " (" + binderDocs.length + ')</summary><div class="ci-binder-docs-list">';
+      binderDocs.forEach(function (doc) {
+        binderHTML += renderDocFileRowHTML(doc, t);
+      });
+      binderHTML += "</div></details>";
+    }
     binderHTML += "</div>";
 
     // Left Step Column
@@ -923,29 +966,27 @@
       html += "</div></div>";
     }
 
-    // E4: Cross-Module & Document References via window.BCMData
-    if (global.BCMData && global.BCMData.getRelatedForCase) {
-      const rel = global.BCMData.getRelatedForCase(raw.id);
-      if ((rel.modules && rel.modules.length) || (rel.assets && rel.assets.length)) {
-        html += '<div class="ci-related">' +
-          '<div class="ci-step-eyebrow" style="margin-bottom:10px;">' + esc(t.relatedResourcesTitle) + "</div>" +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">';
-        (rel.modules || []).forEach(function (m) {
-          html += '<a class="pill-btn" href="#' + esc(m.slug || m.id) + '">📘 ' + esc(m.title) + " →</a>";
+    // E4 + E6: Cross-Module & Document References via window.BCMContentIndex / BCMData
+    const debriefDocs = resolveCaseDocs(raw);
+    const debriefMods = (global.BCMData && global.BCMData.getRelatedForCase)
+      ? (global.BCMData.getRelatedForCase(raw.id).modules || [])
+      : [];
+    if (debriefMods.length || debriefDocs.length) {
+      html += '<div class="ci-related">' +
+        '<div class="ci-step-eyebrow" style="margin-bottom:10px;">' + esc(t.relatedResourcesTitle) + "</div>" +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">';
+      debriefMods.forEach(function (m) {
+        html += '<a class="pill-btn" href="#' + esc(m.slug || m.id) + '">📘 ' + esc(m.title) + " →</a>";
+      });
+      html += "</div>";
+      if (debriefDocs.length) {
+        html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+        debriefDocs.forEach(function (a) {
+          html += renderDocFileRowHTML(a, t);
         });
         html += "</div>";
-        if (rel.assets && rel.assets.length) {
-          html += '<div style="display:flex;flex-direction:column;gap:8px;">';
-          rel.assets.forEach(function (a) {
-            html += '<div class="file" data-asset-track="' + esc(a.id) + '">' +
-              '<div class="meta"><div class="t">' + esc(a.title) + '</div><div class="d">' + esc(a.mb ? a.mb.toFixed(2) + " MB · ." + a.ext : a.ext) + "</div></div>" +
-              '<a class="go" href="' + esc(a.url) + '" target="_blank" rel="noopener">Mở file ↗</a>' +
-              "</div>";
-          });
-          html += "</div>";
-        }
-        html += "</div>";
       }
+      html += "</div>";
     }
 
     html += "</div>";

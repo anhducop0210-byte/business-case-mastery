@@ -6309,7 +6309,7 @@ window.CASE_INTERVIEWS.push(
       if (tags.some(function (t) { return ["fmcg","branding","product-launch","pricing","brand-pnl","retail","fashion","fnb","ecommerce"].indexOf(t) !== -1; })) {
         mods.push("marketing");
       }
-      if (c.track === "functional") mods.push("practice");
+      if (String(c.track || "").indexOf("functional") === 0) mods.push("practice");
       c.relatedModules = mods;
     }
 
@@ -6318,7 +6318,7 @@ window.CASE_INTERVIEWS.push(
       function addAsset(id) {
         if (id && picked.indexOf(id) === -1) picked.push(id);
       }
-      if (c.track === "functional") {
+      if (String(c.track || "").indexOf("functional") === 0) {
         addAsset("cm8");
         addAsset("func-case");
       } else {

@@ -2,28 +2,29 @@
 
 Trang học Business Case từ zero đến thực chiến — dựng từ tài liệu ôn thi Management Trainee cá nhân, hoàn toàn tĩnh (vanilla HTML/CSS/JS), deploy miễn phí qua GitHub Pages.
 
-- `index.html` — giao diện, bộ định tuyến (`#overview`, `#case/GEN-05`, alias `#whatis`/`#framework`/`#industries`), trình xem tài liệu split-screen (Desktop), và phần render các module 1–6.
+- `index.html` — giao diện, bộ định tuyến (`#overview`, `#case/GEN-05`, `#library?cat=...`, alias `#whatis`/`#framework`/`#industries`), 4 nhóm điều hướng MECE, trình xem tài liệu Split-Screen (Desktop) & Modal (iPad/Mobile).
+- `doc-viewer.js` & `vendor/pdfjs/` — trình đọc **Mozilla PDF.js 3.11.174** nội bộ (hỗ trợ PDF + PPTX chuyển PDF + fallback `office-embed` cho `.docx`/`.xlsx`), cuộn liên tục, zoom, tìm chữ trong PDF & xử lý lỗi/timeout.
 - `data/` — dữ liệu tách rời hoàn toàn khỏi logic render để dễ mở rộng:
-  - `data/assets.js` — danh mục 48 tài liệu gốc (`window.BCM_ASSETS`, `window.BCM_CATS`) kèm metadata `entityType`, `tags`, `relatedModules`.
-  - `data/frameworks.js` — nội dung Module 1–4, `MODULE_META`, `FRAMEWORKS`, `CASETYPES` kèm nguồn & tham chiếu chéo (`window.BCM_CONTENT`).
+  - `data/content-index.js` — chỉ mục nội dung thống nhất (`window.BCMContentIndex`, `DOCS_INDEX` cho 48 tài liệu gốc + chuẩn hóa 24 case, 24 đề Aptitude, 9 module, 6 framework, 7 dạng case theo cùng 1 schema có `viewerType`, `previewUrl`, `category`, `type`, `relatedModules`, `source`).
+  - `data/frameworks.js` — nội dung Module 1–4, `MODULE_META` (gắn nhóm MECE), `FRAMEWORKS`, `CASETYPES` (`window.BCM_CONTENT`).
   - `data/quizzes.js` — ngân hàng **24 bộ đề Aptitude Test (192 câu)** tự biên soạn hoàn toàn (`window.BCM_QUIZZES`).
   - `data/cases.js` — 24 Case Interview (`GEN-01..12`, `FIN-01..12`, gồm 4 case song ngữ VN/EN) kèm `tags`, `source`, `relatedAssets`, `relatedModules`.
-  - `data/schema.js` — chỉ mục thực thể thống nhất (`window.BCMData`), trình phân giải tham chiếu chéo (`getRelatedForCase`), `joinUserProgress()`, và `validateIntegrity()`.
-- `ARCHITECTURE.md` & `docs-notes/aptitude-research.md` — tài liệu kiến trúc database tĩnh & ghi chú nghiên cứu chuẩn đề thi Aptitude.
+  - `data/schema.js` — lớp join tiến độ người dùng (`joinUserProgress()`) & kiểm tra toàn vẹn dữ liệu (`BCMData.validateIntegrity()`).
+- `ARCHITECTURE.md`, `docs-notes/mece-audit.md` & `docs-notes/aptitude-research.md` — báo cáo kiến trúc chi tiết (E5), bảng kiểm chứng MECE (E2-bổ sung) & ghi chú chuẩn đề thi Aptitude.
 - `case-interview.js` — engine điều phối **Module 7: Case Interview Thực Chiến** (walkthrough 6 bước, mở khóa exhibit, máy tính nổi `#ci-calc-dock`, deep-link, nguồn & `Case liên quan`).
 - `aptitude.js` — biểu đồ SVG (hỗ trợ cả giá trị dương/âm), đồng hồ thi thật, máy tính nhanh, Mock Exam, biểu đồ tiến bộ, in kết quả.
 - `sync.js` & `firebase-config.js` — đồng bộ tiến độ đa thiết bị qua **Tên + Số điện thoại** (`phone_profiles`) hoặc **Google / Firebase Auth** (`users/{uid}`).
 - `firestore.rules` — quy tắc bảo mật Firestore cho `users/{userId}` và `phone_profiles/{profileKey}`.
 - `manifest.json` & `icons/` — hỗ trợ cài như app trên iPad / iPhone (Add to Home Screen).
-- `docs/` — 48 tài liệu gốc (PDF/PPTX).
+- `docs/` — 48 tài liệu gốc (`46 .pdf` + `2 .pptx`) kèm 2 bản `.pdf` chuyển sẵn của các template `.pptx` để xem trực tiếp qua PDF.js mà không phụ thuộc dịch vụ ngoài.
 
 ## Cách chỉnh sửa & mở rộng dữ liệu (`data/`)
 
-- **Thêm / sửa Case Interview mới:** mở `data/cases.js` và push thêm object theo schema chuẩn (`id`, `code`, `track`, `tags`, `source`, `exhibits`, 6 `steps`, `finalAnswer`, `intentReveal`) vào `window.CASE_INTERVIEWS` — không cần chạm vào code giao diện ở `case-interview.js` hay `index.html`. Mỗi case tự động có đường dẫn trực tiếp `#case/<MÃ_CASE>` (vd: `#case/GEN-05`) và tự động ghép gợi ý **Case liên quan**.
+- **Thêm / sửa Case Interview mới:** mở `data/cases.js` và push thêm object theo schema chuẩn (`id`, `code`, `track`, `tags`, `source`, `exhibits`, 6 `steps`, `finalAnswer`, `intentReveal`) vào `window.CASE_INTERVIEWS` — không cần chạm vào code giao diện ở `case-interview.js` hay `index.html`. Mỗi case tự động có đường dẫn trực tiếp `#case/<MÃ_CASE>` (vd: `#case/GEN-05`), tự ghép **Case liên quan** và tự hiển thị khối **Tài liệu liên quan từ Kho `docs/`** ở Case Binder & Debrief.
 - **Thêm đề Aptitude mới:** sửa `data/quizzes.js` (`window.BCM_QUIZZES`).
 - **Thêm khung tư duy / lý thuyết:** sửa `data/frameworks.js` (`window.BCM_CONTENT`).
-- **Thêm tài liệu vào Tủ tài liệu:** chép file vào `docs/` (tên không dấu, không khoảng trắng) rồi thêm 1 mục vào `data/assets.js`.
-- Sau khi sửa, chỉ cần:
+- **Thêm tài liệu vào Tủ tài liệu:** chép file vào `docs/` (tên không dấu, không khoảng trắng) rồi thêm 1 entry vào `DOCS_INDEX` trong `data/content-index.js`.
+- Sau khi sửa, chạy kiểm tra hợp lệ trong Console trình duyệt (`BCMContentIndex.validate()` và `BCMData.validateIntegrity()` đều trả `ok: true`), rồi push:
 
 ```bash
 git add -A
@@ -33,14 +34,34 @@ git push
 
 GitHub Pages sẽ tự build lại sau ít phút.
 
-## Thêm tài liệu mới
+## Thêm tài liệu mới (Quy trình chuẩn PDF / PPTX / DOCX / XLSX)
 
-1. Copy file vào `docs/` (nên đặt tên không dấu, không khoảng trắng).
-2. Thêm 1 object vào mảng `window.BCM_ASSETS` trong [`data/assets.js`](data/assets.js) (xem chi tiết tại [`ARCHITECTURE.md`](ARCHITECTURE.md)), ví dụ:
+1. Copy file gốc vào `docs/` (nên đặt tên không dấu, không khoảng trắng, ví dụ `docs/case-moi.pdf` hoặc `docs/slide-moi.pptx`).
+2. Chọn `viewerType` phù hợp:
+   - Nếu là `.pdf`: dùng `viewerType: "pdf-js"` và `previewUrl: "docs/case-moi.pdf"`.
+   - Nếu là `.pptx` (**khuyến nghị Phương án 1**): dùng PowerPoint hoặc LibreOffice (`soffice --headless --convert-to pdf`) xuất sẵn 1 bản `.pdf` cạnh file gốc trong `docs/` để xem nhanh qua PDF.js không phụ thuộc server ngoài, đặt `viewerType: "converted-pdf"`, `url: "docs/slide-moi.pptx"`, `previewUrl: "docs/slide-moi.pdf"`.
+   - Nếu là `.docx` / `.xlsx` nhiều bảng tính phức tạp không tiện xuất PDF: có thể đặt `viewerType: "office-embed"`, `url: "docs/bang-tinh.xlsx"`, `previewUrl: "docs/bang-tinh.xlsx"` (lưu ý: chỉ hoạt động sau khi đã push lên link HTTPS công khai trên GitHub Pages, không xem được trên localhost).
+3. Thêm 1 object vào `DOCS_INDEX` trong [`data/content-index.js`](data/content-index.js) (xem cấu trúc đầy đủ tại [`ARCHITECTURE.md`](ARCHITECTURE.md)), ví dụ:
    ```js
-   {id:"my-doc", title:"Tên hiển thị", url:"docs/ten-file.pdf", mb:1.2, cat:"framework", ext:"pdf"}
+   {
+     id: "my-doc",
+     kind: "doc",
+     title: "Tên hiển thị",
+     type: "khung giải case",
+     category: "General",
+     tags: ["framework", "mece"],
+     relatedModules: ["toolkit", "gen-01"],
+     source: { label: "Nguồn tài liệu · docs", url: "docs/ten-file.pdf" },
+     addedDate: "2026-12-04",
+     viewerType: "pdf-js",
+     url: "docs/ten-file.pdf",
+     previewUrl: "docs/ten-file.pdf",
+     ext: "pdf",
+     sizeMb: 1.2,
+     cat: "framework"
+   }
    ```
-3. Commit & push như trên.
+4. Commit & push như trên.
 
 ---
 
@@ -137,7 +158,7 @@ Ngoài tùy chọn đăng nhập **Google / Firebase Auth**, cửa sổ đồng 
    - Đã kiểm thử thực tế nhúng PDF qua `<iframe>` trên giả lập **iPad Safari (WebKit `768×1024` & `1024×768`)** và **Chrome Desktop (`1440px`)**: Chrome Desktop hiển thị trình đọc PDF đầy đủ thanh công cụ trong cột phải rất mượt, **nhưng WebKit iPad Safari trả về khung `iframe` trắng trơn (`contentType: 'text/html', bodyLen: 0`)**.
    - **Quyết định kỹ thuật:** chỉ bật chế độ **Split-Screen xem PDF tại chỗ trên Desktop (`>= 1024px`, không phải thiết bị cảm ứng iPad/iPhone)** — riêng `.pptx` hiển thị thẻ thông tin kèm nút tải thay vì `iframe` trống; trên **iPad & Mobile giữ nguyên mở trực tiếp bằng trình xem PDF toàn màn hình gốc của Safari** để không đánh đổi trải nghiệm iPad.
 5. **Tái cấu trúc `data/` + Deep-link + Case liên quan:**
-   - Toàn bộ dữ liệu được tách sang `data/assets.js`, `data/frameworks.js`, `data/quizzes.js`, `data/cases.js` (kèm mảng `tags` và `source`); thêm nút **Sao chép link** (`#case/GEN-05`) và khối **Case liên quan** gợi ý 3 case cùng kỹ năng/ngành cuối màn hình Debrief.
+   - Toàn bộ dữ liệu được tách sang `data/content-index.js`, `data/frameworks.js`, `data/quizzes.js`, `data/cases.js`, `data/schema.js` (kèm mảng `tags` và `source`); thêm nút **Sao chép link** (`#case/GEN-05`) và khối **Case liên quan** gợi ý 3 case cùng kỹ năng/ngành cuối màn hình Debrief.
 
 ---
 
@@ -147,9 +168,9 @@ Ngoài tùy chọn đăng nhập **Google / Firebase Auth**, cửa sổ đồng 
    - Nguyên nhân gốc: lưới `.grid.c2/.c3/.c4` và `.pair-row` trước đây dùng `repeat(N, 1fr)` (tương đương `minmax(auto, 1fr)`) trong khi các thẻ `.ct-card` / `.file .meta .t` chứa `white-space: nowrap` và thiếu `min-width: 0`, làm cột bị đẩy rộng vượt khung nhìn ở `#casetypes` (1536px/1440px/Mobile) và `#practice` (1024px/768px/390px).
    - Khắc phục: thay toàn bộ lưới sang responsive thực sự (`repeat(auto-fit, minmax(min(Xpx, 100%), 1fr))`), đặt `min-width: 0; max-width: 100%` trên mọi container & card, cho phép tiêu đề file xuống tối đa 2 dòng gọn gàng (`-webkit-line-clamp: 2`), đảm bảo `document.body.scrollWidth <= window.innerWidth` trên cả 5 kích thước (`1536×900`, `1440×900`, `1024×768`, `768×1024`, `390×844`) và mọi route.
 
-2. **Tái thiết kế điều hướng theo MECE (`E2`):**
-   - Trả lời trước câu hỏi hành trình học của người mới (*"Học lý thuyết trước ở đâu?" → Nhóm 1 · "Luyện tập/làm bài ở đâu?" → Nhóm 2 · "Tìm file PDF gốc ở đâu?" → Nhóm 3*) và khảo sát mô hình điều hướng thực tế của **Stripe Docs / MDN Web Docs** (sidebar dọc phân nhóm section theo chủ đề cố định, giữ ngữ cảnh cây thư mục liên tục) so với **Coursera / Khan Academy** (top-bar phân giai đoạn rộng + thanh con).
-   - **So sánh & Lựa chọn phương án:** Chọn **Sidebar dọc phân nhóm MECE + Phụ đề phân biệt** (cải tiến từ Phương án B, kết hợp breadcrumb nhóm trong mỗi section và thanh quick-nav 4 nhóm dưới đáy cho Mobile/iPad dọc `<= 900px`) thay vì đổi hoàn toàn sang Mega Top-bar (Phương án A) vì: (a) người học Case vừa cần thấy đồng thời lộ trình 7 bước, thanh *Tiến độ học %* và nút *Đăng nhập đồng bộ*, (b) tránh chồng chéo menu ngang khi xem split-screen PDF hoặc bảng/biểu đồ trên iPad, và (c) phân biệt rõ ràng ngay trên nhãn điều hướng giữa *`5. Đề case thật (PDF + đáp án)`* và *`7. Case Interview tương tác (24 case mô phỏng 6 bước)`*. Trên `<= 900px`, `#topbar` bổ sung huy hiệu `%` và nút *Đồng bộ* luôn hiển thị mà không cần mở drawer.
+2. **Tái thiết kế điều hướng theo MECE (`E2` & `E2-Bổ sung`):**
+   - Lập bảng kiểm chứng MECE đầy đủ cho 100% đơn vị nội dung & nhánh con tại [`docs-notes/mece-audit.md`](docs-notes/mece-audit.md) theo 1 trục duy nhất: **Chế độ tương tác & Cơ chế phản hồi với người học**.
+   - Tách thành 4 nhóm MECE kèm màu, icon và badge chế độ riêng biệt: **Học lý thuyết (`📘`, Module 1–4)** → **Thực hành tự giải PDF (`📄 PDF tự giải`, Module 5)** → **Mô phỏng tương tác (`⚡ Trắc nghiệm · 24 đề / Mô phỏng 6 bước`, Module 6–7)** → **Kho tài liệu gốc (`🗂 Tra cứu 48 file`, `#library`)**. Gỡ bỏ overlap 3 đầu sách trùng giữa Module 2 & Module 5, đồng thời nâng cấp thanh Quick-Nav `<= 900px` thành **5 tab MECE** (`Chủ · Lý thuyết · Case PDF · Mô phỏng · Tài liệu`) giữ nguyên `#topbar-pct` & `#topbar-sync`.
 
 3. **Nghiên cứu & Nâng cấp toàn diện Module 6 — Aptitude Test (`E3`):**
    - Tài liệu nghiên cứu chi tiết tại [`docs-notes/aptitude-research.md`](docs-notes/aptitude-research.md), tham khảo trực tiếp cấu trúc đề thật trong repo ([`docs/aptitude-test-real-uvtn2025.pdf`](docs/aptitude-test-real-uvtn2025.pdf), [`docs/aptitude-test-guideline.pdf`](docs/aptitude-test-guideline.pdf), [`docs/iq-advanced-numeracy-tests.pdf`](docs/iq-advanced-numeracy-tests.pdf), [`docs/iq-verbal-reasoning-workbook.pdf`](docs/iq-verbal-reasoning-workbook.pdf)) cùng chuẩn **SHL Verify (Verbal / Interactive Numerical & Inductive)**, **Korn Ferry Assessment of Potential**, **McKinsey Solve / BCG Potential Test / CCAT** và dạng **Data Sufficiency**.
@@ -158,6 +179,11 @@ Ngoài tùy chọn đăng nhập **Google / Firebase Auth**, cửa sổ đồng 
      - **Verbal (`verb1`–`verb8`, 64 câu)**: đoạn văn phân tích 170–230 từ chuẩn báo cáo kinh doanh/chính sách; 100% chuẩn **Đúng / Sai / Không đủ dữ kiện** nghiêm ngặt.
      - **Logical (`log1`–`log8`, 64 câu)**: **32 câu Ma trận hình học 3×3 vẽ bằng SVG thuần** (quy luật xoay góc, hình Latin Square, tô nền `solid/outline/striped/half`, đếm phần tử, chấm định vị & ký hiệu lõi), **16 câu Ma trận số 2D (3×3 & 4×4)** kiểu UVTN, và **16 câu Chuỗi kép / Mã đa chiều / Suy luận ràng buộc**.
 
-4. **Database Nội dung Có Cấu trúc & Tiến độ Join (`E4`):**
-   - Chuẩn hóa toàn bộ 6 loại thực thể (`asset`, `module`, `framework`, `casetype`, `quiz`, `case`) theo một lược đồ chung có `id` bất biến, `tags`, `difficulty`, `source`, `createdAt`, `author`, và các mảng quan hệ chéo (`relatedAssets`, `relatedModules`, `relatedQuizzes`, `relatedCases`).
-   - Bổ sung [`data/schema.js`](data/schema.js) (`window.BCMData`) hỗ trợ `validateIntegrity()`, truy vấn quan hệ chéo (**Tài liệu & Lý thuyết liên quan** ngay cuối mỗi Case Interview Debrief), và `joinUserProgress()` gắn kết tiến độ `done`, `quizScores`, `caseProgress` cùng trường mới **`assetsRead`** (`schemaVersion: 2`, cập nhật đồng bộ ở [`sync.js`](sync.js) và [`firestore.rules`](firestore.rules)). Chi tiết kiến trúc xem tại [`ARCHITECTURE.md`](ARCHITECTURE.md).
+4. **Database Nội dung Có Cấu trúc & Tiến độ Join (`E4` & `E4-Bổ sung`):**
+   - Chuẩn hóa toàn bộ **48 tài liệu trong `docs/`**, **24 Case Interview**, **24 đề Aptitude**, **9 Module**, **6 Framework** và **7 Case Type** trong chỉ mục thống nhất [`data/content-index.js`](data/content-index.js) (`window.BCMContentIndex`) với cùng 1 schema (`id`, `kind`, `title`, `type`, `category`, `tags`, `relatedModules`, `source`, `addedDate`, `viewerType`, `url`, `previewUrl`).
+   - Chứng minh tính thực thi trực tiếp trên UI: **Tủ tài liệu (`#library`)** lọc đa chiều theo `Mảng (category)` × `Loại (type)` × từ khóa và hiện badge liên kết module/case; **Module 7 (`case-interview.js`)** hiển thị khối *Tài liệu liên quan từ Kho `docs/`* ngay trong cột Hồ sơ đề bài & màn hình Debrief.
+   - Bổ sung [`data/schema.js`](data/schema.js) (`window.BCMData`) hỗ trợ `validateIntegrity()` và `joinUserProgress()` gắn kết `done`, `quizScores`, `caseProgress` cùng trường **`assetsRead`** (`schemaVersion: 2`, cập nhật đồng bộ ở [`sync.js`](sync.js) và [`firestore.rules`](firestore.rules)). Chi tiết đầy đủ xem tại [`ARCHITECTURE.md`](ARCHITECTURE.md) và [`docs-notes/mece-audit.md`](docs-notes/mece-audit.md).
+
+5. **Bổ sung Trình xem Tài liệu Trực tiếp Đa định dạng (`E6 — Không cần tải về`):**
+   - Nhúng thư viện **Mozilla PDF.js 3.11.174** nội bộ tại `vendor/pdfjs/` và bộ điều phối [`doc-viewer.js`](doc-viewer.js) mở xem mặc định mọi tài liệu ngay trên web (Split-Screen trên Desktop `#library`, Modal toàn khung trên iPad/Mobile và các module khác); hỗ trợ cuộn liên tục, zoom, tìm chữ trong PDF (nhận diện tự động PDF ảnh Canva) và thông báo fallback + nút tải về khi lỗi/timeout.
+   - Chuyển sẵn 2 file `.pptx` trong `docs/` sang bản `.pdf` xem ngay (`viewerType: "converted-pdf"`), giữ nút `⬇ Tải gốc` làm phương án phụ, đồng thời kiến trúc sẵn chiến lược `"office-embed"` (có kiểm tra localhost/timeout 15s) cho file `.docx`/`.xlsx` trong tương lai.
