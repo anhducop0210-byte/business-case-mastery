@@ -993,6 +993,13 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
 @media (max-width:520px){.fb-overlay{padding:0;}.fb-card{width:100%;border-radius:20px 20px 0 0;}}
 @media (prefers-reduced-motion:reduce){#feedback-btn{transition:none;}.fb-card{animation:none;}}
 @media print{#feedback-btn{display:none;}}
+.tl-filters{display:flex;gap:8px;flex-wrap:wrap;}
+.tl-filters input,.tl-filters select{padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;max-width:100%;}
+.tl-filters input{flex:1;min-width:200px;}
+.tl-sub{font-size:18px;margin:30px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--ink);}
+.tl-plain summary{cursor:pointer;padding:10px 2px;border-bottom:1px solid var(--line-soft);font-size:13.5px;}
+.tl-plain summary small{display:block;color:var(--ink-faint);font-size:11.5px;}
+.tl-legend[hidden],.tl-scroll[hidden]{display:none;}
 .tl-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink-soft);padding:14px 0;}
 .tl-legend span{display:inline-flex;align-items:center;gap:6px;}
 .tl-key{width:22px;height:10px;border-radius:5px;display:inline-block;}
@@ -1324,6 +1331,10 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
     <button type="button" class="pill-btn" data-scope="vn">Việt Nam</button>
     <button type="button" class="pill-btn" data-scope="intl">Quốc tế</button>
   </div>
+  <div class="tl-filters">
+    <input id="contest-find" type="search" placeholder="Tìm theo tên, đơn vị, lĩnh vực" aria-label="Tìm cuộc thi">
+    <select id="contest-cat" aria-label="Nhóm cuộc thi"></select>
+  </div>
   <div id="contest-list"></div>
 </section>
 
@@ -1426,23 +1437,23 @@ summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=20261204k"></script>
-<script defer src="data/quizzes.js?v=20261204k"></script>
-<script defer src="data/cases.js?v=20261204k"></script>
-<script defer src="data/content-index.js?v=20261204k"></script>
-<script defer src="data/schema.js?v=20261204k"></script>
-<script defer src="supabase-config.js?v=20261204k"></script>
-<script defer src="backend.js?v=20261204k"></script>
-<script defer src="analytics.js?v=20261204k"></script>
-<script defer src="firebase-config.js?v=20261204k"></script>
-<script defer src="sync.js?v=20261204k"></script>
-<script defer src="doc-viewer.js?v=20261204k"></script>
-<script defer src="docgate.js?v=20261204k"></script>
-<script defer src="feedback.js?v=20261204k"></script>
-<script defer src="aptitude.js?v=20261204k"></script>
-<script defer src="case-interview.js?v=20261204k"></script>
-<script defer src="data/competitions.js?v=20261204k"></script>
-<script defer src="contests.js?v=20261204k"></script>
-<script defer src="app.js?v=20261204k"></script>
+<script defer src="data/frameworks.js?v=20261204m"></script>
+<script defer src="data/quizzes.js?v=20261204m"></script>
+<script defer src="data/cases.js?v=20261204m"></script>
+<script defer src="data/content-index.js?v=20261204m"></script>
+<script defer src="data/schema.js?v=20261204m"></script>
+<script defer src="supabase-config.js?v=20261204m"></script>
+<script defer src="backend.js?v=20261204m"></script>
+<script defer src="analytics.js?v=20261204m"></script>
+<script defer src="firebase-config.js?v=20261204m"></script>
+<script defer src="sync.js?v=20261204m"></script>
+<script defer src="doc-viewer.js?v=20261204m"></script>
+<script defer src="docgate.js?v=20261204m"></script>
+<script defer src="feedback.js?v=20261204m"></script>
+<script defer src="aptitude.js?v=20261204m"></script>
+<script defer src="case-interview.js?v=20261204m"></script>
+<script defer src="data/competitions.js?v=20261204m"></script>
+<script defer src="contests.js?v=20261204m"></script>
+<script defer src="app.js?v=20261204m"></script>
 </body>
 </html>

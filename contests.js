@@ -21,9 +21,32 @@
   const span = (r) => (r[0] === r[1] ? "tháng " + r[0] : "tháng " + r[0] + " đến " + r[1]);
   const next = (c) => { const r = c.apply || c.event; return r ? col(r[0]) : 99; };
 
+  const CATS = { all: "Mọi nhóm", case: "Business case, chiến lược", mkt: "Marketing, sáng tạo", fin: "Tài chính, kế toán", log: "Logistics",
+    tech: "Công nghệ, dữ liệu, TMĐT", startup: "Khởi nghiệp, bền vững", biz: "Nhân sự, kinh doanh, mô phỏng", job: "Chương trình tuyển dụng (MT)" };
+  const CONF = { "cao": "Độ tin cậy cao", "trung bình": "Độ tin cậy trung bình", "thấp": "Độ tin cậy thấp" };
+  const catSel = document.getElementById("contest-cat");
+  const find = document.getElementById("contest-find");
+  Object.keys(CATS).forEach((k) => {
+    const n = k === "all" ? list.length : list.filter((c) => c.cat === k).length;
+    catSel.add(new Option(CATS[k] + " (" + n + ")", k));
+  });
+
+  function detail(c) {
+    const info = [c.apply ? "Mở đơn " + span(c.apply) + " (theo mùa " + c.year + ")" : "",
+      c.event ? "Thi " + span(c.event) + (c.confirmed ? " (lịch 2027 đã công bố)" : " (dự đoán)") : ""].filter(Boolean).join(". ");
+    const rows = [["Đơn vị", c.org], ["Đối tượng", c.who], ["Lệ phí", c.fee], ["Giải thưởng", c.prize], ["Ngôn ngữ", c.language], ["Độ khó", c.level], ["Ghi chú", c.note]]
+      .filter((r) => r[1]).map((r) => "<p><b>" + r[0] + ":</b> " + esc(r[1]) + "</p>").join("");
+    return '<div class="tl-detail">' + (info ? "<p>" + esc(info) + ".</p>" : "") + rows +
+      (c.confidence ? "<p>" + CONF[c.confidence] + ".</p>" : "") +
+      '<a class="pill-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener">Xem nguồn</a></div>';
+  }
+  const sub = (c) => (c.scope === "vn" ? "Việt Nam" : "Quốc tế") + " · " + esc(CATS[c.cat]);
+
   let scope = "all";
   function draw() {
-    const rows = list.filter((c) => scope === "all" || c.scope === scope).slice().sort((a, b) => next(a) - next(b));
+    const q = find.value.trim().toLowerCase();
+    const rows = list.filter((c) => (scope === "all" || c.scope === scope) && (catSel.value === "all" || c.cat === catSel.value) &&
+      (!q || (c.name + " " + (c.org || "") + " " + (c.field || "")).toLowerCase().includes(q))).sort((a, b) => next(a) - next(b));
     const dated = rows.filter((c) => c.apply || c.event);
     const undated = rows.filter((c) => !c.apply && !c.event);
     const head = months.map((d, i) => "<span" + (i === 0 ? ' class="now"' : "") + ">T" + (d.getMonth() + 1) +
@@ -31,23 +54,21 @@
     root.innerHTML =
       '<div class="tl-legend"><span><i class="tl-key apply"></i>Mở đơn (dự đoán)</span><span><i class="tl-key event"></i>Thi, đã công bố</span><span><i class="tl-key guess"></i>Thi (dự đoán)</span></div>' +
       '<div class="tl-scroll"><div class="tl"><div class="tl-row tl-head"><div class="tl-name">Cuộc thi</div><div class="tl-track">' + head + "</div></div>" +
-      dated.map((c) => {
-        const info = [c.apply ? "Mở đơn " + span(c.apply) + " (theo mùa " + c.year + ")" : "",
-          c.event ? "Thi " + span(c.event) + (c.confirmed ? " (lịch 2027 đã công bố)" : " (dự đoán)") : ""].filter(Boolean).join(". ");
-        return '<details class="tl-item"><summary class="tl-row"><div class="tl-name"><b>' + esc(c.name) + "</b><small>" +
-          (c.scope === "vn" ? "Việt Nam" : "Quốc tế") + " · " + esc(c.field) + '</small></div><div class="tl-track">' +
-          bars(c.apply, "apply", "Mở đơn (dự đoán)") + bars(c.event, c.confirmed ? "event" : "guess", "Thời gian thi") +
-          '</div></summary><div class="tl-detail"><p>' + esc(info) + ".</p><p>" + esc(c.org) + " · " + esc(c.who) +
-          '</p><a class="pill-btn" href="' + esc(c.url) + '" target="_blank" rel="noopener">Xem nguồn</a></div></details>';
-      }).join("") + "</div></div>" +
-      (undated.length ? '<p class="tl-undated">Chưa đủ dữ liệu để đoán lịch: ' + undated.map((c) =>
-        '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.name) + "</a>").join(", ") + "</p>" : "");
+      dated.map((c) => '<details class="tl-item"><summary class="tl-row"><div class="tl-name"><b>' + esc(c.name) + "</b><small>" + sub(c) +
+        '</small></div><div class="tl-track">' + bars(c.apply, "apply", "Mở đơn (dự đoán)") + bars(c.event, c.confirmed ? "event" : "guess", "Thời gian thi") +
+        "</div></summary>" + detail(c) + "</details>").join("") + "</div></div>" +
+      (undated.length ? '<h3 class="tl-sub">Chưa đủ dữ liệu để đoán lịch (' + undated.length + ")</h3>" + undated.map((c) =>
+        '<details class="tl-item tl-plain"><summary><b>' + esc(c.name) + "</b><small>" + sub(c) + "</small></summary>" + detail(c) + "</details>").join("") : "") +
+      (rows.length ? "" : '<p class="tl-undated">Không có cuộc thi nào khớp.</p>');
+    if (!dated.length) root.querySelector(".tl-legend").hidden = root.querySelector(".tl-scroll").hidden = true;
   }
   document.querySelectorAll("[data-scope]").forEach((b) => b.addEventListener("click", () => {
     scope = b.dataset.scope;
     document.querySelectorAll("[data-scope]").forEach((x) => x.classList.toggle("on", x === b));
     draw();
   }));
+  catSel.addEventListener("change", draw);
+  find.addEventListener("input", draw);
   document.getElementById("contest-checked").textContent = window.BCM_COMPETITIONS_CHECKED.split("-").reverse().join("/");
   draw();
 })();
