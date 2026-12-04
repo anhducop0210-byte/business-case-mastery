@@ -925,7 +925,7 @@
     return (
       '<div class="apt-dash">' +
         '<div class="apt-dash-head">' +
-          '<div><strong>📊 Biểu đồ tiến bộ Aptitude</strong><span class="apt-dash-sub"> · Tự động đồng bộ theo tài khoản</span></div>' +
+          '<div><strong>Tiến bộ qua các lần làm</strong><span class="apt-dash-sub"></span></div>' +
           '<div class="apt-kpis">' +
             '<span><b>' + stats.totalAttempts + '</b> lượt</span>' +
             '<span>TB: <b>' + stats.avgAll + '%</b></span>' +

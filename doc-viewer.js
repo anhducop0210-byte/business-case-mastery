@@ -233,7 +233,7 @@
       '<div class="dv-shell">' +
         '<div class="dv-head">' +
           '<div class="dv-title-wrap">' +
-            '<span class="dv-mode-badge ' + (isConverted ? "conv" : "pdf") + '">' + (isConverted ? "PPTX → PDF" : "PDF.js") + "</span>" +
+            '<span class="dv-mode-badge ' + (isConverted ? "conv" : "pdf") + '">' + (isConverted ? "Slide" : "PDF") + "</span>" +
             '<div class="dv-title" title="' + esc(doc.title) + '">' + esc(doc.title) + "</div>" +
           "</div>" +
           '<div class="dv-head-actions">' +
@@ -254,7 +254,7 @@
             '<button type="button" class="dv-tb-btn" data-dv-zin title="Phóng to">+</button>' +
           "</div>" +
           '<div class="dv-tb-group">' +
-            '<button type="button" class="dv-tb-btn" data-dv-search-toggle title="Tìm chữ trong PDF">🔍 Tìm chữ</button>' +
+            '<button type="button" class="dv-tb-btn" data-dv-search-toggle title="Tìm chữ trong PDF">Tìm chữ</button>' +
           "</div>" +
         "</div>" +
         '<div class="dv-searchbar" data-dv-searchbar style="display:none;">' +
@@ -265,7 +265,7 @@
           '<button type="button" class="dv-tb-btn" data-dv-find-next title="Kết quả tiếp">›</button>' +
         "</div>" +
         (showConvertedBanner
-          ? '<div class="dv-info-strip"><span>📑 Bản xem trực tuyến dạng PDF (chuyển sẵn từ slide gốc <b>.pptx</b> — không phụ thuộc server ngoài). Dùng nút <b>⬇ Tải gốc</b> ở góc phải nếu bạn cần chỉnh sửa PowerPoint.</span></div>'
+          ? '<div class="dv-info-strip"><span>Bản xem trực tuyến dạng PDF (chuyển sẵn từ slide gốc <b>.pptx</b> — không phụ thuộc server ngoài). Dùng nút <b>⬇ Tải gốc</b> ở góc phải nếu bạn cần chỉnh sửa PowerPoint.</span></div>'
           : "") +
         '<div class="dv-stage" data-dv-stage>' +
           '<div class="dv-loading" data-dv-loading>' +
@@ -792,7 +792,7 @@
       container.innerHTML =
         '<div class="dv-shell">' +
           buildHeaderHTML() +
-          '<div class="dv-info-strip"><span>🌐 Đang nhúng qua <b>' + (provider === "google" ? "Google Docs Viewer" : "Microsoft Office Online") + "</b> (dịch vụ bên ngoài — chỉ chạy khi có mạng &amp; file public).</span></div>" +
+          '<div class="dv-info-strip"><span>Đang nhúng qua <b>' + (provider === "google" ? "Google Docs Viewer" : "Microsoft Office Online") + "</b> (dịch vụ bên ngoài — chỉ chạy khi có mạng &amp; file public).</span></div>" +
           '<div class="dv-stage dv-iframe-stage">' +
             '<iframe class="dv-iframe" src="' + esc(embedSrc) + '" title="' + esc(doc.title) + '"></iframe>' +
           "</div>" +

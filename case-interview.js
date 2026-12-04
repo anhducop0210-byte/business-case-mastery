@@ -32,7 +32,7 @@
       subOpsSoon: "Operations Case · Sắp ra mắt",
       langVi: "Tiếng Việt",
       langEn: "English (Native)",
-      featuredTag: "CASE TIÊU BIỂU",
+      featuredTag: "Case tiêu biểu",
       bilingualTag: "Song ngữ VN / EN",
       startBtn: "Giải case này →",
       retryBtn: "Làm lại →",
@@ -75,7 +75,7 @@
       relatedTitle: "Case liên quan nên luyện tiếp",
       relatedResourcesTitle: "Tài liệu gốc & Module lý thuyết liên quan",
       binderDocsSummary: "Tài liệu liên quan từ Kho docs/",
-      viewDocBtn: "👁 Xem ngay",
+      viewDocBtn: "Xem",
       downloadOrigTitle: "Tải về file gốc"
     },
     en: {
@@ -88,7 +88,7 @@
       subOpsSoon: "Operations Case · Coming soon",
       langVi: "Tiếng Việt",
       langEn: "English (Native)",
-      featuredTag: "FEATURED CASE",
+      featuredTag: "Featured case",
       bilingualTag: "Bilingual VN / EN",
       startBtn: "Start Case →",
       retryBtn: "Retake →",
@@ -131,7 +131,7 @@
       relatedTitle: "Related Cases to Practice Next",
       relatedResourcesTitle: "Related Theory Modules & Reading Assets",
       binderDocsSummary: "Related Reading from Docs Library",
-      viewDocBtn: "👁 View",
+      viewDocBtn: "View",
       downloadOrigTitle: "Download original file"
     }
   };
@@ -478,12 +478,12 @@
     let html = '<div class="ci-hub-controls">';
     html += '<div class="ci-track-row">';
     html += '<button type="button" class="ci-track-btn ' + (uiTrack === "general" ? "on" : "") + '" data-ci-track="general">' +
-      '<span class="ci-track-kicker">TRACK 01 · ' + genCount + ' CASE</span>' +
+      '<span class="ci-track-kicker">' + genCount + ' case</span>' +
       "<strong>" + esc(t.trackGeneral) + "</strong>" +
       "<span>" + esc(t.trackGeneralSub) + "</span>" +
       "</button>";
     html += '<button type="button" class="ci-track-btn ' + (uiTrack === "functional-finance" ? "on" : "") + '" data-ci-track="functional-finance">' +
-      '<span class="ci-track-kicker">TRACK 02 · ' + finCount + ' CASE</span>' +
+      '<span class="ci-track-kicker">' + finCount + ' case</span>' +
       "<strong>" + esc(t.trackFunc) + "</strong>" +
       "<span>" + esc(t.trackFuncSub) + "</span>" +
       "</button>";
@@ -700,7 +700,7 @@
     }
     const binderDocs = resolveCaseDocs(raw, 4);
     if (binderDocs.length) {
-      binderHTML += '<details class="ci-binder-docs"><summary>📚 ' + esc(t.binderDocsSummary) + " (" + binderDocs.length + ')</summary><div class="ci-binder-docs-list">';
+      binderHTML += '<details class="ci-binder-docs"><summary>' + esc(t.binderDocsSummary) + " (" + binderDocs.length + ')</summary><div class="ci-binder-docs-list">';
       binderDocs.forEach(function (doc) {
         binderHTML += renderDocFileRowHTML(doc, t);
       });
@@ -1075,7 +1075,7 @@
         '<div class="ci-step-eyebrow" style="margin-bottom:10px;">' + esc(t.relatedResourcesTitle) + "</div>" +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">';
       debriefMods.forEach(function (m) {
-        html += '<a class="pill-btn" href="#' + esc(m.slug || m.id) + '">📘 ' + esc(m.title) + " →</a>";
+        html += '<a class="pill-btn" href="#' + esc(m.slug || m.id) + '">' + esc(m.title) + " →</a>";
       });
       html += "</div>";
       if (debriefDocs.length) {

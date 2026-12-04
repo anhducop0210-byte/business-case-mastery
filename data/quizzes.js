@@ -2601,7 +2601,7 @@
       "title": "Đề 3 — Ma trận hình học 3×3 SVG (Phần 1)",
       "time": "~10 phút",
       "minutes": 10,
-      "kindLabel": "Ma trận 3×3 SVG",
+      "kindLabel": "Ma trận 3×3",
       "tags": [
         "matrix-svg",
         "korn-ferry",
@@ -3488,7 +3488,7 @@
       "title": "Đề 4 — Ma trận hình học 3×3 SVG (Phần 2: Đếm & Định vị)",
       "time": "~10 phút",
       "minutes": 10,
-      "kindLabel": "Ma trận 3×3 SVG",
+      "kindLabel": "Ma trận 3×3",
       "tags": [
         "matrix-svg",
         "counting",
@@ -4548,7 +4548,7 @@
       "title": "Đề 6 — Ma trận hình học 3×3 SVG Nâng cao (Phần 3)",
       "time": "~11 phút",
       "minutes": 11,
-      "kindLabel": "Ma trận 3×3 SVG (3 quy luật)",
+      "kindLabel": "Ma trận 3×3 (3 quy luật)",
       "tags": [
         "matrix-svg",
         "multi-rule",
@@ -5742,7 +5742,7 @@
       "title": "Đề 8 — Ma trận hình học 3×3 SVG Tổng hợp (Phần 4)",
       "time": "~11 phút",
       "minutes": 11,
-      "kindLabel": "Ma trận 3×3 SVG tổng hợp",
+      "kindLabel": "Ma trận 3×3 tổng hợp",
       "tags": [
         "matrix-svg",
         "synthesis",

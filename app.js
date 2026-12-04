@@ -38,7 +38,7 @@ function fileCardHTML(a){
       <div class="d">${esc(subType)} · ${Number(sz).toFixed(2)} MB · .${a.ext}${readBadge}</div>
     </div>
     <div class="file-actions">
-      <button type="button" class="go" data-doc-view="${esc(a.id)}">👁 Xem ngay</button>
+      <button type="button" class="go" data-doc-view="${esc(a.id)}">Xem</button>
       <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>
     </div>
   </div>`;
@@ -49,31 +49,20 @@ function mount(id, html){ const el=document.getElementById(id); if(el) el.innerH
    RENDER STATIC DATA SECTIONS
    ============================================================ */
 function renderRoadmap(){
-  const learn = ROADMAP.slice(0, 4);
-  const selfStudy = ROADMAP.slice(4, 5);
-  const interactive = ROADMAP.slice(5, 7);
-  const stepHTML = (r, badge) => `
-    <div class="rstep" data-goto="${r.k}">
-      <div class="rn">${r.n}</div>
-      <div class="rc">
-        <h4>${esc(r.t)}${badge ? ` <span class="nav-mode-badge ${badge.cls}" style="margin-left:6px;vertical-align:1px;">${esc(badge.text)}</span>` : ""}</h4>
-        <p>${esc(r.d)}</p>
-      </div>
-      <div class="rgo">›</div>
+  const stepHTML = (n, key, title, desc, meta) => `
+    <div class="rstep" data-goto="${key}">
+      <div class="rn">${n}</div>
+      <div class="rc"><h4>${esc(title)}</h4><p>${esc(desc)}</p></div>
+      <div class="rgo">${esc(meta)}</div>
     </div>`;
-  mount("roadmap-list", `
-    <div class="roadmap-group-head" style="color:var(--cat-learn);">📘 Nhóm 1 — Học lý thuyết (Module 1–4)</div>
-    ${learn.map(r=>stepHTML(r, null)).join("")}
-    <div class="roadmap-group-head" style="color:var(--cat-pdf);">📄 Nhóm 2 — Thực hành tự giải · Đề PDF thật (Module 5)</div>
-    ${selfStudy.map(r=>stepHTML(r, {cls:"pdf", text:"PDF tự giải"})).join("")}
-    <div class="roadmap-group-head" style="color:var(--cat-sim);">⚡ Nhóm 3 — Mô phỏng tương tác · Chấm điểm tự động (Module 6–7)</div>
-    ${interactive.map((r,i)=>stepHTML(r, i===0 ? {cls:"sim", text:"Trắc nghiệm · 24 đề"} : {cls:"sim", text:"Mô phỏng 6 bước"})).join("")}
-    <div class="roadmap-group-head" style="color:var(--cat-res);">🗂 Nhóm 4 — Kho tài liệu gốc (Tra cứu 48 file)</div>
-    <div class="rstep" data-goto="library">
-      <div class="rn">⌕</div>
-      <div class="rc"><h4>Tủ tài liệu gốc (48 file PDF / PPTX) <span class="nav-mode-badge res" style="margin-left:6px;vertical-align:1px;">PDF.js trực tiếp</span></h4><p>Lọc 2 chiều theo Mảng &amp; Loại, tra cứu và đọc mọi tài liệu (kể cả slide PPTX) ngay trên trình duyệt.</p></div>
-      <div class="rgo">›</div>
-    </div>`);
+  const group = (head, rows) => `<div class="roadmap-group-head">${head}</div>${rows}`;
+  const metas = ["", "", "", "", "PDF", "24 đề", "24 case"];
+  const rows = (from, to) => ROADMAP.slice(from, to).map((r,i)=>stepHTML(r.n, r.k, r.t, r.d, metas[from+i])).join("");
+  mount("roadmap-list",
+    group("Lý thuyết", rows(0, 4)) +
+    group("Tự giải", rows(4, 5)) +
+    group("Luyện có chấm điểm", rows(5, 7)) +
+    group("Tra cứu", stepHTML("", "library", "Tài liệu", "Lọc theo mảng và loại, đọc PDF và slide ngay trên trang.", "48 file")));
   document.querySelectorAll("[data-goto]").forEach(el=>{
     el.addEventListener("click", ()=>{ location.hash = "#"+el.getAttribute("data-goto"); });
   });
@@ -87,7 +76,7 @@ function renderFunnel(){
 }
 function renderSkills(){
   mount("mt-skills", MT_SKILLS.map(s=>`
-    <div class="card"><h4>${s.e} ${esc(s.t)}</h4><p>${esc(s.d)}</p></div>`).join(""));
+    <div class="card"><h4>${esc(s.t)}</h4><p>${esc(s.d)}</p></div>`).join(""));
 }
 function renderFAQ(){
   mount("faq-list", FAQ.map((f,i)=>`
@@ -112,7 +101,7 @@ function renderProcess(){
 function renderFrameworks(){
   mount("frameworks-grid", FRAMEWORKS.map((f,i)=>`
     <div class="fw-card" data-fw="${i}">
-      <div class="fwh"><div class="em">${f.e}</div><div><h4>${esc(f.t)}</h4><div class="short">${esc(f.s)}</div></div></div>
+      <div class="fwh"><div class="em">${i+1}</div><div><h4>${esc(f.t)}</h4><div class="short">${esc(f.s)}</div></div></div>
       <div class="long">${esc(f.l)}${renderSourceCite(f.source)}</div>
       <div class="toggle">Xem giải thích ▾</div>
     </div>`).join(""));
@@ -186,7 +175,7 @@ function wireAptTabs(){
 /* ============================================================
    QUIZ ENGINE (Pro — Timer, Charts, Calc, Shuffle, Mock, Dashboard, Print)
    ============================================================ */
-const QUIZ_TYPE_LABEL = {numerical:"🔢 Numerical Reasoning", verbal:"📝 Verbal Reasoning", logical:"🧩 Logical Reasoning"};
+const QUIZ_TYPE_LABEL = {numerical:"Numerical", verbal:"Verbal", logical:"Logical"};
 let quizType = "numerical";
 let quizMode = "practice"; // "practice" | "exam"
 let quizSession = null;
@@ -245,7 +234,7 @@ function renderQuizRoot(){
 
   const mockBanner = `<div class="mock-banner">
     <div>
-      <h4>🎯 Mock Exam — Thi thử tổng hợp</h4>
+      <h4>Thi thử tổng hợp</h4>
       <p>15 câu (5 Numerical + 5 Verbal + 5 Logical lấy ngẫu nhiên từ 24 đề) · 15 phút đếm ngược liên tục · Có máy tính · Chấm điểm từng mảng.</p>
       ${mockBest!=null ? `<div style="font-size:12px;font-weight:800;color:var(--good);margin-top:4px;">Điểm Mock Exam cao nhất: ${mockBest}%</div>` : ""}
     </div>
@@ -255,8 +244,8 @@ function renderQuizRoot(){
   const modeBar = `<div class="quiz-mode-bar">
     <span class="lbl">Chế độ làm bài:</span>
     <div class="quiz-mode-pills">
-      <button class="pill-btn ${quizMode==='practice'?'on':''}" data-qmode="practice">📝 Chế độ luyện (không giới hạn giờ)</button>
-      <button class="pill-btn ${quizMode==='exam'?'on':''}" data-qmode="exam">⏱ Chế độ thi thật (đếm ngược, nộp 1 lần)</button>
+      <button class="pill-btn ${quizMode==='practice'?'on':''}" data-qmode="practice">Luyện, không giới hạn giờ</button>
+      <button class="pill-btn ${quizMode==='exam'?'on':''}" data-qmode="exam">Thi, đếm ngược và nộp một lần</button>
     </div>
   </div>`;
 
@@ -314,7 +303,7 @@ function updateTimerUI(){
   const fillEl = document.getElementById("qr-timer-fill");
   if(!timerEl || !quizSession) return;
   if(quizSession.mode === "exam"){
-    timerEl.textContent = "⏱ " + BCMAptitude.formatMMSS(quizRemainingSec);
+    timerEl.textContent = BCMAptitude.formatMMSS(quizRemainingSec);
     const pct = quizSession.limitSec > 0 ? Math.max(0, (quizRemainingSec / quizSession.limitSec) * 100) : 0;
     const isDanger = quizRemainingSec <= 60;
     const isWarn = !isDanger && pct <= 25;
@@ -326,7 +315,7 @@ function updateTimerUI(){
       fillEl.classList.toggle("warn", isWarn);
     }
   } else {
-    timerEl.textContent = "⏱ " + BCMAptitude.formatMMSS(quizElapsedSec);
+    timerEl.textContent = BCMAptitude.formatMMSS(quizElapsedSec);
     timerEl.classList.remove("warn","danger");
   }
 }
@@ -349,8 +338,8 @@ function renderQuizRunner(){
       <div class="qr-back" data-qback>← Quay lại danh sách đề</div>
       <div class="qr-bar-right">
         <span class="qr-mode-tag ${isExam?'exam':''}">${esc(modeLabel)} · Đã xáo đề</span>
-        <span class="qr-timer" id="qr-timer">⏱ ${isExam ? BCMAptitude.formatMMSS(quizRemainingSec) : "00:00"}</span>
-        ${quizSession.hasCalculator ? `<button type="button" class="pill-btn ${calcOpen?'on':''}" id="qr-calc-toggle">🧮 Máy tính</button>` : ""}
+        <span class="qr-timer" id="qr-timer">${isExam ? BCMAptitude.formatMMSS(quizRemainingSec) : "00:00"}</span>
+        ${quizSession.hasCalculator ? `<button type="button" class="pill-btn ${calcOpen?'on':''}" id="qr-calc-toggle">Máy tính</button>` : ""}
       </div>
     </div>
     ${isExam ? `<div class="qr-timer-track"><div class="qr-timer-fill" id="qr-timer-fill" style="width:100%;"></div></div>` : ""}
@@ -416,8 +405,8 @@ function renderQuizRunner(){
   mainHTML += `<div class="qr-submit-row">
     <button class="btn gold" id="qr-submit">Nộp bài</button>
     <button class="btn ghost" id="qr-redo" style="display:none;">Làm lại (đề xáo mới)</button>
-    <button class="btn" id="qr-retry-wrong" style="display:none;">🔁 Luyện lại các câu sai</button>
-    <button class="btn ghost" id="qr-print" style="display:none;">🖨 In kết quả / Lưu PDF</button>
+    <button class="btn" id="qr-retry-wrong" style="display:none;">Luyện lại các câu sai</button>
+    <button class="btn ghost" id="qr-print" style="display:none;">In kết quả</button>
     <span id="qr-warn" style="font-size:12.5px;color:var(--ink-faint);"></span>
   </div>`;
   mainHTML += `<div id="qr-result"></div>`;
@@ -620,13 +609,13 @@ function renderQuizRunner(){
         <div class="meta"><b>Đề:</b> ${esc(quizSession.title)} · <b>Chế độ:</b> ${esc(modeLabel)} · <b>Điểm:</b> ${correctCount}/${total} (${pct}%) · <b>Thời gian làm:</b> ${BCMAptitude.formatMMSS(quizElapsedSec)} · <b>Ngày:</b> ${esc(nowStr)}</div>`;
     }
 
-    const timeNote = autoSubmitted ? `<div class="callout gold" style="margin-bottom:14px;"><b>⏰ Đã hết giờ!</b> Hệ thống tự động nộp bài của bạn.</div>` : "";
+    const timeNote = autoSubmitted ? `<div class="callout gold" style="margin-bottom:14px;"><b>Hết giờ.</b> Hệ thống tự động nộp bài của bạn.</div>` : "";
     const unansweredNote = unansweredCount > 0 ? ` · Chưa chọn ${unansweredCount} câu (tính sai)` : "";
     const bdHTML = (quizSession.isMock && !quizSession.isRetry)
       ? `<div class="qr-breakdown">
-          <div class="qr-bd-card"><div class="l">🔢 Numerical</div><div class="v">${bd.numerical.correct}/${bd.numerical.total}</div></div>
-          <div class="qr-bd-card"><div class="l">📝 Verbal</div><div class="v">${bd.verbal.correct}/${bd.verbal.total}</div></div>
-          <div class="qr-bd-card"><div class="l">🧩 Logical</div><div class="v">${bd.logical.correct}/${bd.logical.total}</div></div>
+          <div class="qr-bd-card"><div class="l">Numerical</div><div class="v">${bd.numerical.correct}/${bd.numerical.total}</div></div>
+          <div class="qr-bd-card"><div class="l">Verbal</div><div class="v">${bd.verbal.correct}/${bd.verbal.total}</div></div>
+          <div class="qr-bd-card"><div class="l">Logical</div><div class="v">${bd.logical.correct}/${bd.logical.total}</div></div>
         </div>`
       : "";
     const dashAfter = BCMAptitude.renderAptitudeDashboard(updatedHistory);
@@ -641,7 +630,7 @@ function renderQuizRunner(){
     const retryBtn = document.getElementById("qr-retry-wrong");
     if(wrongItems.length > 0){
       retryBtn.style.display = "";
-      retryBtn.textContent = `🔁 Luyện lại các câu sai (${wrongItems.length} câu)`;
+      retryBtn.textContent = `Luyện lại các câu sai (${wrongItems.length} câu)`;
       retryBtn.onclick = ()=>{
         quizSession = BCMAptitude.buildRetryWrongSession(quizSession, wrongItems);
         calcOpen = quizSession.hasCalculator && window.innerWidth >= 960;
@@ -768,7 +757,7 @@ function libRowHTML(a){
       ${relHTML}
     </div>
     <div class="file-actions">
-      <button type="button" class="go" data-lib-open="${esc(a.id)}">👁 Xem ngay</button>
+      <button type="button" class="go" data-lib-open="${esc(a.id)}">Xem</button>
       <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>
     </div>
   </div>`;
@@ -814,7 +803,7 @@ const SECTION_LABEL = {
 };
 const MOBILE_GROUP_META = {
   learn: {
-    head: "📘 Nhóm 1 — Học lý thuyết (1–4)",
+    head: "Lý thuyết",
     items: [
       { id:"whatiscase", n:"1", t:"Business Case là gì", sub:"Khái niệm & vòng tuyển MT" },
       { id:"toolkit",    n:"2", t:"Khung tư duy giải case", sub:"Quy trình 6 bước & framework" },
@@ -823,7 +812,7 @@ const MOBILE_GROUP_META = {
     ]
   },
   interactive: {
-    head: "⚡ Nhóm 3 — Mô phỏng chấm điểm (6–7)",
+    head: "Luyện có chấm điểm",
     items: [
       { id:"aptitude",      n:"6", t:"Thi thử Aptitude Test", sub:"Trắc nghiệm 24 đề + Mock Exam" },
       { id:"caseinterview", n:"7", t:"Case Interview tương tác", sub:"24 case mô phỏng 6 bước" }
@@ -1072,13 +1061,13 @@ function renderAuthUI(authState){
   const sbReady = Boolean(window.BCMBackend && BCMBackend.isConfigured());
   const topSync = document.getElementById("topbar-sync");
   if(!st.user){
-    const hint = st.lastError ? esc(st.lastError) : (sbReady ? "Lưu trên máy · PostgreSQL Sync sẵn sàng" : (st.configured ? "Lưu trên máy này · Google Sync sẵn sàng" : "Lưu trên máy này"));
-    box.innerHTML = `<button class="auth-login-btn" id="auth-login-btn" type="button">☁️ Đăng nhập để đồng bộ</button>
+    const hint = st.lastError ? esc(st.lastError) : (sbReady ? "Để giữ tiến độ trên mọi thiết bị" : (st.configured ? "Lưu trên máy này · Google Sync sẵn sàng" : "Lưu trên máy này"));
+    box.innerHTML = `<button class="auth-login-btn" id="auth-login-btn" type="button">Đăng nhập bằng Google</button>
       <div class="auth-hint">${hint}</div>`;
     document.getElementById("auth-login-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signIn(); });
     if(topSync){
       topSync.classList.remove("signed");
-      topSync.textContent = "☁️ Đồng bộ";
+      topSync.textContent = "Đăng nhập";
       topSync.title = "Đăng nhập để đồng bộ";
     }
     return;
@@ -1092,7 +1081,7 @@ function renderAuthUI(authState){
   const isSupabase = u.authType === "supabase";
   const statusMap = {
     syncing: {text:"Đang đồng bộ...", cls:""},
-    synced:  {text: isSupabase ? "✓ Đồng bộ PostgreSQL" : "✓ Đã đồng bộ Google", cls:"ok"},
+    synced:  {text: isSupabase ? "Đã đồng bộ" : "Đã đồng bộ Google", cls:"ok"},
     phone:   {text:"✓ Đồng bộ " + (u.phoneMasked || "SĐT"), cls:"ok"},
     offline: {text:"Offline — lưu tạm trên máy", cls:"warn"},
     demo:    {text:"Demo cục bộ · Đã đồng bộ", cls:"ok"}
