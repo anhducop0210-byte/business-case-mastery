@@ -1118,6 +1118,15 @@ function renderAuthUI(authState){
     avatarImg.style.display = "none";
     avatarImg.nextElementSibling.style.display = "flex";
   });
+  // Link quản trị chỉ hiện với tài khoản admin (dữ liệu vẫn được chặn ở database)
+  if(isSupabase && window.BCMBackend){
+    BCMBackend.selectRows("profiles?select=role&id=eq."+encodeURIComponent(u.uid)).then(rows=>{
+      const card = box.querySelector(".auth-card");
+      if(card && rows && rows[0] && rows[0].role === "admin" && !card.querySelector(".admin-link")){
+        card.insertAdjacentHTML("beforeend", '<a class="admin-link" href="admin.html" style="font-size:12.5px;">Trang quản trị</a>');
+      }
+    }).catch(()=>{});
+  }
   document.getElementById("auth-logout-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signOut(); });
 }
 function switchAuthTab(tab){

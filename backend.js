@@ -368,6 +368,15 @@
     }
   }
 
+  // Đọc bảng/view qua REST. Ai được thấy dòng nào do RLS quyết định, không phải hàm này.
+  async function selectRows(path) {
+    if (!isConfigured()) return null;
+    const headers = await apiHeaders();
+    const res = await fetch(cfg().url + "/rest/v1/" + path, { headers: headers });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }
+
   function trackEvent(ev) {
     if (!isConfigured() || !ev) return;
     const c = cfg();
@@ -417,6 +426,7 @@
     saveLastSection: saveLastSection,
     recordAssetRead: recordAssetRead,
     pushLocalProgress: pushLocalProgress,
-    trackEvent: trackEvent
+    trackEvent: trackEvent,
+    selectRows: selectRows
   };
 })(window);
