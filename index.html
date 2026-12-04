@@ -1056,8 +1056,18 @@ body.focus-mode main{max-width:1440px;}
 .ws-head{display:flex; flex-wrap:wrap; gap:6px;}
 .ws-btn{border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft); border-radius:999px; padding:5px 11px; min-height:32px; font-size:12px; font-weight:600;}
 .ws-btn.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
-.ws-text,.ws-canvas{flex:1; min-height:0; width:100%; border:1px solid var(--line); border-radius:10px; background:var(--surface);}
+.ws-sheet{position:relative; flex:1; min-height:0; border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+.ws-text,.ws-canvas{position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent;}
 .ws-text{resize:none; padding:12px; color:var(--ink); font:inherit; font-size:16px; line-height:1.6;}
+.ws-canvas{pointer-events:none;}
+.ws-canvas.drawing{pointer-events:auto; cursor:crosshair;}
+.ws-head{cursor:move; touch-action:none;}
+.ws-grip{position:absolute; width:22px; height:22px; touch-action:none; border:0 solid var(--ink-faint);}
+.ws-grip.nw{left:0; top:0; cursor:nwse-resize; border-width:2px 0 0 2px; border-radius:16px 0 0 0;}
+.ws-grip.ne{right:0; top:0; cursor:nesw-resize; border-width:2px 2px 0 0; border-radius:0 16px 0 0;}
+.ws-grip.sw{left:0; bottom:0; cursor:nesw-resize; border-width:0 0 2px 2px; border-radius:0 0 0 16px;}
+.ws-grip.se{right:0; bottom:0; cursor:nwse-resize; border-width:0 2px 2px 0; border-radius:0 0 16px 0;}
+.ws-pad.big .ws-grip{display:none;}
 .ws-canvas{touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
 .ws-note{font-size:11.5px; color:var(--ink-faint);}
 @media (max-width:900px){.ws-focus{display:none;}.ws-fab{bottom:calc(140px + env(safe-area-inset-bottom, 0px));}.ws-open{right:14px;}.ws-pad{bottom:calc(70px + env(safe-area-inset-bottom, 0px));}}
@@ -1470,25 +1480,25 @@ body.focus-mode main{max-width:1440px;}
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=20261204s"></script>
-<script defer src="data/quizzes.js?v=20261204s"></script>
-<script defer src="data/cases.js?v=20261204s"></script>
-<script defer src="data/content-index.js?v=20261204s"></script>
-<script defer src="data/schema.js?v=20261204s"></script>
-<script defer src="supabase-config.js?v=20261204s"></script>
-<script defer src="backend.js?v=20261204s"></script>
-<script defer src="analytics.js?v=20261204s"></script>
-<script defer src="firebase-config.js?v=20261204s"></script>
-<script defer src="sync.js?v=20261204s"></script>
-<script defer src="doc-viewer.js?v=20261204s"></script>
-<script defer src="docgate.js?v=20261204s"></script>
-<script defer src="feedback.js?v=20261204s"></script>
-<script defer src="aptitude.js?v=20261204s"></script>
-<script defer src="case-interview.js?v=20261204s"></script>
-<script defer src="data/competitions.js?v=20261204s"></script>
-<script defer src="contests.js?v=20261204s"></script>
-<script defer src="app.js?v=20261204s"></script>
-<script defer src="workspace.js?v=20261204s"></script>
-<script defer src="i18n.js?v=20261204s"></script>
+<script defer src="data/frameworks.js?v=20261204t"></script>
+<script defer src="data/quizzes.js?v=20261204t"></script>
+<script defer src="data/cases.js?v=20261204t"></script>
+<script defer src="data/content-index.js?v=20261204t"></script>
+<script defer src="data/schema.js?v=20261204t"></script>
+<script defer src="supabase-config.js?v=20261204t"></script>
+<script defer src="backend.js?v=20261204t"></script>
+<script defer src="analytics.js?v=20261204t"></script>
+<script defer src="firebase-config.js?v=20261204t"></script>
+<script defer src="sync.js?v=20261204t"></script>
+<script defer src="doc-viewer.js?v=20261204t"></script>
+<script defer src="docgate.js?v=20261204t"></script>
+<script defer src="feedback.js?v=20261204t"></script>
+<script defer src="aptitude.js?v=20261204t"></script>
+<script defer src="case-interview.js?v=20261204t"></script>
+<script defer src="data/competitions.js?v=20261204t"></script>
+<script defer src="contests.js?v=20261204t"></script>
+<script defer src="app.js?v=20261204t"></script>
+<script defer src="workspace.js?v=20261204t"></script>
+<script defer src="i18n.js?v=20261204t"></script>
 </body>
 </html>
