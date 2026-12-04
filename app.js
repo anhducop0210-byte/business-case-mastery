@@ -73,7 +73,14 @@ function renderTodayCase(){
   if(!list.length) return;
   const now = new Date();
   const day = Math.floor((now.getTime() - now.getTimezoneOffset()*60000) / 86400000);
-  const c = list[day % list.length];
+  let c = list[day % list.length];
+  let en = false;
+  try{ en = localStorage.getItem("bcm_lang") === "en"; }catch(e){}
+  if(en){
+    // chỉ một số case có bản tiếng Anh, nên chọn trong nhóm đó
+    const bi = list.filter(x=>x.en && x.en.title);
+    if(bi.length){ const b = bi[day % bi.length]; c = Object.assign({}, b, {title:b.en.title, hook:b.en.hook||b.hook, industry:b.en.industry||b.industry, difficulty:b.en.difficulty||""}); }
+  }
   mount("today-case", `<div class="today">
     <div class="today-kicker"><b>Case hôm nay</b><span>${esc(c.industry)}</span><span>${esc(c.difficulty)}</span></div>
     <div><h3>${esc(c.title)}</h3><p>${esc(c.hook)}</p></div>
