@@ -155,6 +155,7 @@ function renderCaseTypes(){
       <div><div class="ct-label">Vào bài bằng</div><p style="font-size:12.8px;color:var(--ink-soft);">${esc(c.frame)}</p></div>
       <div><div class="ct-label">Lỗi thường gặp</div><p style="font-size:12.8px;color:var(--bad);">${esc(c.pit)}</p></div>
       ${fileCardHTML(A(c.doc))}
+      ${renderSourceCite(c.source)}
     </div>`).join(""));
   mount("industry-files", ["ind-fmcg","ind-bank","ind-ecom","ind-ewallet","ind-fnb","ind-cos"].map(id=>fileCardHTML(A(id))).join(""));
 }
