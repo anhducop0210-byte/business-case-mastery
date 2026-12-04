@@ -54,7 +54,7 @@
       url: "docs/case-mastery-1-overview.pdf",
       previewUrl: "docs/case-mastery-1-overview.pdf",
       ext: "pdf",
-      sizeMb: 3.85,
+      sizeMb: 3.66,
       cat: "framework",
       difficulty: "Cơ bản"
     },
@@ -72,7 +72,7 @@
       url: "docs/case-mastery-2-ma.pdf",
       previewUrl: "docs/case-mastery-2-ma.pdf",
       ext: "pdf",
-      sizeMb: 3.76,
+      sizeMb: 3.4,
       cat: "framework",
       difficulty: "Trung bình"
     },
@@ -90,7 +90,7 @@
       url: "docs/case-mastery-3-profitability.pdf",
       previewUrl: "docs/case-mastery-3-profitability.pdf",
       ext: "pdf",
-      sizeMb: 5.81,
+      sizeMb: 5.48,
       cat: "framework",
       difficulty: "Trung bình"
     },
@@ -108,7 +108,7 @@
       url: "docs/case-mastery-4-launching.pdf",
       previewUrl: "docs/case-mastery-4-launching.pdf",
       ext: "pdf",
-      sizeMb: 4.97,
+      sizeMb: 4.73,
       cat: "framework",
       difficulty: "Trung bình"
     },
@@ -126,7 +126,7 @@
       url: "docs/case-mastery-5-brand-comm.pdf",
       previewUrl: "docs/case-mastery-5-brand-comm.pdf",
       ext: "pdf",
-      sizeMb: 5.29,
+      sizeMb: 5.01,
       cat: "framework",
       difficulty: "Trung bình"
     },
@@ -144,7 +144,7 @@
       url: "docs/case-mastery-6-personal-interview.pdf",
       previewUrl: "docs/case-mastery-6-personal-interview.pdf",
       ext: "pdf",
-      sizeMb: 4.47,
+      sizeMb: 4.26,
       cat: "framework",
       difficulty: "Cơ bản"
     },
@@ -162,7 +162,7 @@
       url: "docs/case-mastery-7-assessment-center.pdf",
       previewUrl: "docs/case-mastery-7-assessment-center.pdf",
       ext: "pdf",
-      sizeMb: 5.51,
+      sizeMb: 5.25,
       cat: "framework",
       difficulty: "Trung bình"
     },
@@ -180,7 +180,7 @@
       url: "docs/case-mastery-8-finance.pdf",
       previewUrl: "docs/case-mastery-8-finance.pdf",
       ext: "pdf",
-      sizeMb: 2.74,
+      sizeMb: 2.61,
       cat: "framework",
       difficulty: "Khó"
     },
@@ -198,7 +198,7 @@
       url: "docs/case-mastery-references.pdf",
       previewUrl: "docs/case-mastery-references.pdf",
       ext: "pdf",
-      sizeMb: 0.14,
+      sizeMb: 0.07,
       cat: "framework",
       difficulty: "Cơ bản"
     },
@@ -256,7 +256,7 @@
       url: "docs/industry-banking.pdf",
       previewUrl: "docs/industry-banking.pdf",
       ext: "pdf",
-      sizeMb: 2.83,
+      sizeMb: 2.69,
       cat: "industry",
       difficulty: "Trung bình"
     },
@@ -274,7 +274,7 @@
       url: "docs/industry-ecommerce.pdf",
       previewUrl: "docs/industry-ecommerce.pdf",
       ext: "pdf",
-      sizeMb: 1.87,
+      sizeMb: 1.79,
       cat: "industry",
       difficulty: "Trung bình"
     },
@@ -292,7 +292,7 @@
       url: "docs/industry-ewallet.pdf",
       previewUrl: "docs/industry-ewallet.pdf",
       ext: "pdf",
-      sizeMb: 3.59,
+      sizeMb: 3.42,
       cat: "industry",
       difficulty: "Trung bình"
     },
@@ -310,7 +310,7 @@
       url: "docs/industry-fmcg.pdf",
       previewUrl: "docs/industry-fmcg.pdf",
       ext: "pdf",
-      sizeMb: 2.46,
+      sizeMb: 2.34,
       cat: "industry",
       difficulty: "Trung bình"
     },
@@ -328,7 +328,7 @@
       url: "docs/industry-fnb.pdf",
       previewUrl: "docs/industry-fnb.pdf",
       ext: "pdf",
-      sizeMb: 2.40,
+      sizeMb: 2.28,
       cat: "industry",
       difficulty: "Trung bình"
     },
@@ -346,7 +346,7 @@
       url: "docs/industry-cosmetics.pdf",
       previewUrl: "docs/industry-cosmetics.pdf",
       ext: "pdf",
-      sizeMb: 1.96,
+      sizeMb: 1.87,
       cat: "industry",
       difficulty: "Trung bình"
     },
@@ -366,7 +366,7 @@
       url: "docs/mkt-foundation-0-introduction.pdf",
       previewUrl: "docs/mkt-foundation-0-introduction.pdf",
       ext: "pdf",
-      sizeMb: 5.22,
+      sizeMb: 4.97,
       cat: "marketing",
       difficulty: "Cơ bản"
     },
@@ -384,7 +384,7 @@
       url: "docs/mkt-foundation-1-process.pdf",
       previewUrl: "docs/mkt-foundation-1-process.pdf",
       ext: "pdf",
-      sizeMb: 0.82,
+      sizeMb: 0.63,
       cat: "marketing",
       difficulty: "Cơ bản"
     },
@@ -402,7 +402,7 @@
       url: "docs/mkt-foundation-3-process.pdf",
       previewUrl: "docs/mkt-foundation-3-process.pdf",
       ext: "pdf",
-      sizeMb: 6.22,
+      sizeMb: 5.78,
       cat: "marketing",
       difficulty: "Trung bình"
     },
@@ -420,7 +420,7 @@
       url: "docs/mkt-foundation-4-data.pdf",
       previewUrl: "docs/mkt-foundation-4-data.pdf",
       ext: "pdf",
-      sizeMb: 5.19,
+      sizeMb: 4.94,
       cat: "marketing",
       difficulty: "Trung bình"
     },
@@ -438,7 +438,7 @@
       url: "docs/mkt-foundation-5-digital.pdf",
       previewUrl: "docs/mkt-foundation-5-digital.pdf",
       ext: "pdf",
-      sizeMb: 5.75,
+      sizeMb: 5.43,
       cat: "marketing",
       difficulty: "Trung bình"
     },
@@ -458,7 +458,7 @@
       url: "docs/book-case-in-point.pdf",
       previewUrl: "docs/book-case-in-point.pdf",
       ext: "pdf",
-      sizeMb: 4.02,
+      sizeMb: 3.43,
       cat: "book",
       difficulty: "Khó"
     },
@@ -476,7 +476,7 @@
       url: "docs/book-mastering-case-interviews.pdf",
       previewUrl: "docs/book-mastering-case-interviews.pdf",
       ext: "pdf",
-      sizeMb: 4.14,
+      sizeMb: 2.26,
       cat: "book",
       difficulty: "Khó"
     },
@@ -494,7 +494,7 @@
       url: "docs/book-cracked-it.pdf",
       previewUrl: "docs/book-cracked-it.pdf",
       ext: "pdf",
-      sizeMb: 4.28,
+      sizeMb: 2.92,
       cat: "book",
       difficulty: "Khó"
     },
@@ -514,7 +514,7 @@
       url: "docs/hsbc-teamwork-case01.pdf",
       previewUrl: "docs/hsbc-teamwork-case01.pdf",
       ext: "pdf",
-      sizeMb: 1.60,
+      sizeMb: 1.54,
       cat: "practice",
       difficulty: "Trung bình"
     },
@@ -532,7 +532,7 @@
       url: "docs/hsbc-teamwork-case02.pdf",
       previewUrl: "docs/hsbc-teamwork-case02.pdf",
       ext: "pdf",
-      sizeMb: 1.76,
+      sizeMb: 1.46,
       cat: "practice",
       difficulty: "Trung bình"
     },
@@ -550,7 +550,7 @@
       url: "docs/hsbc-teamwork-case03.pdf",
       previewUrl: "docs/hsbc-teamwork-case03.pdf",
       ext: "pdf",
-      sizeMb: 0.97,
+      sizeMb: 0.85,
       cat: "practice",
       difficulty: "Trung bình"
     },
@@ -568,7 +568,7 @@
       url: "docs/hsbc-individual-traffic-safety.pdf",
       previewUrl: "docs/hsbc-individual-traffic-safety.pdf",
       ext: "pdf",
-      sizeMb: 0.45,
+      sizeMb: 0.41,
       cat: "practice",
       difficulty: "Trung bình"
     },
@@ -586,7 +586,7 @@
       url: "docs/cbs-marathon-case.pdf",
       previewUrl: "docs/cbs-marathon-case.pdf",
       ext: "pdf",
-      sizeMb: 7.41,
+      sizeMb: 1.06,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -604,7 +604,7 @@
       url: "docs/harvard-2023-cases.pdf",
       previewUrl: "docs/harvard-2023-cases.pdf",
       ext: "pdf",
-      sizeMb: 12.33,
+      sizeMb: 1.79,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -622,7 +622,7 @@
       url: "docs/harvard-2023-winning.pdf",
       previewUrl: "docs/harvard-2023-winning.pdf",
       ext: "pdf",
-      sizeMb: 7.17,
+      sizeMb: 6.33,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -640,7 +640,7 @@
       url: "docs/harvard-2024-cases.pdf",
       previewUrl: "docs/harvard-2024-cases.pdf",
       ext: "pdf",
-      sizeMb: 4.55,
+      sizeMb: 1.68,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -658,7 +658,7 @@
       url: "docs/harvard-2024-winning.pdf",
       previewUrl: "docs/harvard-2024-winning.pdf",
       ext: "pdf",
-      sizeMb: 6.86,
+      sizeMb: 6.18,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -676,7 +676,7 @@
       url: "docs/harvard-2025-cases.pdf",
       previewUrl: "docs/harvard-2025-cases.pdf",
       ext: "pdf",
-      sizeMb: 9.12,
+      sizeMb: 2.55,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -694,7 +694,7 @@
       url: "docs/harvard-2025-winning.pdf",
       previewUrl: "docs/harvard-2025-winning.pdf",
       ext: "pdf",
-      sizeMb: 3.09,
+      sizeMb: 2.84,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -712,7 +712,7 @@
       url: "docs/uvtn-bigcase-2025-de.pdf",
       previewUrl: "docs/uvtn-bigcase-2025-de.pdf",
       ext: "pdf",
-      sizeMb: 2.11,
+      sizeMb: 2.0,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -730,7 +730,7 @@
       url: "docs/uvtn-bigcase-2025-team1.pdf",
       previewUrl: "docs/uvtn-bigcase-2025-team1.pdf",
       ext: "pdf",
-      sizeMb: 1.31,
+      sizeMb: 1.25,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -748,7 +748,7 @@
       url: "docs/uvtn-bigcase-2025-team2.pdf",
       previewUrl: "docs/uvtn-bigcase-2025-team2.pdf",
       ext: "pdf",
-      sizeMb: 1.34,
+      sizeMb: 1.27,
       cat: "practice",
       difficulty: "Khó"
     },
@@ -768,7 +768,7 @@
       url: "docs/aptitude-test-guideline.pdf",
       previewUrl: "docs/aptitude-test-guideline.pdf",
       ext: "pdf",
-      sizeMb: 6.26,
+      sizeMb: 5.96,
       cat: "aptitude",
       difficulty: "Trung bình"
     },
@@ -786,7 +786,7 @@
       url: "docs/aptitude-test-real-uvtn2025.pdf",
       previewUrl: "docs/aptitude-test-real-uvtn2025.pdf",
       ext: "pdf",
-      sizeMb: 4.18,
+      sizeMb: 3.98,
       cat: "aptitude",
       difficulty: "Khó"
     },
@@ -804,7 +804,7 @@
       url: "docs/functional-case-2025.pdf",
       previewUrl: "docs/functional-case-2025.pdf",
       ext: "pdf",
-      sizeMb: 1.27,
+      sizeMb: 1.21,
       cat: "aptitude",
       difficulty: "Khó"
     },
@@ -822,7 +822,7 @@
       url: "docs/iq-advanced-numeracy-tests.pdf",
       previewUrl: "docs/iq-advanced-numeracy-tests.pdf",
       ext: "pdf",
-      sizeMb: 4.14,
+      sizeMb: 1.97,
       cat: "aptitude",
       difficulty: "Khó"
     },
@@ -840,7 +840,7 @@
       url: "docs/iq-verbal-reasoning-workbook.pdf",
       previewUrl: "docs/iq-verbal-reasoning-workbook.pdf",
       ext: "pdf",
-      sizeMb: 5.16,
+      sizeMb: 4.14,
       cat: "aptitude",
       difficulty: "Trung bình"
     },
@@ -858,7 +858,7 @@
       url: "docs/iq-numerical-test1-questions.pdf",
       previewUrl: "docs/iq-numerical-test1-questions.pdf",
       ext: "pdf",
-      sizeMb: 4.23,
+      sizeMb: 3.66,
       cat: "aptitude",
       difficulty: "Trung bình"
     },
@@ -876,7 +876,7 @@
       url: "docs/iq-numerical-test1-solutions.pdf",
       previewUrl: "docs/iq-numerical-test1-solutions.pdf",
       ext: "pdf",
-      sizeMb: 4.25,
+      sizeMb: 3.68,
       cat: "aptitude",
       difficulty: "Trung bình"
     },
@@ -894,7 +894,7 @@
       url: "docs/big4-ey-entrance-test.pdf",
       previewUrl: "docs/big4-ey-entrance-test.pdf",
       ext: "pdf",
-      sizeMb: 0.57,
+      sizeMb: 0.5,
       cat: "aptitude",
       difficulty: "Trung bình"
     },
@@ -912,7 +912,7 @@
       url: "docs/big4-kpmg-test.pdf",
       previewUrl: "docs/big4-kpmg-test.pdf",
       ext: "pdf",
-      sizeMb: 0.53,
+      sizeMb: 0.47,
       cat: "aptitude",
       difficulty: "Trung bình"
     }

@@ -11,12 +11,87 @@
 
   const PDFJS_SCRIPT_URL = "vendor/pdfjs/pdf.min.js";
   const PDFJS_WORKER_URL = "vendor/pdfjs/pdf.worker.min.js";
+  const PDF_CACHE_NAME = "bcm-pdf-cache-v1";
+  const MAX_CACHE_BYTES = 8 * 1024 * 1024;
   const LOAD_TIMEOUT_MS = 25000;
 
   let pdfJsPromise = null;
+  let prefetched = false;
+  let memBufCache = []; // LRU up to 2 entries: { url, buf }
   let activeModalEl = null;
   let activeController = null;
   let prevBodyOverflow = "";
+
+  function absDocUrl(relOrAbs) {
+    try {
+      return new URL(relOrAbs, global.location.href).href;
+    } catch (e) {
+      return relOrAbs;
+    }
+  }
+
+  function rememberMemBuf(url, buf) {
+    if (!buf || buf.byteLength > MAX_CACHE_BYTES) return;
+    memBufCache = memBufCache.filter(function (x) { return x.url !== url; });
+    memBufCache.unshift({ url: url, buf: buf });
+    if (memBufCache.length > 2) memBufCache.pop();
+  }
+
+  async function tryGetCachedPdfBuffer(url) {
+    const abs = absDocUrl(url);
+    const memHit = memBufCache.find(function (x) { return x.url === abs; });
+    if (memHit && memHit.buf) return memHit.buf.slice(0);
+    if (global.caches && global.caches.open) {
+      try {
+        const cache = await global.caches.open(PDF_CACHE_NAME);
+        const match = await cache.match(abs);
+        if (match && match.ok) {
+          const buf = await match.arrayBuffer();
+          rememberMemBuf(abs, buf);
+          return buf.slice(0);
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function warmPdfCacheInBackground(url) {
+    const abs = absDocUrl(url);
+    if (!global.fetch) return;
+    setTimeout(function () {
+      try {
+        if (memBufCache.some(function (x) { return x.url === abs; })) return;
+        global.fetch(abs).then(function (resp) {
+          if (!resp || !resp.ok) return null;
+          const cl = Number(resp.headers.get("Content-Length") || 0);
+          if (cl > MAX_CACHE_BYTES) return null;
+          if (global.caches && global.caches.open) {
+            const clone = resp.clone();
+            global.caches.open(PDF_CACHE_NAME).then(function (cache) {
+              cache.put(abs, clone).catch(function () {});
+            }).catch(function () {});
+          }
+          return resp.arrayBuffer();
+        }).then(function (buf) {
+          if (buf) rememberMemBuf(abs, buf);
+        }).catch(function () {});
+      } catch (e) {}
+    }, 800);
+  }
+
+  function prefetchEngine() {
+    if (prefetched || !document.head) return;
+    prefetched = true;
+    [PDFJS_SCRIPT_URL, PDFJS_WORKER_URL].forEach(function (u) {
+      try {
+        const lk = document.createElement("link");
+        lk.rel = "prefetch";
+        lk.as = "script";
+        lk.href = u;
+        document.head.appendChild(lk);
+      } catch (e) {}
+    });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -101,6 +176,9 @@
     if (!doc || !doc.id || String(doc.id).indexOf("__") === 0) return;
     if (global.BCMSync && global.BCMSync.recordAssetRead) {
       global.BCMSync.recordAssetRead(doc.id);
+    }
+    if (global.BCMAnalytics && global.BCMAnalytics.track) {
+      global.BCMAnalytics.track("doc_view", (global.location && global.location.hash) || "#library", doc.id);
     }
     document.querySelectorAll('.file[data-asset-track="' + CSS.escape(doc.id) + '"] .meta .d').forEach(function (el) {
       if (!el.querySelector(".file-read-tag")) {
@@ -296,10 +374,16 @@
     async function renderSinglePage(state) {
       if (destroyed || !pdfDoc || state.renderedScale === state.targetScale || state.rendering) return;
       state.rendering = true;
-      const scaleNow = state.targetScale;
+      let scaleNow = state.targetScale;
       try {
         const page = await pdfDoc.getPage(state.pageNum);
         if (destroyed) return;
+        const baseVp = page.getViewport({ scale: 1 });
+        if (Math.abs(baseVp.width - state.baseViewport.width) > 2 || Math.abs(baseVp.height - state.baseViewport.height) > 2) {
+          state.baseViewport = baseVp;
+          scaleNow = computeScaleForPage(baseVp);
+          state.targetScale = scaleNow;
+        }
         const vp = page.getViewport({ scale: scaleNow });
         state.viewport = vp;
 
@@ -492,21 +576,38 @@
 
     stageEl.addEventListener("scroll", syncScrollPageIndicator, { passive: true });
 
-    // Load PDF.js & Document
+    // Load PDF.js & Stream Document (Range HTTP 206 + Cache API fast-path)
+    const tOpenStart = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
+    let cacheHit = false;
     armWatchdog("Không khởi tạo được PDF.js trong thời gian cho phép.");
-    loadPdfJs().then(function (pdfjs) {
+    Promise.all([loadPdfJs(), tryGetCachedPdfBuffer(pdfUrl)]).then(function (pair) {
       if (destroyed) return;
-      loadingMsgEl.textContent = "Đang tải nội dung PDF…";
-      armWatchdog("Hết thời gian tải tệp PDF. Kiểm tra mạng hoặc tải file gốc.");
-      loadingTask = pdfjs.getDocument({ url: pdfUrl, withCredentials: false });
-      loadingTask.onProgress = function (prog) {
-        if (destroyed) return;
-        armWatchdog("Kết nối tải PDF bị gián đoạn quá lâu.");
-        if (prog && prog.total > 0) {
-          const pct = Math.min(100, Math.round((prog.loaded / prog.total) * 100));
-          loadingMsgEl.textContent = "Đang tải PDF (" + pct + "%)…";
-        }
-      };
+      const pdfjs = pair[0];
+      const cachedBuf = pair[1];
+      if (cachedBuf) {
+        cacheHit = true;
+        loadingMsgEl.textContent = "Đang mở từ bộ nhớ đệm trình duyệt…";
+        loadingTask = pdfjs.getDocument({ data: cachedBuf });
+      } else {
+        loadingMsgEl.textContent = "Đang tải nhanh trang đầu PDF (Fast Web View)…";
+        armWatchdog("Hết thời gian tải tệp PDF. Kiểm tra mạng hoặc tải file gốc.");
+        loadingTask = pdfjs.getDocument({
+          url: pdfUrl,
+          withCredentials: false,
+          disableRange: false,
+          disableStream: false,
+          disableAutoFetch: true,
+          rangeChunkSize: 65536
+        });
+        loadingTask.onProgress = function (prog) {
+          if (destroyed) return;
+          armWatchdog("Kết nối tải PDF bị gián đoạn quá lâu.");
+          if (prog && prog.total > 0) {
+            const pct = Math.min(100, Math.round((prog.loaded / prog.total) * 100));
+            loadingMsgEl.textContent = "Đang tải PDF (" + pct + "%)…";
+          }
+        };
+      }
       return loadingTask.promise;
     }).then(async function (docObj) {
       if (destroyed || !docObj) return;
@@ -539,27 +640,20 @@
         wrap.appendChild(numBadge);
         frag.appendChild(wrap);
 
-        // Fetch actual page dimensions lazily for exact aspect if heterogeneous pages
-        let baseVp = defaultBaseVp;
-        if (p === 1 || p <= 3) {
-          const pg = p === 1 ? firstPage : await pdfDoc.getPage(p);
-          if (destroyed) return;
-          baseVp = pg.getViewport({ scale: 1 });
-        }
         const st = {
           pageNum: p,
           wrap: wrap,
           canvas: canvas,
           hlEl: hlEl,
-          baseViewport: baseVp,
-          targetScale: computeScaleForPage(baseVp),
+          baseViewport: defaultBaseVp,
+          targetScale: computeScaleForPage(defaultBaseVp),
           renderedScale: 0,
           rendering: false,
           renderTask: null,
           viewport: null
         };
-        const w = Math.floor(baseVp.width * st.targetScale);
-        const h = Math.floor(baseVp.height * st.targetScale);
+        const w = Math.floor(defaultBaseVp.width * st.targetScale);
+        const h = Math.floor(defaultBaseVp.height * st.targetScale);
         wrap.style.width = w + "px";
         wrap.style.height = h + "px";
         pageStates.push(st);
@@ -589,23 +683,19 @@
         resizeObs.observe(stageEl);
       }
 
-      // Render page 1 & 2 immediately
+      // Render Page 1 immediately (Page 2 streams right behind via IntersectionObserver/idle)
       if (pageStates[0]) await renderSinglePage(pageStates[0]);
+      if (destroyed) return;
+      const tFirstMs = Math.round(((global.performance && global.performance.now) ? global.performance.now() : Date.now()) - tOpenStart);
+      const shellEl = container.querySelector(".dv-shell");
+      if (shellEl) {
+        shellEl.setAttribute("data-dv-first-ms", String(tFirstMs));
+        shellEl.setAttribute("data-dv-cache", cacheHit ? "hit" : "stream");
+      }
       if (pageStates[1]) renderSinglePage(pageStates[1]);
 
-      // Background update heterogeneous page sizes if any
-      for (let p = 4; p <= pdfDoc.numPages; p++) {
-        if (destroyed) return;
-        const pg = await pdfDoc.getPage(p);
-        if (destroyed) return;
-        const bv = pg.getViewport({ scale: 1 });
-        const st = pageStates[p - 1];
-        if (st && (Math.abs(bv.width - st.baseViewport.width) > 2 || Math.abs(bv.height - st.baseViewport.height) > 2)) {
-          st.baseViewport = bv;
-          st.targetScale = computeScaleForPage(bv);
-          st.wrap.style.width = Math.floor(bv.width * st.targetScale) + "px";
-          st.wrap.style.height = Math.floor(bv.height * st.targetScale) + "px";
-        }
+      if (!cacheHit && (doc.sizeMb == null || doc.sizeMb <= 8.0)) {
+        warmPdfCacheInBackground(pdfUrl);
       }
 
       markDocRead(doc);
@@ -822,6 +912,7 @@
 
   global.BCMDocViewer = {
     STRATEGIES: VIEWER_STRATEGIES,
+    prefetchEngine: prefetchEngine,
     mountInline: mountInline,
     destroyContainer: destroyContainer,
     openModal: openModal,
