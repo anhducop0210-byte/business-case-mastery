@@ -56,4 +56,33 @@
 ];
 
   global.BCM_CATS = {framework:"Khung giải case",industry:"Playbook ngành",marketing:"Marketing",book:"Sách case",practice:"Case thật",template:"Template",aptitude:"Aptitude Test"};
+
+  const CAT_DEFAULT_MODULES = {
+    framework: ["toolkit", "casetypes"],
+    industry: ["casetypes"],
+    marketing: ["marketing"],
+    book: ["toolkit", "practice"],
+    practice: ["practice"],
+    template: ["toolkit", "practice"],
+    aptitude: ["aptitude"]
+  };
+  const CAT_DEFAULT_TAGS = {
+    framework: ["framework", "structuring"],
+    industry: ["industry-playbook"],
+    marketing: ["marketing", "brand"],
+    book: ["case-interview", "reference"],
+    practice: ["real-case", "competition"],
+    template: ["slides", "template"],
+    aptitude: ["aptitude", "assessment"]
+  };
+
+  global.BCM_ASSETS.forEach(function (a) {
+    a.entityType = "asset";
+    a.tags = Array.isArray(a.tags) ? a.tags : (CAT_DEFAULT_TAGS[a.cat] || [a.cat]).slice();
+    a.difficulty = a.difficulty || (a.cat === "book" || a.id === "apt-real" ? "Khó" : "Trung bình");
+    a.source = a.source || { label: "Thư viện ôn tập BCM (docs)", url: a.url };
+    a.createdAt = a.createdAt || "2026-12-03";
+    a.author = a.author || "bcm-core";
+    a.relatedModules = Array.isArray(a.relatedModules) ? a.relatedModules : (CAT_DEFAULT_MODULES[a.cat] || ["library"]).slice();
+  });
 })(window);

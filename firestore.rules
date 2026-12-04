@@ -16,7 +16,7 @@ service cloud.firestore {
       allow create, update: if profileKey.matches('^[a-f0-9]{64}$')
         && request.resource.data.keys().hasOnly([
           'displayName', 'done', 'quizScores', 'quizHistory',
-          'caseProgress', 'lastSection', 'updatedAt'
+          'caseProgress', 'assetsRead', 'lastSection', 'updatedAt', 'schemaVersion'
         ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() >= 1

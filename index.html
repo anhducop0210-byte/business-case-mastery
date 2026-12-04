@@ -68,19 +68,19 @@ button, a, .qr-opt, .rstep, .fw-card, .acc-head, .pill-btn{-webkit-tap-highlight
 ::selection{background:var(--accent-soft);}
 :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
 
-/* ============ APP SHELL ============ */
-#app{display:flex; min-height:100vh; min-height:100dvh;}
+/* ============ APP SHELL (MECE Sidebar + Responsive Grids) ============ */
+#app{display:flex; min-height:100vh; min-height:100dvh; max-width:100%;}
 #sidebar{
-  width:272px; flex:0 0 272px; background:var(--surface); border-right:1px solid var(--line);
+  width:284px; flex:0 0 284px; background:var(--surface); border-right:1px solid var(--line);
   display:flex; flex-direction:column; position:sticky; top:0; height:100vh; height:100dvh;
   overflow-y:auto; -webkit-overflow-scrolling:touch; z-index:40;
   padding-top:env(safe-area-inset-top, 0px); padding-bottom:env(safe-area-inset-bottom, 0px);
 }
-#brand{padding:22px 20px 16px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; justify-content:space-between; gap:8px;}
+#brand{padding:18px 18px 14px; border-bottom:1px solid var(--line-soft); display:flex; align-items:center; justify-content:space-between; gap:8px;}
 #brand .mark{display:flex; align-items:center; gap:10px; min-width:0;}
 #brand .mark svg{width:30px;height:30px;flex:none;}
-#brand h1{font-size:16.5px; line-height:1.2;}
-#brand .sub{font-size:12px; color:var(--ink-faint); margin-top:2px;}
+#brand h1{font-size:16px; line-height:1.2;}
+#brand .sub{font-size:11.5px; color:var(--ink-faint); margin-top:2px;}
 #sidebar-close{
   display:none; align-items:center; justify-content:center; width:34px; height:34px;
   border-radius:9px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft);
@@ -92,28 +92,44 @@ button, a, .qr-opt, .rstep, .fw-card, .acc-head, .pill-btn{-webkit-tap-highlight
 }
 #sidebar-backdrop.open{display:block;}
 
-#progress-wrap{padding:14px 20px; border-bottom:1px solid var(--line-soft);}
+#progress-wrap{padding:12px 18px; border-bottom:1px solid var(--line-soft);}
 #progress-label{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-faint); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
 #progress-track{height:7px; border-radius:99px; background:var(--line-soft); overflow:hidden;}
 #progress-fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); border-radius:99px; transition:width .4s ease; width:0%;}
 
-nav#navlist{padding:10px 12px; display:flex; flex-direction:column; gap:2px; flex:1;}
+/* MECE Navigation Tree */
+nav#navlist{padding:10px 10px 12px; display:flex; flex-direction:column; gap:2px; flex:1;}
+.nav-group{margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); display:flex; flex-direction:column; gap:2px;}
+.nav-group-head{
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:2px 8px 5px; font-size:10.5px; font-weight:800; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-faint);
+}
+.nav-gcount{
+  font-family:var(--font-mono); font-size:10px; font-weight:700;
+  background:var(--surface-2); border:1px solid var(--line-soft); color:var(--ink-faint);
+  padding:1px 6px; border-radius:99px;
+}
 nav#navlist a{
-  display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:var(--radius-sm);
-  color:var(--ink-soft); font-size:13.8px; font-weight:600;
+  display:flex; align-items:flex-start; gap:9px; padding:7px 9px; border-radius:var(--radius-sm);
+  color:var(--ink-soft); font-size:13.2px; font-weight:700; line-height:1.25;
+  transition:background .15s, color .15s;
 }
 nav#navlist a .num{
   width:21px; height:21px; border-radius:7px; background:var(--surface-2); color:var(--ink-faint);
   display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; flex:none;
-  font-family:var(--font-mono);
+  font-family:var(--font-mono); margin-top:1px;
 }
+nav#navlist a .nav-txt{display:flex; flex-direction:column; min-width:0; flex:1;}
+nav#navlist a .nav-title{overflow-wrap:anywhere;}
+nav#navlist a .nav-sub{font-size:11px; font-weight:500; color:var(--ink-faint); margin-top:2px; line-height:1.25;}
 nav#navlist a.done .num{background:var(--good); color:#fff;}
 nav#navlist a:hover{background:var(--surface-2); color:var(--ink);}
 nav#navlist a.active{background:var(--accent-soft); color:var(--accent);}
+nav#navlist a.active .nav-sub{color:color-mix(in srgb, var(--accent) 78%, var(--ink-soft));}
 nav#navlist a.active .num{background:var(--accent); color:var(--accent-ink);}
-nav#navlist .navgap{height:8px;}
 
-#sidebar-foot{padding:14px 18px 18px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-faint); display:flex; flex-direction:column; gap:10px;}
+#sidebar-foot{padding:12px 16px 16px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-faint); display:flex; flex-direction:column; gap:8px;}
 #auth-box{display:flex; flex-direction:column; gap:6px;}
 .auth-login-btn{
   display:flex; align-items:center; justify-content:center; gap:7px; width:100%;
@@ -179,39 +195,89 @@ nav#navlist .navgap{height:8px;}
   border-radius:99px; padding:7px 12px; font-size:12px; font-weight:700; color:var(--ink-soft); width:100%; justify-content:center; min-height:36px;
 }
 
-#mainwrap{flex:1; min-width:0; display:flex; flex-direction:column;}
+#mainwrap{flex:1; min-width:0; max-width:100%; display:flex; flex-direction:column;}
 #topbar{
-  display:none; align-items:center; justify-content:space-between; gap:10px;
-  padding:calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 16px)) 10px max(16px, env(safe-area-inset-left, 16px));
+  display:none; align-items:center; justify-content:space-between; gap:8px;
+  padding:calc(9px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 14px)) 9px max(14px, env(safe-area-inset-left, 14px));
   background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30;
 }
-#topbar button{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);font-weight:700;font-size:13px;min-height:38px;}
-main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;}
-.section{display:none;}
+#topbar .topbar-left{display:flex; align-items:center; gap:8px; min-width:0;}
+#topbar .topbar-title{font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#topbar button{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;color:var(--ink);font-weight:700;font-size:12.5px;min-height:36px;flex:none;}
+.topbar-right{display:flex; align-items:center; gap:6px; flex:none;}
+.topbar-pct{
+  font-family:var(--font-mono); font-size:11.5px; font-weight:800; padding:5px 9px;
+  border-radius:99px; background:var(--surface-2); border:1px solid var(--line); color:var(--accent);
+}
+#topbar .topbar-sync-btn{
+  background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 45%, var(--line));
+  color:var(--accent); border-radius:99px; font-size:11.8px; font-weight:800; padding:6px 10px;
+  display:inline-flex; align-items:center; gap:5px; max-width:136px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#topbar .topbar-sync-btn.signed{border-color:var(--good); color:var(--good); background:color-mix(in srgb, var(--good) 12%, var(--surface));}
+
+/* Mobile / iPad Portrait Bottom Quick-Nav & Group Sheet */
+#mobile-tabbar{
+  display:none; position:fixed; left:0; right:0; bottom:0; z-index:38;
+  background:var(--surface); border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  box-shadow:0 -6px 24px -8px rgba(18,26,40,.14);
+}
+.mtab-btn{
+  border:none; background:transparent; color:var(--ink-faint); padding:5px 4px; border-radius:10px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:11px; font-weight:700; min-height:44px; min-width:0;
+}
+.mtab-btn .mtab-ico{font-size:15px; line-height:1;}
+.mtab-btn.active{background:var(--accent-soft); color:var(--accent);}
+#mobile-group-sheet{
+  display:none; position:fixed; left:12px; right:12px; bottom:calc(68px + env(safe-area-inset-bottom, 0px)); z-index:39;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:0 18px 46px -10px rgba(18,26,40,.28); padding:12px; max-height:65vh; overflow-y:auto;
+}
+#mobile-group-sheet.open{display:block; animation:fade .18s ease;}
+.mgs-head{display:flex; align-items:center; justify-content:space-between; font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); padding:2px 4px 8px; border-bottom:1px solid var(--line-soft); margin-bottom:8px;}
+.mgs-list{display:flex; flex-direction:column; gap:5px;}
+.mgs-item{
+  display:flex; align-items:center; gap:10px; padding:9px 11px; border-radius:10px;
+  background:var(--surface-2); border:1px solid var(--line-soft); color:var(--ink);
+}
+.mgs-item.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent);}
+.mgs-num{
+  width:22px; height:22px; border-radius:7px; background:var(--surface); border:1px solid var(--line);
+  font-family:var(--font-mono); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex:none;
+}
+.mgs-item.done .mgs-num{background:var(--good); color:#fff; border-color:var(--good);}
+.mgs-title{font-size:13.2px; font-weight:800; line-height:1.25;}
+.mgs-sub{font-size:11.2px; color:var(--ink-faint); margin-top:2px;}
+
+main{flex:1; padding:38px 42px 90px; max-width:1020px; width:100%; min-width:0; margin:0 auto;}
+.section{display:none; min-width:0; max-width:100%;}
 .section.active{display:block; animation:fade .35s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 
-.eyebrow{font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.eyebrow{font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
 .eyebrow .dash{width:16px;height:2px;background:var(--gold);border-radius:2px;}
 .section > h2{font-size:30px; margin-bottom:10px;}
 .section > .lede{font-size:16px; color:var(--ink-soft); max-width:62ch; margin-bottom:28px;}
-.block{margin:34px 0;}
+.block{margin:34px 0; min-width:0;}
 .block h3{font-size:19px; margin-bottom:12px;}
 .block h3 .tag{font-size:11px; background:var(--gold-soft); color:var(--gold); padding:3px 8px; border-radius:7px; font-weight:800; margin-left:8px; vertical-align:2px;}
 
-/* ============ CARDS / GRID ============ */
-.grid{display:grid; gap:14px;}
-.grid.c2{grid-template-columns:repeat(2,1fr);}
-.grid.c3{grid-template-columns:repeat(3,1fr);}
-.grid.c4{grid-template-columns:repeat(4,1fr);}
-@media (max-width:860px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr 1fr;}}
-@media (max-width:560px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr;}}
+/* ============ CARDS / RESPONSIVE GRIDS (E1 Zero-Overflow) ============ */
+.grid{display:grid; gap:14px; min-width:0;}
+.grid > *, .pair-row > *, .qset-grid > *, .ci-track-row > *, .ci-rail > *, .qr-breakdown > *, .apt-dash-grid > *{min-width:0;}
+.grid.c2{grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr));}
+#casetype-grid.grid.c2{grid-template-columns:repeat(auto-fit, minmax(min(370px, 100%), 1fr));}
+.grid.c3{grid-template-columns:repeat(auto-fit, minmax(min(240px, 100%), 1fr));}
+.grid.c4{grid-template-columns:repeat(auto-fit, minmax(min(185px, 100%), 1fr));}
 
 .card{
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px;
+  min-width:0; max-width:100%;
 }
-.card h4{font-size:14.5px; margin-bottom:6px;}
-.card p{font-size:13px; color:var(--ink-soft);}
+.card h4{font-size:14.5px; margin-bottom:6px; overflow-wrap:anywhere;}
+.card p{font-size:13px; color:var(--ink-soft); overflow-wrap:anywhere;}
 
 .stat-row{display:flex; gap:12px; margin:24px 0 8px; flex-wrap:wrap;}
 .stat{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px; flex:1; min-width:130px;}
@@ -221,26 +287,44 @@ main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;
 /* file / asset card */
 .file{
   display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line);
-  border-radius:var(--radius-sm); padding:12px 14px;
+  border-radius:var(--radius-sm); padding:12px 14px; min-width:0; max-width:100%; overflow:hidden;
 }
 .file .ico{
   width:38px;height:38px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex:none;
 }
 .file .ico svg{width:19px;height:19px;color:var(--accent);}
-.file .meta{flex:1; min-width:0;}
-.file .meta .t{font-size:13.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.file .meta .d{font-size:11.8px; color:var(--ink-faint); margin-top:1px;}
+.file .meta{flex:1; min-width:0; overflow:hidden;}
+.file .meta .t{
+  font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.32;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.file .meta .d{font-size:11.6px; color:var(--ink-faint); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.file-read-tag{
+  display:inline-block; font-size:10.5px; font-weight:800; color:var(--good);
+  background:color-mix(in srgb, var(--good) 12%, var(--surface)); padding:1px 6px; border-radius:99px; margin-left:5px;
+}
 .file .go{
-  flex:none; display:flex; align-items:center; gap:6px; background:var(--accent-soft); color:var(--accent);
+  flex:none; display:flex; align-items:center; gap:5px; background:var(--accent-soft); color:var(--accent);
   font-size:12px; font-weight:800; padding:7px 11px; border-radius:99px; border:none; white-space:nowrap;
 }
 .file .go:hover{background:var(--accent); color:var(--accent-ink);}
+@media (max-width:440px){
+  .file{padding:10px 11px; gap:9px;}
+  .file .ico{width:34px; height:34px;}
+  .file .go{padding:6px 10px; font-size:11.5px;}
+}
 
-/* roadmap timeline */
-.roadmap{display:flex; flex-direction:column; gap:10px; margin:26px 0;}
+/* roadmap timeline + MECE overview grouping */
+.roadmap-group-head{
+  font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
+  color:var(--ink-faint); margin:16px 0 8px; display:flex; align-items:center; gap:8px;
+}
+.roadmap-group-head:first-child{margin-top:0;}
+.roadmap{display:flex; flex-direction:column; gap:10px; margin:20px 0;}
 .rstep{
-  display:flex; gap:16px; align-items:flex-start; background:var(--surface); border:1px solid var(--line);
-  border-radius:var(--radius); padding:16px 18px; cursor:pointer; transition:border-color .15s;
+  display:flex; gap:14px; align-items:flex-start; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:15px 17px; cursor:pointer; transition:border-color .15s; min-width:0; max-width:100%;
 }
 .rstep:hover{border-color:var(--accent);}
 .rstep .rn{
@@ -248,6 +332,7 @@ main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;
   font-weight:800; display:flex;align-items:center;justify-content:center;flex:none;
 }
 .rstep.done .rn{background:var(--good); color:#fff;}
+.rstep .rc{flex:1; min-width:0;}
 .rstep .rc h4{font-size:15px;margin-bottom:3px;}
 .rstep .rc p{font-size:13px;color:var(--ink-soft);}
 .rstep .rgo{margin-left:auto; align-self:center; color:var(--ink-faint); font-size:20px;}
@@ -284,21 +369,21 @@ main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;
 .fw-card .toggle{font-size:11.5px; color:var(--accent); font-weight:800; margin-top:8px;}
 
 /* case type card */
-.ct-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:10px;}
-.ct-card .ct-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
-.ct-card h4{font-size:15.5px;}
-.ct-pill{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:7px; background:var(--gold-soft); color:var(--gold); white-space:nowrap;}
+.ct-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:10px; min-width:0; max-width:100%;}
+.ct-card .ct-top{display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;}
+.ct-card h4{font-size:15.5px; flex:1; min-width:160px; overflow-wrap:anywhere;}
+.ct-pill{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:7px; background:var(--gold-soft); color:var(--gold); white-space:normal; max-width:100%; flex-shrink:0;}
 .ct-card ul{margin:0; padding-left:18px; font-size:12.8px; color:var(--ink-soft);}
 .ct-card li{margin-bottom:3px;}
 .ct-card .ct-label{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-faint); margin-top:4px;}
+.ct-card p{overflow-wrap:anywhere;}
 
 /* practice pairing */
-.practice-group{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:14px;}
-.practice-group .pg-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.practice-group{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:14px; min-width:0; max-width:100%;}
+.practice-group .pg-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
 .practice-group .pg-head h4{font-size:15.5px;}
 .practice-group .pg-head span{font-size:12px; color:var(--ink-faint);}
-.pair-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-@media (max-width:560px){.pair-row{grid-template-columns:1fr;}}
+.pair-row{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(350px, 100%), 1fr)); gap:10px; min-width:0;}
 
 /* library filter */
 #lib-controls{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
@@ -323,46 +408,65 @@ main{flex:1; padding:40px 48px 90px; max-width:980px; width:100%; margin:0 auto;
 
 /* tablet & mobile (iPad Landscape, iPad Portrait, iPhone) */
 @media (max-width:1100px){
-  main{padding:30px 28px 84px;}
-  footer.pagefoot{padding:0 28px 50px;}
-  .grid.c4{grid-template-columns:repeat(2,1fr);}
+  #sidebar{width:254px; flex:0 0 254px;}
+  main{padding:28px 26px 84px;}
+  footer.pagefoot{padding:0 26px 50px;}
 }
 @media (max-width:900px){
-  #sidebar{position:fixed; left:0; top:0; height:100vh; height:100dvh; transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.25);}
+  #sidebar{position:fixed; left:0; top:0; width:284px; flex:none; height:100vh; height:100dvh; transform:translateX(-100%); transition:transform .25s ease; box-shadow:0 0 40px rgba(0,0,0,.25);}
   #sidebar.open{transform:translateX(0);}
   #sidebar-close{display:flex;}
   #topbar{display:flex;}
-  nav#navlist a{padding:10px 12px; min-height:42px;}
-  main{padding:24px 18px 84px;}
+  #mobile-tabbar{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px;}
+  nav#navlist a{padding:9px 10px; min-height:42px;}
+  main{padding:22px 16px 104px;}
   .section > h2{font-size:24px;}
   .qr-opt{padding:11px 12px; min-height:44px;}
   .pill-btn{min-height:38px;}
 }
-footer.pagefoot{max-width:980px;margin:0 auto;padding:0 48px 50px;font-size:12px;color:var(--ink-faint);}
-@media (max-width:1100px){footer.pagefoot{padding:0 28px 50px;}}
-@media (max-width:900px){footer.pagefoot{padding:0 18px 50px;}}
+footer.pagefoot{max-width:1020px;margin:0 auto;padding:0 42px 50px;font-size:12px;color:var(--ink-faint);}
+@media (max-width:1100px){footer.pagefoot{padding:0 26px 50px;}}
+@media (max-width:900px){footer.pagefoot{padding:0 16px 96px;}}
 footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 
 /* ============ QUIZ ENGINE ============ */
 .quiz-type-tabs{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
-.qset-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:10px;}
-@media (max-width:640px){.qset-grid{grid-template-columns:1fr;}}
-.qset-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:8px;}
-.qset-card h4{font-size:14.5px;}
+.qset-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap:12px; margin-bottom:10px;}
+.qset-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:8px; min-width:0; max-width:100%;}
+.qset-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+.qset-card h4{font-size:14.5px; overflow-wrap:anywhere;}
+.qset-diff{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap; flex:none;}
+.qset-diff.hard{background:var(--gold-soft); border-color:color-mix(in srgb, var(--gold) 35%, var(--line)); color:var(--gold);}
 .qset-card .meta{font-size:12px; color:var(--ink-faint);}
 .qset-card .best{font-size:12px; font-weight:800; color:var(--good);}
-.qr-back{font-size:12.5px; font-weight:800; color:var(--accent); margin-bottom:14px; display:inline-flex; align-items:center; gap:4px;}
-.qr-passage{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; font-size:13.6px; color:var(--ink-soft); margin-bottom:18px; line-height:1.65;}
-.qr-table-wrap{overflow-x:auto; margin-bottom:18px; border:1px solid var(--line); border-radius:var(--radius);}
+.qr-back{font-size:12.5px; font-weight:800; color:var(--accent); margin-bottom:14px; display:inline-flex; align-items:center; gap:4px; cursor:pointer;}
+.qr-passage{background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; font-size:13.6px; color:var(--ink-soft); margin-bottom:18px; line-height:1.68;}
+.qr-table-wrap{overflow-x:auto; max-width:100%; margin-bottom:18px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface);}
+.qr-table-title{padding:9px 12px; font-size:13px; font-weight:800; color:var(--ink); background:var(--surface-2); border-bottom:1px solid var(--line);}
 .qr-table{border-collapse:collapse; width:100%; font-size:13px;}
-.qr-table th,.qr-table td{border:1px solid var(--line); padding:8px 12px; text-align:center; white-space:nowrap;}
+.qr-table th,.qr-table td{border:1px solid var(--line); padding:8px 11px; text-align:center; white-space:nowrap;}
 .qr-table th{background:var(--surface-2); font-weight:800; color:var(--ink);}
 .qr-table td{color:var(--ink-soft); font-family:var(--font-mono);}
-.qr-seq{font-family:var(--font-mono); font-size:18px; font-weight:700; background:var(--surface-2); border-radius:10px; padding:12px 16px; margin-bottom:10px; letter-spacing:.02em;}
-.qr-q{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px;}
-.qr-q .qn{font-size:13.8px; font-weight:700; margin-bottom:10px;}
+.qr-table-note{padding:8px 12px; font-size:12px; color:var(--ink-soft); background:var(--surface-2); border-top:1px solid var(--line); line-height:1.45;}
+.qr-seq{font-family:var(--font-mono); font-size:17px; font-weight:700; background:var(--surface-2); border-radius:10px; padding:12px 16px; margin-bottom:10px; letter-spacing:.02em; overflow-wrap:anywhere;}
+.qr-q{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin-bottom:12px; min-width:0; max-width:100%;}
+.qr-qtag{display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; padding:2px 8px; border-radius:99px; background:var(--accent-soft); color:var(--accent); margin-bottom:8px;}
+.qr-qtag.ds{background:var(--gold-soft); color:var(--gold);}
+.qr-q .qn{font-size:13.8px; font-weight:700; margin-bottom:10px; line-height:1.5;}
+.qr-ds-box{background:var(--surface-2); border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:0 9px 9px 0; padding:10px 12px; margin-bottom:12px; font-size:13px; color:var(--ink); display:flex; flex-direction:column; gap:5px;}
+.qr-numgrid{border-collapse:collapse; margin-bottom:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+.qr-numgrid td{border:1px solid var(--line); padding:8px 14px; text-align:center; font-family:var(--font-mono); font-size:15px; font-weight:700; min-width:44px; color:var(--ink);}
+.qr-numgrid td.qmark{background:var(--accent-soft); color:var(--accent); font-weight:800;}
+.qr-matrix-wrap{margin-bottom:12px; display:flex; justify-content:flex-start;}
+.qr-matrix-svg{width:100%; max-width:296px; height:auto; display:block;}
 .qr-opts{display:flex; flex-direction:column; gap:7px;}
-.qr-opt{display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:9px; font-size:13px; color:var(--ink-soft); cursor:pointer;}
+.qr-opts.matrix-opts{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap:9px;}
+.qr-opt{display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:9px; font-size:13px; color:var(--ink-soft); cursor:pointer; min-width:0;}
+.qr-opt.matrix-opt{flex-direction:column; justify-content:center; align-items:center; gap:6px; padding:10px 8px; position:relative;}
+.qr-opt.matrix-opt input{position:absolute; top:8px; left:8px;}
+.qr-opt-letter{font-family:var(--font-mono); font-size:11.5px; font-weight:800; color:var(--ink-faint);}
+.qr-opt.sel .qr-opt-letter{color:var(--accent);}
+.qr-tile-svg{width:76px; height:76px; display:block;}
 .qr-opt:hover{border-color:var(--accent);}
 .qr-opt input{accent-color:var(--accent);}
 .qr-opt.sel{border-color:var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:600;}
@@ -439,7 +543,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 }
 .calc-expr{font-family:var(--font-mono); font-size:11px; color:var(--ink-faint); min-height:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .calc-val{font-size:21px; font-weight:800; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-.calc-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;}
+.calc-grid{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px;}
 .calc-btn{
   border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
   border-radius:9px; font-size:14.5px; font-weight:700; min-height:38px; padding:6px 4px;
@@ -468,8 +572,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
   margin:22px 0 10px; padding:9px 14px; border-radius:10px; background:var(--accent-soft);
   color:var(--accent); font-size:13.5px; font-weight:800; display:flex; justify-content:space-between; align-items:center;
 }
-.qr-breakdown{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:18px;}
-@media (max-width:560px){.qr-breakdown{grid-template-columns:1fr;}}
+.qr-breakdown{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap:10px; margin-bottom:18px;}
 .qr-bd-card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:12px 14px;}
 .qr-bd-card .l{font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; font-weight:700;}
 .qr-bd-card .v{font-family:var(--font-mono); font-size:20px; font-weight:800; color:var(--ink); margin-top:2px;}
@@ -482,8 +585,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 .apt-dash-head{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
 .apt-dash-sub{font-size:12px; color:var(--ink-faint);}
 .apt-kpis{display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-soft);}
-.apt-dash-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-@media (max-width:700px){.apt-dash-grid{grid-template-columns:1fr;}}
+.apt-dash-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:14px;}
 .apt-dash-card{background:var(--surface-2); border:1px solid var(--line-soft); border-radius:var(--radius-sm); padding:10px 12px;}
 .apt-dash-title{font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:6px;}
 
@@ -501,7 +603,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
     --good:#166534 !important; --bad:#991b1b !important;
   }
   body{background:#fff !important; color:#111 !important; font-size:12pt;}
-  #sidebar, #topbar, #sidebar-backdrop, footer.pagefoot, #auth-modal,
+  #sidebar, #topbar, #sidebar-backdrop, #mobile-tabbar, #mobile-group-sheet, footer.pagefoot, #auth-modal,
   .apt-tab, #sec-aptitude > .eyebrow, #sec-aptitude > h2, #sec-aptitude > .lede, #sec-aptitude > .grid,
   #apt-pane-interactive > .callout, .qr-bar, .calc-col, .qr-submit-row, .check-row, .section:not(.active){
     display:none !important;
@@ -526,8 +628,7 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 
 /* ============ MODULE 7: CASE INTERVIEW BINDER ============ */
 .ci-hub-controls{display:flex; flex-direction:column; gap:12px; margin-bottom:20px;}
-.ci-track-row{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-@media (max-width:640px){.ci-track-row{grid-template-columns:1fr;}}
+.ci-track-row{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap:12px;}
 .ci-track-btn{
   text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
   padding:16px 18px; display:flex; flex-direction:column; gap:4px; color:var(--ink-soft); transition:border-color .15s, background .15s;
@@ -580,8 +681,9 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 }
 
 .ci-case-title{font-size:20px; margin-bottom:14px;}
-.ci-rail{display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; padding-top:4px;}
-@media (max-width:740px){.ci-rail{grid-template-columns:repeat(3, 1fr);}}
+.ci-rail{display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; padding-top:4px;}
+@media (max-width:740px){.ci-rail{grid-template-columns:repeat(3, minmax(0, 1fr));}}
+@media (max-width:420px){.ci-rail{grid-template-columns:repeat(2, minmax(0, 1fr));}}
 .ci-rail-step{
   display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:8px;
   border:1px solid var(--line-soft); background:var(--surface-2); font-size:11.5px; font-weight:700; color:var(--ink-faint);
@@ -701,10 +803,14 @@ footer.pagefoot a{color:var(--ink-soft); text-decoration:underline;}
 }
 .ci-calc-pill:hover{background:var(--accent-soft); color:var(--accent);}
 @media (max-width:960px){
-  #ci-calc-dock{right:12px; bottom:12px;}
+  #ci-calc-dock{right:12px; bottom:14px;}
   .ci-calc-panel{width:236px;}
   .ci-calc-drag-head{cursor:default;}
   #case-root.ci-calc-active{padding-bottom:340px;}
+}
+@media (max-width:900px){
+  #ci-calc-dock{right:12px; bottom:calc(68px + env(safe-area-inset-bottom, 0px));}
+  #case-root.ci-calc-active{padding-bottom:390px;}
 }
 
 /* D4: Desktop Split-Screen Document Viewer */
@@ -759,18 +865,55 @@ main.lib-split-wide{max-width:1340px;}
       <div id="progress-label"><span>Tiến độ học</span><span id="progress-pct">0%</span></div>
       <div id="progress-track"><div id="progress-fill"></div></div>
     </div>
-    <nav id="navlist">
-      <a href="#overview" data-id="overview"><span class="num">·</span>Trang chủ</a>
-      <div class="navgap"></div>
-      <a href="#whatiscase" data-id="whatiscase"><span class="num">1</span>Business Case là gì</a>
-      <a href="#toolkit" data-id="toolkit"><span class="num">2</span>Khung tư duy giải case</a>
-      <a href="#marketing" data-id="marketing"><span class="num">3</span>Case Marketing chuyên sâu</a>
-      <a href="#casetypes" data-id="casetypes"><span class="num">4</span>Các dạng case &amp; ngành</a>
-      <a href="#practice" data-id="practice"><span class="num">5</span>Phòng luyện case thật</a>
-      <a href="#aptitude" data-id="aptitude"><span class="num">6</span>Luyện Aptitude Test</a>
-      <a href="#caseinterview" data-id="caseinterview"><span class="num">7</span>Case Interview Thực Chiến</a>
-      <div class="navgap"></div>
-      <a href="#library" data-id="library"><span class="num">⌕</span>Tủ tài liệu (48 file)</a>
+    <nav id="navlist" aria-label="Điều hướng học tập MECE">
+      <a href="#overview" data-id="overview">
+        <span class="num">⌂</span>
+        <span class="nav-txt"><span class="nav-title">Trang chủ</span><span class="nav-sub">Lộ trình học &amp; tổng quan</span></span>
+      </a>
+
+      <div class="nav-group">
+        <div class="nav-group-head"><span>📘 Học lý thuyết</span><span class="nav-gcount">4</span></div>
+        <a href="#whatiscase" data-id="whatiscase">
+          <span class="num">1</span>
+          <span class="nav-txt"><span class="nav-title">Business Case là gì</span><span class="nav-sub">Khái niệm &amp; vòng tuyển MT</span></span>
+        </a>
+        <a href="#toolkit" data-id="toolkit">
+          <span class="num">2</span>
+          <span class="nav-txt"><span class="nav-title">Khung tư duy giải case</span><span class="nav-sub">Quy trình 6 bước &amp; framework</span></span>
+        </a>
+        <a href="#marketing" data-id="marketing">
+          <span class="num">3</span>
+          <span class="nav-txt"><span class="nav-title">Marketing chuyên sâu</span><span class="nav-sub">STP, 4P, Brand Funnel &amp; P&amp;L</span></span>
+        </a>
+        <a href="#casetypes" data-id="casetypes">
+          <span class="num">4</span>
+          <span class="nav-txt"><span class="nav-title">Các dạng case &amp; ngành</span><span class="nav-sub">7 dạng case · 6 playbook</span></span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-head"><span>🎯 Luyện tập &amp; mô phỏng</span><span class="nav-gcount">3</span></div>
+        <a href="#practice" data-id="practice">
+          <span class="num">5</span>
+          <span class="nav-txt"><span class="nav-title">Đề case thật (PDF + đáp án)</span><span class="nav-sub">Harvard, HSBC, UVTN · tự giải</span></span>
+        </a>
+        <a href="#aptitude" data-id="aptitude">
+          <span class="num">6</span>
+          <span class="nav-txt"><span class="nav-title">Thi thử Aptitude Test</span><span class="nav-sub">24 đề chấm điểm + Mock Exam</span></span>
+        </a>
+        <a href="#caseinterview" data-id="caseinterview">
+          <span class="num">7</span>
+          <span class="nav-txt"><span class="nav-title">Case Interview tương tác</span><span class="nav-sub">24 case mô phỏng 6 bước</span></span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-head"><span>🗂 Tài nguyên</span><span class="nav-gcount">48</span></div>
+        <a href="#library" data-id="library">
+          <span class="num">⌕</span>
+          <span class="nav-txt"><span class="nav-title">Tủ tài liệu gốc</span><span class="nav-sub">PDF &amp; PPTX gắn trực tiếp</span></span>
+        </a>
+      </div>
     </nav>
     <div id="sidebar-foot">
       <div id="auth-box"></div>
@@ -781,25 +924,30 @@ main.lib-split-wide{max-width:1340px;}
 
   <div id="mainwrap">
     <div id="topbar">
-      <button id="hamburger">☰ Menu</button>
-      <strong style="font-size:13.5px;">Business Case Mastery</strong>
-      <span style="width:70px;"></span>
+      <div class="topbar-left">
+        <button id="hamburger" type="button" aria-label="Mở menu">☰ Menu</button>
+        <strong class="topbar-title">Case Mastery</strong>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-pct" id="topbar-pct" title="Tiến độ học">0%</span>
+        <button id="topbar-sync" type="button" class="topbar-sync-btn">☁️ Đồng bộ</button>
+      </div>
     </div>
 
     <main>
 <!-- ================= OVERVIEW ================= -->
 <section class="section" id="sec-overview">
-  <div class="eyebrow"><span class="dash"></span>TRANG CHỦ</div>
+  <div class="eyebrow"><span class="dash"></span>TRANG CHỦ · LỘ TRÌNH HỌC</div>
   <h2>Học Business Case từ con số 0, có lộ trình, có tài liệu thật.</h2>
-  <p class="lede">Một trang web thật, dựng từ chính thư viện ôn thi của bạn (Case Mastery series, case thi Harvard 2023–2025, HSBC DEAR TOP16, UVTN, CBS, Kotler…) — hiểu khái niệm → nắm khung tư duy → luyện case thật → luyện Aptitude Test tương tác, chấm điểm ngay.</p>
+  <p class="lede">Trang học được chia rạch ròi 3 chặng MECE: <b>Học lý thuyết</b> (Module 1–4) → <b>Luyện tập &amp; mô phỏng</b> (Module 5–7) → <b>Tủ tài liệu gốc</b> (48 file PDF/PPTX). Không lẫn lý thuyết với thực hành.</p>
 
   <div id="continue-banner"></div>
 
   <div class="stat-row">
-    <div class="stat"><div class="n">7</div><div class="l">module học</div></div>
+    <div class="stat"><div class="n">7</div><div class="l">module theo 2 chặng</div></div>
     <div class="stat"><div class="n">24</div><div class="l">Case Interview 6 bước</div></div>
-    <div class="stat"><div class="n">48</div><div class="l">tài liệu gắn sẵn</div></div>
-    <div class="stat"><div class="n">8</div><div class="l">đề Aptitude + Mock Exam</div></div>
+    <div class="stat"><div class="n">24</div><div class="l">đề Aptitude + Mock Exam</div></div>
+    <div class="stat"><div class="n">48</div><div class="l">tài liệu gốc gắn sẵn</div></div>
   </div>
 
   <div class="block">
@@ -823,7 +971,7 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 1. WHAT IS CASE ================= -->
 <section class="section" id="sec-whatiscase">
-  <div class="eyebrow"><span class="dash"></span>MODULE 1</div>
+  <div class="eyebrow"><span class="dash"></span>HỌC LÝ THUYẾT · MODULE 1</div>
   <h2>Business Case là gì &amp; vì sao doanh nghiệp dùng nó?</h2>
   <p class="lede">Trước khi học cách giải, cần hiểu rõ bản chất: case không kiểm tra kiến thức thuộc lòng, mà kiểm tra cách bạn <i>tư duy</i> khi đối diện một vấn đề kinh doanh mơ hồ, thiếu dữ kiện, có giới hạn thời gian.</p>
 
@@ -860,7 +1008,7 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 2. TOOLKIT ================= -->
 <section class="section" id="sec-toolkit">
-  <div class="eyebrow"><span class="dash"></span>MODULE 2</div>
+  <div class="eyebrow"><span class="dash"></span>HỌC LÝ THUYẾT · MODULE 2</div>
   <h2>Khung tư duy giải case — áp dụng cho mọi dạng case</h2>
   <p class="lede">Một quy trình 6 bước dùng được cho mọi loại case, minh hoạ bằng một case xuyên suốt: <b>"Chuỗi cà phê LOCA — lợi nhuận giảm 18% trong 2 năm, vì sao và nên làm gì?"</b></p>
 
@@ -889,8 +1037,8 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 3. MARKETING ================= -->
 <section class="section" id="sec-marketing">
-  <div class="eyebrow"><span class="dash"></span>MODULE 3</div>
-  <h2>Case Marketing chuyên sâu</h2>
+  <div class="eyebrow"><span class="dash"></span>HỌC LÝ THUYẾT · MODULE 3</div>
+  <h2>Marketing chuyên sâu</h2>
   <p class="lede">Phần lớn case MT ở FMCG/Retail/F&amp;B xoay quanh marketing: tăng trưởng, ra mắt sản phẩm, xây thương hiệu. Đây là bộ khái niệm bạn cần vững trước khi đụng case thật.</p>
 
   <div class="block">
@@ -946,7 +1094,7 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 4. CASE TYPES ================= -->
 <section class="section" id="sec-casetypes">
-  <div class="eyebrow"><span class="dash"></span>MODULE 4</div>
+  <div class="eyebrow"><span class="dash"></span>HỌC LÝ THUYẾT · MODULE 4</div>
   <h2>Các dạng case thường gặp &amp; cách vào bài nhanh</h2>
   <p class="lede">Mỗi dạng case có một "lối vào" quen thuộc. Nhận diện đúng dạng trong 2 phút đầu giúp bạn không lạc hướng.</p>
 
@@ -965,8 +1113,8 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 5. PRACTICE ================= -->
 <section class="section" id="sec-practice">
-  <div class="eyebrow"><span class="dash"></span>MODULE 5</div>
-  <h2>Phòng luyện case thật</h2>
+  <div class="eyebrow"><span class="dash"></span>LUYỆN TẬP &amp; MÔ PHỎNG · MODULE 5</div>
+  <h2>Đề case thật (PDF + đáp án)</h2>
   <p class="lede">Đây là các đề thi thật từ Harvard Case Competition, HSBC DEAR TOP16, CBS và UVTN — kèm đáp án/lời giải thật để bạn đối chiếu.</p>
 
   <div class="callout">
@@ -1003,19 +1151,19 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 6. APTITUDE ================= -->
 <section class="section" id="sec-aptitude">
-  <div class="eyebrow"><span class="dash"></span>MODULE 6</div>
-  <h2>Luyện Aptitude Test</h2>
-  <p class="lede">Vòng 2 trong lộ trình MT — kiểm tra tư duy số (numerical), ngôn ngữ (verbal) và logic (inductive/logical reasoning), thường có giới hạn thời gian rất chặt (~1 phút/câu).</p>
+  <div class="eyebrow"><span class="dash"></span>LUYỆN TẬP &amp; MÔ PHỎNG · MODULE 6</div>
+  <h2>Thi thử Aptitude Test</h2>
+  <p class="lede">Vòng 2 tuyển dụng MT &amp; Consulting (chuẩn UVTN · SHL · Korn Ferry · BCG/CCAT) — gồm <b>24 đề (192 câu)</b> tự biên soạn hoàn toàn: Numerical đa bước + Data Sufficiency, Verbal True/False/Cannot Say chặt chẽ, và Ma trận 3×3 SVG + Logic đa quy luật.</p>
 
   <div class="grid c3" style="margin-bottom:10px;">
-    <div class="card"><h4>🔢 Numerical</h4><p>Đọc bảng/biểu đồ, tính % thay đổi, so sánh tỉ lệ — bẫy nằm ở đơn vị và kỳ so sánh.</p></div>
-    <div class="card"><h4>📝 Verbal</h4><p>Đọc đoạn văn, xác định Đúng/Sai/Không đủ dữ kiện — không suy diễn ngoài đoạn văn.</p></div>
-    <div class="card"><h4>🧩 Logic/Inductive</h4><p>Tìm quy luật trong hình/số — luyện tốc độ nhận dạng pattern.</p></div>
+    <div class="card"><h4>🔢 Numerical + Data Sufficiency</h4><p>8 đề (64 câu): kết hợp Bảng + Biểu đồ, tỷ giá chéo, bình quân gia quyền &amp; dạng kiểm tra đủ dữ kiện.</p></div>
+    <div class="card"><h4>📝 Verbal (True / False / Cannot Say)</h4><p>8 đề (64 câu): đoạn văn phân tích 170–230 từ — bẫy lượng từ, ranh giới thời gian &amp; suy diễn ngoài đề.</p></div>
+    <div class="card"><h4>🧩 Logical &amp; Ma trận 3×3 SVG</h4><p>8 đề (64 câu): 32 ma trận hình học 3×3 đa biến + ma trận số 2D kiểu UVTN + chuỗi quy luật kép.</p></div>
   </div>
 
   <div class="block">
-    <div style="display:flex; gap:8px; margin-bottom:18px;">
-      <button class="pill-btn apt-tab on" data-apttab="interactive">🖥 Luyện tương tác (có chấm điểm)</button>
+    <div style="display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;">
+      <button class="pill-btn apt-tab on" data-apttab="interactive">🖥 Luyện tương tác (24 đề · 192 câu)</button>
       <button class="pill-btn apt-tab" data-apttab="files">📄 Tài liệu gốc (9 file)</button>
     </div>
 
@@ -1035,8 +1183,8 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= 7. CASE INTERVIEW ================= -->
 <section class="section" id="sec-caseinterview">
-  <div class="eyebrow"><span class="dash"></span>MODULE 7</div>
-  <h2>Case Interview Thực Chiến</h2>
+  <div class="eyebrow"><span class="dash"></span>LUYỆN TẬP &amp; MÔ PHỎNG · MODULE 7</div>
+  <h2>Case Interview Tương Tác (6 bước)</h2>
   <p class="lede">Mô phỏng phỏng vấn case chuẩn McKinsey / Bain / BCG và Finance Case thực tế: đi trọn 6 bước từ làm rõ mục tiêu, mở khóa dữ liệu đúng trọng tâm, tính toán bằng số thật tới khuyến nghị &amp; giải mã ý đồ ra đề.</p>
   <div id="case-root"></div>
   <div class="check-row"><input type="checkbox" id="done-caseinterview"><label for="done-caseinterview">Tôi đã luyện hoàn chỉnh ít nhất 1 Case Interview 6 bước</label></div>
@@ -1044,8 +1192,8 @@ main.lib-split-wide{max-width:1340px;}
 
 <!-- ================= LIBRARY ================= -->
 <section class="section" id="sec-library">
-  <div class="eyebrow"><span class="dash"></span>TỦ TÀI LIỆU</div>
-  <h2>Toàn bộ 48 tài liệu, gắn trực tiếp trong trang</h2>
+  <div class="eyebrow"><span class="dash"></span>TÀI NGUYÊN · TỦ TÀI LIỆU</div>
+  <h2>Tủ tài liệu gốc (48 file)</h2>
   <p class="lede" id="lib-lede">Tìm nhanh bất kỳ file nào mà không cần mở lại ổ D. Bấm để xem trực tiếp trong trang (Desktop) hoặc mở trình xem gốc (iPad/Mobile).</p>
   <div class="lib-workspace" id="lib-workspace">
     <div class="lib-list-col">
@@ -1067,6 +1215,15 @@ main.lib-split-wide{max-width:1340px;}
     </footer>
   </div>
 </div>
+
+<!-- MOBILE / IPAD PORTRAIT QUICK-NAV -->
+<div id="mobile-group-sheet" role="dialog" aria-label="Chọn module theo nhóm"></div>
+<nav id="mobile-tabbar" aria-label="Điều hướng nhanh">
+  <button type="button" class="mtab-btn" data-mtab="overview"><span class="mtab-ico">⌂</span><span>Trang chủ</span></button>
+  <button type="button" class="mtab-btn" data-mtab="learn"><span class="mtab-ico">📘</span><span>Học (1–4)</span></button>
+  <button type="button" class="mtab-btn" data-mtab="practice"><span class="mtab-ico">🎯</span><span>Luyện (5–7)</span></button>
+  <button type="button" class="mtab-btn" data-mtab="library"><span class="mtab-ico">🗂</span><span>Tài liệu</span></button>
+</nav>
 
 <!-- AUTH / SYNC MODAL -->
 <div id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -1119,6 +1276,7 @@ main.lib-split-wide{max-width:1340px;}
 <script src="data/frameworks.js"></script>
 <script src="data/quizzes.js"></script>
 <script src="data/cases.js"></script>
+<script src="data/schema.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
 <script src="aptitude.js"></script>
@@ -1152,7 +1310,7 @@ function fileIcon(ext){
 }
 function fileCardHTML(a){
   if(!a) return "";
-  return `<div class="file">
+  return `<div class="file" data-asset-track="${esc(a.id)}">
     <div class="ico">${fileIcon(a.ext)}</div>
     <div class="meta">
       <div class="t">${esc(a.title)}</div>
@@ -1167,12 +1325,25 @@ function mount(id, html){ const el=document.getElementById(id); if(el) el.innerH
    RENDER STATIC DATA SECTIONS
    ============================================================ */
 function renderRoadmap(){
-  mount("roadmap-list", ROADMAP.map(r=>`
+  const learn = ROADMAP.slice(0, 4);
+  const prac = ROADMAP.slice(4);
+  const stepHTML = r => `
     <div class="rstep" data-goto="${r.k}">
       <div class="rn">${r.n}</div>
       <div class="rc"><h4>${esc(r.t)}</h4><p>${esc(r.d)}</p></div>
       <div class="rgo">›</div>
-    </div>`).join(""));
+    </div>`;
+  mount("roadmap-list", `
+    <div class="roadmap-group-head">📘 Chặng 1 — Học lý thuyết (Module 1–4)</div>
+    ${learn.map(stepHTML).join("")}
+    <div class="roadmap-group-head">🎯 Chặng 2 — Luyện tập &amp; mô phỏng (Module 5–7)</div>
+    ${prac.map(stepHTML).join("")}
+    <div class="roadmap-group-head">🗂 Chặng 3 — Tài nguyên gốc</div>
+    <div class="rstep" data-goto="library">
+      <div class="rn">⌕</div>
+      <div class="rc"><h4>Tủ tài liệu gốc (48 file PDF / PPTX)</h4><p>Tra cứu toàn bộ Case Mastery 1–8, Playbook 6 ngành, đề Harvard/HSBC/UVTN/CBS, template slide &amp; sách gốc.</p></div>
+      <div class="rgo">›</div>
+    </div>`);
   document.querySelectorAll("[data-goto]").forEach(el=>{
     el.addEventListener("click", ()=>{ location.hash = "#"+el.getAttribute("data-goto"); });
   });
@@ -1305,19 +1476,33 @@ function stopQuizTimer(){
   if(quizTimerId){ clearInterval(quizTimerId); quizTimerId = null; }
 }
 
+function renderStimTableHTML(stim){
+  let h = `<div class="qr-table-wrap">`;
+  if(stim.tableTitle) h += `<div class="qr-table-title">${esc(stim.tableTitle)}</div>`;
+  h += `<table class="qr-table"><thead><tr>${stim.headers.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`;
+  h += stim.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+  h += `</tbody></table>`;
+  if(stim.tableNote) h += `<div class="qr-table-note">${esc(stim.tableNote)}</div>`;
+  return h + `</div>`;
+}
+
 function renderStimulusHTML(stim){
   if(!stim) return "";
   if(stim.kind === "passage"){
     return `<div class="qr-passage"><b>Đoạn văn (${esc(stim.setTitle||"")}):</b><br>${esc(stim.passage)}</div>
-      <p style="font-size:12.5px;color:var(--ink-faint);margin-bottom:14px;">Với mỗi câu, chọn: <b>Đúng</b> (chắc chắn suy ra được từ đoạn văn) · <b>Sai</b> (trái với đoạn văn) · <b>Không đủ dữ kiện</b> (đoạn văn không đủ thông tin để kết luận).</p>`;
+      <p style="font-size:12.5px;color:var(--ink-faint);margin-bottom:14px;">Với mỗi nhận định, chọn: <b>Đúng</b> (suy ra chắc chắn 100% từ đoạn văn) · <b>Sai</b> (trái với đoạn văn) · <b>Không đủ dữ kiện</b> (không đủ thông tin để khẳng định hay bác bỏ — không suy diễn kiến thức ngoài đoạn văn).</p>`;
+  }
+  if(stim.kind === "combo"){
+    const tbl = renderStimTableHTML(stim);
+    const ch = (window.BCMAptitude && stim.chart) ? BCMAptitude.renderQuizChart(stim.chart) : "";
+    return tbl + ch;
   }
   if(stim.kind === "chart" && window.BCMAptitude){
-    return BCMAptitude.renderQuizChart(stim.chart);
+    const note = stim.tableNote ? `<p style="font-size:12px;color:var(--ink-faint);margin:-10px 0 16px;">${esc(stim.tableNote)}</p>` : "";
+    return BCMAptitude.renderQuizChart(stim.chart) + note;
   }
   if(stim.kind === "table"){
-    let h = `<div class="qr-table-wrap"><table class="qr-table"><thead><tr>${stim.headers.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>`;
-    h += stim.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("");
-    return h + `</tbody></table></div>`;
+    return renderStimTableHTML(stim);
   }
   return "";
 }
@@ -1332,7 +1517,7 @@ function renderQuizRoot(){
   const mockBanner = `<div class="mock-banner">
     <div>
       <h4>🎯 Mock Exam — Thi thử tổng hợp</h4>
-      <p>15 câu (5 Numerical + 5 Verbal + 5 Logical) · 15 phút đếm ngược liên tục · Có máy tính · Chấm điểm từng mảng.</p>
+      <p>15 câu (5 Numerical + 5 Verbal + 5 Logical lấy ngẫu nhiên từ 24 đề) · 15 phút đếm ngược liên tục · Có máy tính · Chấm điểm từng mảng.</p>
       ${mockBest!=null ? `<div style="font-size:12px;font-weight:800;color:var(--good);margin-top:4px;">Điểm Mock Exam cao nhất: ${mockBest}%</div>` : ""}
     </div>
     <button class="btn" id="start-mock-exam">Thi thử Mock Exam →</button>
@@ -1346,15 +1531,23 @@ function renderQuizRoot(){
     </div>
   </div>`;
 
-  const typeTabs = Object.keys(QUIZ_TYPE_LABEL).map(t=>
-    `<button class="pill-btn ${t===quizType?'on':''}" data-qtype="${t}">${esc(QUIZ_TYPE_LABEL[t])}</button>`).join("");
+  const typeTabs = Object.keys(QUIZ_TYPE_LABEL).map(t=>{
+    const cnt = (QUIZZES[t]||[]).length;
+    return `<button class="pill-btn ${t===quizType?'on':''}" data-qtype="${t}">${esc(QUIZ_TYPE_LABEL[t])} (${cnt})</button>`;
+  }).join("");
 
-  const sets = QUIZZES[quizType].map(set=>{
+  const sets = (QUIZZES[quizType]||[]).map(set=>{
     const best = scores[set.id];
-    const kindTag = set.chart ? " · Biểu đồ SVG" : (set.tableRows ? " · Bảng số liệu" : "");
+    let kindTag = "";
+    if(set.tableRows && set.chart) kindTag = " · Bảng + Biểu đồ SVG";
+    else if(set.chart) kindTag = " · Biểu đồ SVG";
+    else if(set.tableRows) kindTag = " · Bảng số liệu";
+    else if(set.kindLabel) kindTag = " · " + set.kindLabel;
+    else if(set.passage) kindTag = " · True/False/Cannot Say";
+    const diffBadge = set.difficulty ? `<span class="qset-diff ${set.difficulty==='Khó'?'hard':''}">${esc(set.difficulty)}</span>` : "";
     return `<div class="qset-card">
-      <h4>${esc(set.title)}</h4>
-      <div class="meta">${set.questions.length} câu · ${esc(set.time)}${kindTag}</div>
+      <div class="qset-head"><h4>${esc(set.title)}</h4>${diffBadge}</div>
+      <div class="meta">${set.questions.length} câu · ${esc(set.time)}${esc(kindTag)}</div>
       ${best!=null ? `<div class="best">Điểm cao nhất: ${best}%</div>` : `<div class="meta">Chưa làm lần nào</div>`}
       <button class="btn" data-startquiz="${set.id}" style="align-self:flex-start;">Bắt đầu →</button>
     </div>`;
@@ -1454,15 +1647,38 @@ function renderQuizRunner(){
       mainHTML += renderStimulusHTML(item.stimulus);
     }
     mainHTML += `<div class="qr-q" data-qidx="${i}">`;
-    if(item.seq){
+    if(item.tag){
+      const isDs = item.tag.toLowerCase().indexOf("sufficiency") !== -1;
+      mainHTML += `<span class="qr-qtag${isDs?' ds':''}">${esc(item.tag)}</span>`;
+    }
+    if(item.matrix && window.BCMAptitude){
+      mainHTML += `<div class="qn">Câu ${i+1}. ${esc(item.q || "Chọn hình thích hợp điền vào ô ? của ma trận 3×3:")}</div>`;
+      mainHTML += BCMAptitude.renderLogicMatrixSVG(item.matrix);
+    } else if(item.grid){
+      mainHTML += `<div class="qn">Câu ${i+1}. ${esc(item.q || "Tìm số thích hợp thay cho dấu ? trong bảng:")}</div>`;
+      mainHTML += `<table class="qr-numgrid"><tbody>` +
+        item.grid.map(row => `<tr>` + row.map(c => `<td class="${String(c)==='?'?'qmark':''}">${esc(c)}</td>`).join("") + `</tr>`).join("") +
+        `</tbody></table>`;
+    } else if(item.seq){
       mainHTML += `<div class="qr-seq-wrap"><div class="qr-seq">${esc(item.seq)}</div><span class="qr-seq-status"></span></div>`;
-      mainHTML += `<div class="qn" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px;">Câu ${i+1}. Tìm số/chữ cái tiếp theo điền vào dấu ?</div>`;
+      mainHTML += `<div class="qn" style="font-size:12.5px;color:var(--ink-faint);margin-bottom:8px;">Câu ${i+1}. ${esc(item.q || "Tìm số/chữ cái tiếp theo điền vào dấu ?")}</div>`;
     } else {
       mainHTML += `<div class="qn">Câu ${i+1}. ${esc(item.q)}</div>`;
     }
-    mainHTML += `<div class="qr-opts">`;
+    if(Array.isArray(item.dsStatements) && item.dsStatements.length){
+      mainHTML += `<div class="qr-ds-box">` +
+        item.dsStatements.map((st, si) => `<div><b>Dữ kiện (${si+1}):</b> ${esc(st)}</div>`).join("") +
+        `</div>`;
+    }
+    const hasTileOpts = item.options.some(o => o && o.tile);
+    mainHTML += `<div class="qr-opts${hasTileOpts ? ' matrix-opts' : ''}">`;
+    const letters = ["A","B","C","D","E"];
     item.options.forEach((opt, oi)=>{
-      mainHTML += `<label class="qr-opt" data-oi="${oi}"><input type="radio" name="q${i}" value="${oi}"><span>${esc(opt.text)}</span></label>`;
+      if(opt && opt.tile && window.BCMAptitude){
+        mainHTML += `<label class="qr-opt matrix-opt" data-oi="${oi}"><input type="radio" name="q${i}" value="${oi}"><span class="qr-opt-letter">${letters[oi]||oi+1}</span>${BCMAptitude.renderMatrixTileSVG(opt.tile)}</label>`;
+      } else {
+        mainHTML += `<label class="qr-opt" data-oi="${oi}"><input type="radio" name="q${i}" value="${oi}"><span>${esc(opt.text)}</span></label>`;
+      }
     });
     mainHTML += `</div><div class="qr-explain"></div></div>`;
   });
@@ -1577,7 +1793,10 @@ function renderQuizRunner(){
         const st = d.querySelector(".qr-seq-status");
         if(st) st.innerHTML = badge;
       } else if(qn){
-        qn.innerHTML = `Câu ${i+1}. ${esc(item.q)} ${badge}`;
+        const fallbackPrompt = item.matrix
+          ? "Chọn hình thích hợp điền vào ô ? của ma trận 3×3:"
+          : (item.grid ? "Tìm số thích hợp thay cho dấu ? trong bảng:" : "");
+        qn.innerHTML = `Câu ${i+1}. ${esc(item.q || fallbackPrompt)} ${badge}`;
       }
       d.querySelector(".qr-explain").innerHTML = `<b>Giải thích:</b> ${esc(item.explain)}`;
     });
@@ -1689,6 +1908,7 @@ function isTouchIPadOrMobile(){
   const ua = navigator.userAgent || "";
   if(/iPad|iPhone|iPod/i.test(ua)) return true;
   if(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+  if(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(any-pointer: fine)").matches) return true;
   return false;
 }
 function closeLibViewer(){
@@ -1704,6 +1924,7 @@ function closeLibViewer(){
 function openLibViewer(assetId){
   const a = A(assetId);
   if(!a || isTouchIPadOrMobile()) return;
+  if(window.BCMSync && BCMSync.recordAssetRead) BCMSync.recordAssetRead(a.id);
   libViewingId = a.id;
   const ws = document.getElementById("lib-workspace");
   const vc = document.getElementById("lib-viewer-col");
@@ -1733,18 +1954,27 @@ function openLibViewer(assetId){
 
   document.getElementById("lib-viewer-close").addEventListener("click", closeLibViewer);
   document.querySelectorAll("#lib-list .file").forEach(el=> el.classList.toggle("viewing", el.getAttribute("data-asset-id") === a.id));
+  renderLibReadBadge(a.id);
+}
+function renderLibReadBadge(assetId){
+  const el = document.querySelector('#lib-list .file[data-asset-id="'+assetId+'"] .meta .d');
+  if(!el || el.querySelector(".file-read-tag")) return;
+  el.insertAdjacentHTML("beforeend", '<span class="file-read-tag">✓ Đã đọc</span>');
 }
 function libRowHTML(a){
   if(!a) return "";
+  const readMap = (window.BCMSync && BCMSync.getAssetsRead) ? BCMSync.getAssetsRead() : {};
+  const isRead = Boolean(readMap[a.id]);
   if(isTouchIPadOrMobile()){
     return fileCardHTML(a);
   }
   const activeCls = libViewingId === a.id ? " viewing" : "";
-  return `<div class="file${activeCls}" data-asset-id="${esc(a.id)}">
+  const readBadge = isRead ? '<span class="file-read-tag">✓ Đã đọc</span>' : '';
+  return `<div class="file${activeCls}" data-asset-id="${esc(a.id)}" data-asset-track="${esc(a.id)}">
     <div class="ico">${fileIcon(a.ext)}</div>
     <div class="meta">
       <div class="t">${esc(a.title)}</div>
-      <div class="d">${esc(CATS[a.cat]||a.cat)} · ${a.mb.toFixed(2)} MB · .${a.ext}</div>
+      <div class="d">${esc(CATS[a.cat]||a.cat)} · ${a.mb.toFixed(2)} MB · .${a.ext}${readBadge}</div>
     </div>
     <div class="file-actions">
       <button type="button" class="go" data-lib-open="${esc(a.id)}">Xem ngay</button>
@@ -1772,12 +2002,79 @@ function renderLibList(){
    ROUTER + PROGRESS + THEME
    ============================================================ */
 const ROUTE_ALIASES = { whatis:"whatiscase", framework:"toolkit", industries:"casetypes" };
-const SECTION_LABEL = {overview:"Trang chủ", whatiscase:"1. Business Case là gì", toolkit:"2. Khung tư duy giải case", marketing:"3. Case Marketing chuyên sâu", casetypes:"4. Các dạng case & ngành", practice:"5. Phòng luyện case thật", aptitude:"6. Luyện Aptitude Test", caseinterview:"7. Case Interview Thực Chiến", library:"Tủ tài liệu"};
+const SECTION_LABEL = {
+  overview:"Trang chủ",
+  whatiscase:"1. Business Case là gì",
+  toolkit:"2. Khung tư duy giải case",
+  marketing:"3. Marketing chuyên sâu",
+  casetypes:"4. Các dạng case & ngành",
+  practice:"5. Đề case thật (PDF + đáp án)",
+  aptitude:"6. Thi thử Aptitude Test",
+  caseinterview:"7. Case Interview tương tác",
+  library:"Tủ tài liệu gốc"
+};
+const MOBILE_GROUP_META = {
+  learn: {
+    head: "📘 Chặng 1 — Học lý thuyết (1–4)",
+    items: [
+      { id:"whatiscase", n:"1", t:"Business Case là gì", sub:"Khái niệm & vòng tuyển MT" },
+      { id:"toolkit",    n:"2", t:"Khung tư duy giải case", sub:"Quy trình 6 bước & framework" },
+      { id:"marketing",  n:"3", t:"Marketing chuyên sâu", sub:"STP, 4P, Brand Funnel & P&L" },
+      { id:"casetypes",  n:"4", t:"Các dạng case & ngành", sub:"7 dạng case · 6 playbook" }
+    ]
+  },
+  practice: {
+    head: "🎯 Chặng 2 — Luyện tập & mô phỏng (5–7)",
+    items: [
+      { id:"practice",      n:"5", t:"Đề case thật (PDF + đáp án)", sub:"Harvard, HSBC, UVTN · tự giải" },
+      { id:"aptitude",      n:"6", t:"Thi thử Aptitude Test", sub:"24 đề chấm điểm + Mock Exam" },
+      { id:"caseinterview", n:"7", t:"Case Interview tương tác", sub:"24 case mô phỏng 6 bước" }
+    ]
+  }
+};
+let activeTargetId = "overview";
+let activeMobileSheetGroup = null;
+
+function closeMobileSheet(){
+  activeMobileSheetGroup = null;
+  const sh = document.getElementById("mobile-group-sheet");
+  if(sh) sh.classList.remove("open");
+}
+function openMobileSheet(groupKey){
+  const sh = document.getElementById("mobile-group-sheet");
+  const meta = MOBILE_GROUP_META[groupKey];
+  if(!sh || !meta) return;
+  if(activeMobileSheetGroup === groupKey && sh.classList.contains("open")){
+    closeMobileSheet();
+    return;
+  }
+  activeMobileSheetGroup = groupKey;
+  const done = getDone();
+  sh.innerHTML = `<div class="mgs-head"><span>${esc(meta.head)}</span><button type="button" id="mgs-close-btn" style="background:none;border:none;font-weight:800;font-size:14px;color:var(--ink-soft);">✕</button></div>
+    <div class="mgs-list">${meta.items.map(it=>`<a href="#${it.id}" class="mgs-item ${activeTargetId===it.id?'active':''} ${done[it.id]?'done':''}" data-mgs-link="${it.id}">
+      <span class="mgs-num">${it.n}</span>
+      <div><div class="mgs-title">${esc(it.t)}</div><div class="mgs-sub">${esc(it.sub)}</div></div>
+    </a>`).join("")}</div>`;
+  sh.classList.add("open");
+  const cb = document.getElementById("mgs-close-btn");
+  if(cb) cb.addEventListener("click", closeMobileSheet);
+  sh.querySelectorAll("[data-mgs-link]").forEach(a=> a.addEventListener("click", closeMobileSheet));
+}
+function updateMobileTabActive(target){
+  let group = "overview";
+  if(["whatiscase","toolkit","marketing","casetypes"].includes(target)) group = "learn";
+  else if(["practice","aptitude","caseinterview"].includes(target)) group = "practice";
+  else if(target === "library") group = "library";
+  document.querySelectorAll("#mobile-tabbar .mtab-btn").forEach(b=>{
+    b.classList.toggle("active", b.getAttribute("data-mtab") === group);
+  });
+}
 function closeSidebar(){
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("sidebar-backdrop").classList.remove("open");
 }
 function openSidebar(){
+  closeMobileSheet();
   document.getElementById("sidebar").classList.add("open");
   document.getElementById("sidebar-backdrop").classList.add("open");
 }
@@ -1797,6 +2094,7 @@ function go(hash, fromUser){
     const mapped = ROUTE_ALIASES[raw] || raw;
     target = document.getElementById("sec-"+mapped) ? mapped : "overview";
   }
+  activeTargetId = target;
 
   if(target !== "aptitude" && quizSession){
     stopQuizTimer();
@@ -1817,6 +2115,8 @@ function go(hash, fromUser){
   const sec = document.getElementById("sec-"+target);
   if(sec) sec.classList.add("active");
   document.querySelectorAll("#navlist a").forEach(a=> a.classList.toggle("active", a.getAttribute("data-id")===target));
+  updateMobileTabActive(target);
+  closeMobileSheet();
 
   if(deepCaseSlug && window.BCMCaseInterview && BCMCaseInterview.openCaseByHash){
     BCMCaseInterview.openCaseByHash(deepCaseSlug);
@@ -1865,6 +2165,8 @@ function refreshProgress(){
   const pct = Math.round(n/MODULES.length*100);
   document.getElementById("progress-fill").style.width = pct+"%";
   document.getElementById("progress-pct").textContent = pct+"%";
+  const topPct = document.getElementById("topbar-pct");
+  if(topPct) topPct.textContent = pct+"%";
   MODULES.forEach(m=>{
     const navEl = document.querySelector('#navlist a[data-id="'+m+'"]');
     if(navEl) navEl.classList.toggle("done", !!done[m]);
@@ -1907,6 +2209,28 @@ function wireMobile(){
   document.getElementById("sidebar-close").addEventListener("click", closeSidebar);
   document.getElementById("sidebar-backdrop").addEventListener("click", closeSidebar);
   document.querySelectorAll("#navlist a").forEach(a=> a.addEventListener("click", closeSidebar));
+  const topSync = document.getElementById("topbar-sync");
+  if(topSync){
+    topSync.addEventListener("click", ()=>{
+      const st = window.BCMSync ? BCMSync.getState() : {user:null};
+      if(!st.user && window.BCMSync) BCMSync.signIn();
+      else openSidebar();
+    });
+  }
+  document.querySelectorAll("#mobile-tabbar .mtab-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const grp = btn.getAttribute("data-mtab");
+      if(grp === "overview"){ closeMobileSheet(); location.hash = "#overview"; }
+      else if(grp === "library"){ closeMobileSheet(); location.hash = "#library"; }
+      else { openMobileSheet(grp); }
+    });
+  });
+  document.addEventListener("click", e=>{
+    const sh = document.getElementById("mobile-group-sheet");
+    if(!sh || !sh.classList.contains("open")) return;
+    if(e.target.closest && (e.target.closest("#mobile-group-sheet") || e.target.closest("#mobile-tabbar"))) return;
+    closeMobileSheet();
+  });
 }
 
 /* ============================================================
@@ -1921,14 +2245,25 @@ function renderAuthUI(authState){
   const box = document.getElementById("auth-box");
   if(!box) return;
   const st = authState || (window.BCMSync ? BCMSync.getState() : {user:null,status:"guest",configured:false});
+  const topSync = document.getElementById("topbar-sync");
   if(!st.user){
     const hint = st.lastError ? esc(st.lastError) : (st.configured ? "Lưu trên máy này · Google Sync sẵn sàng" : "Lưu trên máy này");
     box.innerHTML = `<button class="auth-login-btn" id="auth-login-btn" type="button">☁️ Đăng nhập để đồng bộ</button>
       <div class="auth-hint">${hint}</div>`;
     document.getElementById("auth-login-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signIn(); });
+    if(topSync){
+      topSync.classList.remove("signed");
+      topSync.textContent = "☁️ Đồng bộ";
+      topSync.title = "Đăng nhập để đồng bộ";
+    }
     return;
   }
   const u = st.user;
+  if(topSync){
+    topSync.classList.add("signed");
+    topSync.textContent = "✓ " + getInitials(u.displayName);
+    topSync.title = u.displayName + " (bấm mở menu)";
+  }
   const statusMap = {
     syncing: {text:"Đang đồng bộ...", cls:""},
     synced:  {text:"✓ Đã đồng bộ Google", cls:"ok"},
@@ -2038,6 +2373,17 @@ function init(){
   if(window.BCMCaseInterview) BCMCaseInterview.mount("case-root");
   renderLibPills(); renderLibList();
   document.getElementById("lib-search").addEventListener("input", renderLibList);
+  document.addEventListener("click", e=>{
+    const link = e.target && e.target.closest ? e.target.closest(".file[data-asset-track] a.go, .file[data-asset-track] a.go-ext") : null;
+    if(link && window.BCMSync && BCMSync.recordAssetRead){
+      const card = link.closest(".file[data-asset-track]");
+      const aid = card && card.getAttribute("data-asset-track");
+      if(aid){
+        BCMSync.recordAssetRead(aid);
+        renderLibReadBadge(aid);
+      }
+    }
+  });
   wireCheckboxes(); refreshProgress(); renderAuthUI(); wireTheme(); wireMobile();
   go(location.hash);
   renderContinueBanner();

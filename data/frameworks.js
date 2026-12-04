@@ -82,8 +82,45 @@
    {n:"⑤",t:"Loyalty",d:"Khách có quay lại, giới thiệu cho người khác không?",ex:"Chỉ 20% khách cũ được xem là 'trung thành' — đây là tầng đáng đầu tư nhất vì chi phí giữ khách rẻ hơn tìm khách mới."},
   ];
 
+  const MODULE_META = [
+    {id:"overview",slug:"overview",entityType:"module",group:"hub",title:"Trang chủ",tags:["roadmap","overview"],difficulty:"Cơ bản",source:{label:"BCM Core Curriculum"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["cm1"],relatedQuizzes:[],relatedCases:[]},
+    {id:"whatiscase",slug:"whatiscase",entityType:"module",group:"learn",title:"Business Case là gì",tags:["mt-funnel","fundamentals"],difficulty:"Cơ bản",source:{label:"Case Mastery 1 & Assessment Center"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["cm1","cm6","cm7"],relatedQuizzes:[],relatedCases:["gen-01"]},
+    {id:"toolkit",slug:"toolkit",entityType:"module",group:"learn",title:"Khung tư duy giải case",tags:["mece","3c","profit-tree","market-sizing","porter5"],difficulty:"Trung bình",source:{label:"Case Mastery 1–3 & Consulting Books"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["cm1","cm3","cmref","book-cip","book-mci","tpl-toolkit"],relatedQuizzes:["num1","log3"],relatedCases:["gen-01","gen-04","fin-01"]},
+    {id:"marketing",slug:"marketing",entityType:"module",group:"learn",title:"Marketing chuyên sâu",tags:["stp","4p","brand-funnel","brand-pnl","ansoff"],difficulty:"Trung bình",source:{label:"Marketing Foundation 0–5 & Case Mastery 4–5"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["mkt0","mkt1","mkt3","mkt4","mkt5","cm4","cm5"],relatedQuizzes:["num7","verb2"],relatedCases:["gen-02","gen-03","fin-11"]},
+    {id:"casetypes",slug:"casetypes",entityType:"module",group:"learn",title:"Các dạng case & ngành",tags:["profitability","launching","ma","finance","industry-playbook"],difficulty:"Trung bình",source:{label:"Case Mastery 2–8 & Playbook 6 ngành"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["cm2","cm3","cm4","cm5","cm6","cm7","cm8","ind-fmcg","ind-bank","ind-ecom","ind-ewallet","ind-fnb","ind-cos"],relatedQuizzes:["num1","num2","num6"],relatedCases:["gen-05","gen-06","fin-03"]},
+    {id:"practice",slug:"practice",entityType:"module",group:"practice",title:"Đề case thật (PDF + đáp án)",tags:["harvard","hsbc","uvtn","cbs","real-case"],difficulty:"Khó",source:{label:"Harvard, HSBC DEAR TOP16, UVTN 2025, CBS"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["hv25-case","hv25-win","hsbc-ind","uvtn-de","uvtn-t1","cbs-case"],relatedQuizzes:["num2","num5"],relatedCases:["gen-07","gen-12","fin-06"]},
+    {id:"aptitude",slug:"aptitude",entityType:"module",group:"practice",title:"Thi thử Aptitude Test",tags:["numerical","verbal","logical","matrix-svg","data-sufficiency"],difficulty:"Khó",source:{label:"UVTN 2025, SHL, Korn Ferry, BCG/CCAT"},createdAt:"2026-12-04",author:"bcm-core",relatedAssets:["apt-real","apt-guide","iq-numeracy","iq-verbal","iq-num1-q","big4-ey"],relatedQuizzes:["num1","num3","verb1","log3","log6"],relatedCases:[]},
+    {id:"caseinterview",slug:"caseinterview",entityType:"module",group:"practice",title:"Case Interview tương tác",tags:["case-interview","6-step","general","finance"],difficulty:"Khó",source:{label:"McKinsey, Bain, BCG, CFI & BCM Original"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["book-cip","book-ci","cm3","cm8","func-case"],relatedQuizzes:["num3","num6"],relatedCases:["gen-01","gen-02","fin-01","fin-02"]},
+    {id:"library",slug:"library",entityType:"module",group:"resource",title:"Tủ tài liệu gốc",tags:["library","pdf","pptx"],difficulty:"Cơ bản",source:{label:"Toàn bộ 48 tài liệu docs/"},createdAt:"2026-12-03",author:"bcm-core",relatedAssets:["cm1","apt-real","hv25-case"],relatedQuizzes:[],relatedCases:[]}
+  ];
+
+  const FW_IDS = ["fw-mece","fw-3c","fw-profit-tree","fw-market-sizing","fw-porter-5","fw-swot"];
+  FRAMEWORKS.forEach(function (f, idx) {
+    f.id = f.id || FW_IDS[idx] || ("fw-" + (idx + 1));
+    f.entityType = "framework";
+    f.tags = f.tags || [f.t.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "framework"];
+    f.difficulty = f.difficulty || "Trung bình";
+    f.createdAt = f.createdAt || "2026-12-03";
+    f.author = f.author || "bcm-core";
+    f.relatedModules = ["toolkit"];
+    f.relatedAssets = f.relatedAssets || (f.doc ? [f.doc] : ["cm1"]);
+  });
+
+  CASETYPES.forEach(function (c, idx) {
+    c.id = c.id || ("ct-" + (c.doc || (idx + 1)));
+    c.entityType = "casetype";
+    c.tags = c.tags || [c.pill.toLowerCase().replace(/[^a-z0-9]+/g, "-"), "casetype"];
+    c.difficulty = c.difficulty || "Trung bình";
+    c.source = c.source || { label: "Case Mastery Series (docs)", url: "docs/case-mastery-1-overview.pdf" };
+    c.createdAt = c.createdAt || "2026-12-03";
+    c.author = c.author || "bcm-core";
+    c.relatedAssets = c.doc ? [c.doc] : [];
+    c.relatedModules = ["casetypes", "toolkit"];
+  });
+
   global.BCM_CONTENT = {
     MODULES: MODULES,
+    MODULE_META: MODULE_META,
     ROADMAP: ROADMAP,
     MT_FUNNEL: MT_FUNNEL,
     MT_SKILLS: MT_SKILLS,

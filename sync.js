@@ -8,11 +8,14 @@
 (function (global) {
   "use strict";
 
+  const SCHEMA_VERSION = 2;
+
   const KEYS = {
     done: "bcm_done",
     quizScores: "bcm_quiz_scores",
     quizHistory: "bcm_quiz_history",
     caseProgress: "bcm_case_progress",
+    assetsRead: "bcm_assets_read",
     lastSection: "bcm_last_section",
     updatedAt: "bcm_updated_at",
     ownerUid: "bcm_owner_uid",
@@ -271,13 +274,33 @@
     return out;
   }
 
+  function normalizeAssetsRead(raw) {
+    const out = {};
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (aid) {
+        const v = raw[aid];
+        if (!v || typeof v !== "object") return;
+        const firstAt = Number(v.firstReadAt) || Number(v.lastReadAt) || 0;
+        const lastAt = Number(v.lastReadAt) || firstAt;
+        out[String(aid)] = {
+          count: Math.max(1, Number(v.count) || 1),
+          firstReadAt: firstAt,
+          lastReadAt: Math.max(firstAt, lastAt)
+        };
+      });
+    }
+    return out;
+  }
+
   function normalizeData(raw) {
     const src = raw && typeof raw === "object" ? raw : {};
     return {
+      schemaVersion: SCHEMA_VERSION,
       done: normalizeDone(src.done),
       quizScores: normalizeScores(src.quizScores),
       quizHistory: normalizeHistory(src.quizHistory),
       caseProgress: normalizeCaseProgress(src.caseProgress),
+      assetsRead: normalizeAssetsRead(src.assetsRead),
       lastSection: sanitizeSection(src.lastSection),
       updatedAt: Number(src.updatedAt) || 0
     };
@@ -289,6 +312,7 @@
       quizScores: lsGetJSON(KEYS.quizScores, {}),
       quizHistory: lsGetJSON(KEYS.quizHistory, []),
       caseProgress: lsGetJSON(KEYS.caseProgress, {}),
+      assetsRead: lsGetJSON(KEYS.assetsRead, {}),
       lastSection: lsGet(KEYS.lastSection),
       updatedAt: Number(lsGet(KEYS.updatedAt) || 0)
     });
@@ -300,6 +324,7 @@
     lsSetJSON(KEYS.quizScores, clean.quizScores);
     lsSetJSON(KEYS.quizHistory, clean.quizHistory);
     lsSetJSON(KEYS.caseProgress, clean.caseProgress);
+    lsSetJSON(KEYS.assetsRead, clean.assetsRead);
     if (clean.lastSection) {
       lsSet(KEYS.lastSection, clean.lastSection);
     } else {
@@ -314,6 +339,7 @@
     lsRemove(KEYS.quizScores);
     lsRemove(KEYS.quizHistory);
     lsRemove(KEYS.caseProgress);
+    lsRemove(KEYS.assetsRead);
     lsRemove(KEYS.lastSection);
     lsRemove(KEYS.updatedAt);
     lsRemove(KEYS.ownerUid);
@@ -327,6 +353,7 @@
       Object.keys(d.quizScores).length > 0 ||
       d.quizHistory.length > 0 ||
       Object.keys(d.caseProgress).length > 0 ||
+      Object.keys(d.assetsRead).length > 0 ||
       Boolean(d.lastSection)
     );
   }
@@ -370,6 +397,21 @@
       }
     });
 
+    const assetsRead = Object.assign({}, remote.assetsRead);
+    Object.keys(local.assetsRead).forEach(function (aid) {
+      const la = local.assetsRead[aid];
+      const ra = assetsRead[aid];
+      if (!ra) {
+        assetsRead[aid] = Object.assign({}, la);
+      } else {
+        assetsRead[aid] = {
+          count: Math.max(la.count, ra.count),
+          firstReadAt: Math.min(la.firstReadAt || la.lastReadAt, ra.firstReadAt || ra.lastReadAt),
+          lastReadAt: Math.max(la.lastReadAt, ra.lastReadAt)
+        };
+      }
+    });
+
     let lastSection = null;
     if (remote.lastSection && remote.updatedAt >= local.updatedAt) {
       lastSection = remote.lastSection;
@@ -380,10 +422,12 @@
     }
 
     return {
+      schemaVersion: SCHEMA_VERSION,
       done: done,
       quizScores: quizScores,
       quizHistory: quizHistory,
       caseProgress: caseProgress,
+      assetsRead: assetsRead,
       lastSection: lastSection,
       updatedAt: Math.max(Date.now(), local.updatedAt, remote.updatedAt)
     };
@@ -1063,6 +1107,26 @@
     return map[key];
   }
 
+  function getAssetsRead() {
+    return normalizeAssetsRead(lsGetJSON(KEYS.assetsRead, {}));
+  }
+  function recordAssetRead(assetId) {
+    if (!assetId) return null;
+    const key = String(assetId);
+    const map = getAssetsRead();
+    const prev = map[key];
+    const now = Date.now();
+    map[key] = {
+      count: prev ? (prev.count + 1) : 1,
+      firstReadAt: prev ? (prev.firstReadAt || now) : now,
+      lastReadAt: now
+    };
+    lsSetJSON(KEYS.assetsRead, map);
+    lsSet(KEYS.updatedAt, String(now));
+    schedulePush();
+    return map[key];
+  }
+
   function getLastSection() {
     return sanitizeSection(lsGet(KEYS.lastSection));
   }
@@ -1076,6 +1140,7 @@
   }
 
   global.BCMSync = {
+    SCHEMA_VERSION: SCHEMA_VERSION,
     init: init,
     signIn: signIn,
     signInGoogle: signInGoogle,
@@ -1093,6 +1158,9 @@
     addQuizAttempt: addQuizAttempt,
     getCaseProgress: getCaseProgress,
     recordCaseResult: recordCaseResult,
+    getAssetsRead: getAssetsRead,
+    recordAssetRead: recordAssetRead,
+    exportProgressSnapshot: readLocalData,
     getLastSection: getLastSection,
     setLastSection: setLastSection,
     mergeProgressData: mergeProgressData,

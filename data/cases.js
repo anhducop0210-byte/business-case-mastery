@@ -6265,3 +6265,70 @@ window.CASE_INTERVIEWS.push(
     }
   }
 );
+
+/* ============================================================
+   SCHEMA NORMALIZATION & CROSS-REFERENCES (Phase E4)
+   ============================================================ */
+(function (global) {
+  "use strict";
+  const TAG_ASSET_MAP = {
+    "fmcg": ["ind-fmcg", "cm4"],
+    "fnb": ["ind-fnb", "cm3"],
+    "retail": ["ind-cos", "cm3"],
+    "fashion": ["ind-cos", "cm3"],
+    "ecommerce": ["ind-ecom", "mkt5"],
+    "delivery": ["ind-ecom", "cm3"],
+    "banking": ["ind-bank", "cm8"],
+    "telecom": ["cm2", "cm3"],
+    "healthcare": ["cm2", "cm4"],
+    "manufacturing": ["cm3", "book-ci"],
+    "logistics": ["cm3", "ind-ecom"],
+    "ev": ["cm4", "cm8"],
+    "aviation": ["cm3", "cm8"],
+    "profitability": ["cm3", "book-cip"],
+    "product-launch": ["cm4", "mkt3"],
+    "pricing": ["cm3", "cm4"],
+    "branding": ["cm5", "mkt1"],
+    "ma": ["cm2", "cm8"],
+    "valuation": ["cm8", "func-case"],
+    "capex": ["cm8", "func-case"],
+    "working-capital": ["cm8", "func-case"],
+    "debt": ["cm8", "func-case"],
+    "ipo": ["cm8", "func-case"],
+    "brand-pnl": ["cm5", "cm8"]
+  };
+
+  (global.CASE_INTERVIEWS || []).forEach(function (c) {
+    c.entityType = "case";
+    c.createdAt = c.createdAt || "2026-12-03";
+    c.author = c.author || "bcm-core";
+
+    if (!Array.isArray(c.relatedModules) || !c.relatedModules.length) {
+      const mods = ["toolkit", "casetypes"];
+      const tags = Array.isArray(c.tags) ? c.tags : [];
+      if (tags.some(function (t) { return ["fmcg","branding","product-launch","pricing","brand-pnl","retail","fashion","fnb","ecommerce"].indexOf(t) !== -1; })) {
+        mods.push("marketing");
+      }
+      if (c.track === "functional") mods.push("practice");
+      c.relatedModules = mods;
+    }
+
+    if (!Array.isArray(c.relatedAssets) || !c.relatedAssets.length) {
+      const picked = [];
+      function addAsset(id) {
+        if (id && picked.indexOf(id) === -1) picked.push(id);
+      }
+      if (c.track === "functional") {
+        addAsset("cm8");
+        addAsset("func-case");
+      } else {
+        addAsset("cm1");
+      }
+      (Array.isArray(c.tags) ? c.tags : []).forEach(function (tag) {
+        (TAG_ASSET_MAP[tag] || []).forEach(addAsset);
+      });
+      if (picked.length < 3) addAsset("book-mci");
+      c.relatedAssets = picked.slice(0, 4);
+    }
+  });
+})(window);

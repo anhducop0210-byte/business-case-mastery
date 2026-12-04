@@ -198,6 +198,240 @@
   }
 
   /* ============================================================
+     1B. PURE SVG 3x3 VISUAL MATRIX RENDERER (Phase E3 Logical)
+     ============================================================ */
+  let matUidCounter = 0;
+
+  function resolveMatColor(colName) {
+    if (colName === "gold") return "var(--gold)";
+    if (colName === "ink") return "var(--ink)";
+    return "var(--accent)";
+  }
+
+  function drawMatShape(cx, cy, r, spec, uid) {
+    const shape = spec.shape || "circle";
+    const rot = Number(spec.rot) || 0;
+    const fillMode = spec.fill || "solid";
+    const strokeCol = resolveMatColor(spec.color);
+    let fillAttr = strokeCol;
+
+    let defs = "";
+    if (fillMode === "outline") {
+      fillAttr = "none";
+    } else if (fillMode === "striped") {
+      const pid = "mpat-" + uid;
+      defs += '<pattern id="' + pid + '" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
+        '<line x1="0" y1="0" x2="0" y2="6" stroke="' + strokeCol + '" stroke-width="2.4"/>' +
+      "</pattern>";
+      fillAttr = "url(#" + pid + ")";
+    }
+
+    const common = 'stroke="' + strokeCol + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+
+    function shapeMarkup(customFill) {
+      const f = customFill !== undefined ? customFill : fillAttr;
+      if (shape === "circle") {
+        return '<circle cx="0" cy="0" r="' + r.toFixed(1) + '" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "square") {
+        const s = (r * 1.65).toFixed(1);
+        const h = (r * 0.825).toFixed(1);
+        return '<rect x="-' + h + '" y="-' + h + '" width="' + s + '" height="' + s + '" rx="2" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "diamond") {
+        const p = "0," + (-r * 1.08).toFixed(1) + " " + (r * 0.86).toFixed(1) + ",0 0," + (r * 1.08).toFixed(1) + " " + (-r * 0.86).toFixed(1) + ",0";
+        return '<polygon points="' + p + '" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "triangle") {
+        const yTop = (-r * 1.02).toFixed(1);
+        const yBot = (r * 0.82).toFixed(1);
+        const xW = (r * 0.96).toFixed(1);
+        return '<polygon points="0,' + yTop + " " + xW + "," + yBot + " -" + xW + "," + yBot + '" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "hex") {
+        const pts = [];
+        for (let k = 0; k < 6; k++) {
+          const ang = (Math.PI / 3) * k - Math.PI / 2;
+          pts.push((Math.cos(ang) * r).toFixed(1) + "," + (Math.sin(ang) * r).toFixed(1));
+        }
+        return '<polygon points="' + pts.join(" ") + '" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "pentagon") {
+        const pts = [];
+        for (let k = 0; k < 5; k++) {
+          const ang = ((2 * Math.PI) / 5) * k - Math.PI / 2;
+          pts.push((Math.cos(ang) * r).toFixed(1) + "," + (Math.sin(ang) * r).toFixed(1));
+        }
+        return '<polygon points="' + pts.join(" ") + '" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "arrow") {
+        // Pointing UP at rot=0 so 0/90/180/270 rotations are immediately obvious
+        const a = (r * 1.05).toFixed(1);
+        const w = (r * 0.92).toFixed(1);
+        const tw = (r * 0.38).toFixed(1);
+        const midY = (r * 0.08).toFixed(1);
+        const botY = (r * 0.95).toFixed(1);
+        const pts = "0,-" + a + " " + w + "," + midY + " " + tw + "," + midY + " " + tw + "," + botY + " -" + tw + "," + botY + " -" + tw + "," + midY + " -" + w + "," + midY;
+        return '<polygon points="' + pts + '" fill="' + f + '" ' + common + "/>";
+      }
+      if (shape === "cross") {
+        const o = r.toFixed(1);
+        const t = (r * 0.36).toFixed(1);
+        const pts = "-" + t + ",-" + o + " " + t + ",-" + o + " " + t + ",-" + t + " " + o + ",-" + t + " " + o + "," + t + " " + t + "," + t + " " + t + "," + o + " -" + t + "," + o + " -" + t + "," + t + " -" + o + "," + t + " -" + o + ",-" + t + " -" + t + ",-" + t;
+        return '<polygon points="' + pts + '" fill="' + f + '" ' + common + "/>";
+      }
+      return '<circle cx="0" cy="0" r="' + r.toFixed(1) + '" fill="' + f + '" ' + common + "/>";
+    }
+
+    let body = "";
+    if (fillMode === "half") {
+      const cid = "mclip-" + uid;
+      const box = (r * 1.3).toFixed(1);
+      defs += '<clipPath id="' + cid + '"><rect x="-' + box + '" y="-' + box + '" width="' + box + '" height="' + (r * 2.6).toFixed(1) + '"/></clipPath>';
+      body = shapeMarkup("none") + '<g clip-path="url(#' + cid + ')">' + shapeMarkup(strokeCol) + "</g>";
+    } else {
+      body = shapeMarkup();
+    }
+
+    // Inner marker (only meaningful when count === 1)
+    let innerSvg = "";
+    if (spec.inner && spec.inner !== "none") {
+      const iCol = fillMode === "solid" ? "var(--surface)" : strokeCol;
+      const ir = Math.max(3.6, r * 0.32);
+      if (spec.inner === "dot") {
+        innerSvg = '<circle cx="0" cy="0" r="' + ir.toFixed(1) + '" fill="' + iCol + '"/>';
+      } else if (spec.inner === "circle") {
+        innerSvg = '<circle cx="0" cy="0" r="' + (ir * 1.15).toFixed(1) + '" fill="none" stroke="' + iCol + '" stroke-width="2.1"/>';
+      } else if (spec.inner === "square") {
+        const is = (ir * 1.9).toFixed(1);
+        const ih = (ir * 0.95).toFixed(1);
+        innerSvg = '<rect x="-' + ih + '" y="-' + ih + '" width="' + is + '" height="' + is + '" fill="none" stroke="' + iCol + '" stroke-width="2"/>';
+      } else if (spec.inner === "plus") {
+        const p = (ir * 1.25).toFixed(1);
+        innerSvg = '<line x1="-' + p + '" y1="0" x2="' + p + '" y2="0" stroke="' + iCol + '" stroke-width="2.2"/><line x1="0" y1="-' + p + '" x2="0" y2="' + p + '" stroke="' + iCol + '" stroke-width="2.2"/>';
+      } else if (spec.inner === "line-h") {
+        const p = (r * 0.56).toFixed(1);
+        innerSvg = '<line x1="-' + p + '" y1="0" x2="' + p + '" y2="0" stroke="' + iCol + '" stroke-width="2.3"/>';
+      } else if (spec.inner === "line-v") {
+        const p = (r * 0.56).toFixed(1);
+        innerSvg = '<line x1="0" y1="-' + p + '" x2="0" y2="' + p + '" stroke="' + iCol + '" stroke-width="2.3"/>';
+      }
+    }
+
+    return {
+      defs: defs,
+      svg: '<g transform="translate(' + cx.toFixed(1) + "," + cy.toFixed(1) + ") rotate(" + rot + ')">' + body + innerSvg + "</g>"
+    };
+  }
+
+  function renderMatrixCellInner(spec, boxSize, ox, oy) {
+    if (!spec || typeof spec !== "object") return { defs: "", svg: "" };
+    const cx = ox + boxSize / 2;
+    const cy = oy + boxSize / 2;
+    const count = Math.min(4, Math.max(1, Number(spec.count) || 1));
+    let defs = "";
+    let svg = "";
+
+    let positions = [];
+    let r = boxSize * 0.24;
+    if (count === 1) {
+      positions = [[cx, cy]];
+      r = boxSize * 0.255;
+    } else if (count === 2) {
+      const dx = boxSize * 0.205;
+      positions = [[cx - dx, cy], [cx + dx, cy]];
+      r = boxSize * 0.145;
+    } else if (count === 3) {
+      const d = boxSize * 0.19;
+      positions = [[cx, cy - d * 0.92], [cx - d, cy + d * 0.85], [cx + d, cy + d * 0.85]];
+      r = boxSize * 0.128;
+    } else if (count === 4) {
+      const d = boxSize * 0.185;
+      positions = [[cx - d, cy - d], [cx + d, cy - d], [cx - d, cy + d], [cx + d, cy + d]];
+      r = boxSize * 0.122;
+    }
+
+    positions.forEach(function (pos) {
+      matUidCounter++;
+      const res = drawMatShape(pos[0], pos[1], r, spec, matUidCounter);
+      defs += res.defs;
+      svg += res.svg;
+    });
+
+    // Optional orbiting corner/edge indicator dot
+    const dotPos = spec.dotPos || "none";
+    if (dotPos !== "none") {
+      const pad = boxSize * 0.15;
+      const dotCoords = {
+        tl: [ox + pad, oy + pad],
+        t:  [cx, oy + pad * 0.85],
+        tr: [ox + boxSize - pad, oy + pad],
+        r:  [ox + boxSize - pad * 0.85, cy],
+        br: [ox + boxSize - pad, oy + boxSize - pad],
+        b:  [cx, oy + boxSize - pad * 0.85],
+        bl: [ox + pad, oy + boxSize - pad],
+        l:  [ox + pad * 0.85, cy]
+      };
+      const dc = dotCoords[dotPos];
+      if (dc) {
+        const dCol = spec.dotColor ? resolveMatColor(spec.dotColor) : "var(--gold)";
+        svg += '<circle cx="' + dc[0].toFixed(1) + '" cy="' + dc[1].toFixed(1) + '" r="' + (boxSize * 0.068).toFixed(1) + '" fill="' + dCol + '" stroke="var(--surface)" stroke-width="1.5"/>';
+      }
+    }
+
+    return { defs: defs, svg: svg };
+  }
+
+  function renderLogicMatrixSVG(matrix) {
+    if (!matrix || !Array.isArray(matrix.cells) || matrix.cells.length < 8) return "";
+    const cellW = 86;
+    const gap = 8;
+    const pad = 10;
+    const total = pad * 2 + cellW * 3 + gap * 2;
+    let allDefs = "";
+    let allBody = "";
+
+    for (let idx = 0; idx < 9; idx++) {
+      const row = Math.floor(idx / 3);
+      const col = idx % 3;
+      const x = pad + col * (cellW + gap);
+      const y = pad + row * (cellW + gap);
+      if (idx === 8) {
+        allBody += '<rect x="' + x + '" y="' + y + '" width="' + cellW + '" height="' + cellW + '" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>';
+        allBody += '<text x="' + (x + cellW / 2) + '" y="' + (y + cellW / 2 + 10) + '" text-anchor="middle" fill="var(--accent)" font-size="30" font-weight="800" font-family="var(--font-mono)">?</text>';
+      } else {
+        allBody += '<rect x="' + x + '" y="' + y + '" width="' + cellW + '" height="' + cellW + '" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>';
+        const cellRes = renderMatrixCellInner(matrix.cells[idx], cellW, x, y);
+        allDefs += cellRes.defs;
+        allBody += cellRes.svg;
+      }
+    }
+
+    return (
+      '<div class="qr-matrix-wrap">' +
+        '<svg class="qr-matrix-svg" viewBox="0 0 ' + total + " " + total + '" role="img" aria-label="Ma trận suy luận logic 3x3">' +
+          (allDefs ? "<defs>" + allDefs + "</defs>" : "") +
+          '<rect x="1" y="1" width="' + (total - 2) + '" height="' + (total - 2) + '" rx="14" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>' +
+          allBody +
+        "</svg>" +
+      "</div>"
+    );
+  }
+
+  function renderMatrixTileSVG(tile) {
+    if (!tile || typeof tile !== "object") return "";
+    const size = 76;
+    const cellRes = renderMatrixCellInner(tile, size, 0, 0);
+    return (
+      '<svg class="qr-tile-svg" viewBox="0 0 ' + size + " " + size + '" aria-hidden="true">' +
+        (cellRes.defs ? "<defs>" + cellRes.defs + "</defs>" : "") +
+        '<rect x="1" y="1" width="' + (size - 2) + '" height="' + (size - 2) + '" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>' +
+        cellRes.svg +
+      "</svg>"
+    );
+  }
+
+  /* ============================================================
      2. SAFE CALCULATOR WIDGET (zero eval)
      ============================================================ */
   function renderCalculatorHTML(opts) {
@@ -410,19 +644,55 @@
   }
 
   function makeStimulusObj(type, set) {
-    if (set.passage) return { kind: "passage", passage: set.passage, setId: set.id, setTitle: set.title };
-    if (set.chart) return { kind: "chart", chart: set.chart, setId: set.id, setTitle: set.title };
-    if (set.tableRows) return { kind: "table", headers: set.tableHeaders, rows: set.tableRows, setId: set.id, setTitle: set.title };
+    if (set.passage) {
+      return { kind: "passage", passage: set.passage, setId: set.id, setTitle: set.title };
+    }
+    if (set.tableRows && set.chart) {
+      return {
+        kind: "combo",
+        headers: set.tableHeaders,
+        rows: set.tableRows,
+        tableTitle: set.tableTitle || "",
+        tableNote: set.tableNote || "",
+        chart: set.chart,
+        setId: set.id,
+        setTitle: set.title
+      };
+    }
+    if (set.chart) {
+      return {
+        kind: "chart",
+        chart: set.chart,
+        tableNote: set.tableNote || "",
+        setId: set.id,
+        setTitle: set.title
+      };
+    }
+    if (set.tableRows) {
+      return {
+        kind: "table",
+        headers: set.tableHeaders,
+        rows: set.tableRows,
+        tableTitle: set.tableTitle || "",
+        tableNote: set.tableNote || "",
+        setId: set.id,
+        setTitle: set.title
+      };
+    }
     return null;
   }
 
   function buildSessionItem(rawQ, type, set, origIdx) {
+    const isVerbalDefault = !rawQ.opts;
     const rawOpts = rawQ.opts ? rawQ.opts : ["Đúng", "Sai", "Không đủ dữ kiện"];
-    const indexed = rawOpts.map(function (text, idx) {
-      return { text: text, origIdx: idx };
+    const indexed = rawOpts.map(function (opt, idx) {
+      if (opt && typeof opt === "object" && opt.tile) {
+        return { text: opt.text || "", tile: opt.tile, origIdx: idx };
+      }
+      return { text: String(opt), tile: null, origIdx: idx };
     });
-    const shuffledOpts = shuffleArray(indexed);
-    const correctPos = shuffledOpts.findIndex(function (o) {
+    const finalOpts = isVerbalDefault ? indexed : shuffleArray(indexed);
+    const correctPos = finalOpts.findIndex(function (o) {
       return o.origIdx === rawQ.correct;
     });
 
@@ -433,9 +703,13 @@
       sourceTitle: set.title,
       stimulusKey: makeStimulusKey(type, set),
       stimulus: makeStimulusObj(type, set),
+      tag: rawQ.tag || null,
       q: rawQ.q || null,
       seq: rawQ.seq || null,
-      options: shuffledOpts,
+      grid: rawQ.grid || null,
+      matrix: rawQ.matrix || null,
+      dsStatements: rawQ.dsStatements || null,
+      options: finalOpts,
       correctPos: correctPos,
       explain: rawQ.explain
     };
@@ -514,11 +788,16 @@
     const cloned = [];
     orderedGroups.forEach(function (k) {
       shuffleArray(byStim[k]).forEach(function (item) {
-        const shuffledOpts = shuffleArray(item.options);
+        const isVerbalDefault = !item.options.some(function (o) { return o.tile; }) &&
+          item.options.length === 3 &&
+          item.options[0].text === "Đúng" &&
+          item.options[1].text === "Sai" &&
+          item.options[2].text === "Không đủ dữ kiện";
+        const nextOpts = isVerbalDefault ? item.options.slice() : shuffleArray(item.options);
         const origCorrectVal = item.options[item.correctPos].origIdx;
-        const newCorrectPos = shuffledOpts.findIndex(function (o) { return o.origIdx === origCorrectVal; });
+        const newCorrectPos = nextOpts.findIndex(function (o) { return o.origIdx === origCorrectVal; });
         cloned.push(Object.assign({}, item, {
-          options: shuffledOpts,
+          options: nextOpts,
           correctPos: newCorrectPos
         }));
       });
@@ -667,6 +946,8 @@
     parseMinutes: parseMinutes,
     formatMMSS: formatMMSS,
     renderQuizChart: renderQuizChart,
+    renderLogicMatrixSVG: renderLogicMatrixSVG,
+    renderMatrixTileSVG: renderMatrixTileSVG,
     renderCalculatorHTML: renderCalculatorHTML,
     wireCalculator: wireCalculator,
     buildQuizSession: buildQuizSession,

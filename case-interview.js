@@ -72,7 +72,8 @@
       sourcePrefix: "Nguồn:",
       copyLink: "Sao chép link",
       copiedLink: "Đã chép ✓",
-      relatedTitle: "Case liên quan nên luyện tiếp"
+      relatedTitle: "Case liên quan nên luyện tiếp",
+      relatedResourcesTitle: "Tài liệu gốc & Module lý thuyết liên quan"
     },
     en: {
       trackGeneral: "General Case Interview",
@@ -124,7 +125,8 @@
       sourcePrefix: "Source:",
       copyLink: "Copy link",
       copiedLink: "Copied ✓",
-      relatedTitle: "Related Cases to Practice Next"
+      relatedTitle: "Related Cases to Practice Next",
+      relatedResourcesTitle: "Related Theory Modules & Reading Assets"
     }
   };
 
@@ -919,6 +921,31 @@
         "</div>";
       });
       html += "</div></div>";
+    }
+
+    // E4: Cross-Module & Document References via window.BCMData
+    if (global.BCMData && global.BCMData.getRelatedForCase) {
+      const rel = global.BCMData.getRelatedForCase(raw.id);
+      if ((rel.modules && rel.modules.length) || (rel.assets && rel.assets.length)) {
+        html += '<div class="ci-related">' +
+          '<div class="ci-step-eyebrow" style="margin-bottom:10px;">' + esc(t.relatedResourcesTitle) + "</div>" +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">';
+        (rel.modules || []).forEach(function (m) {
+          html += '<a class="pill-btn" href="#' + esc(m.slug || m.id) + '">📘 ' + esc(m.title) + " →</a>";
+        });
+        html += "</div>";
+        if (rel.assets && rel.assets.length) {
+          html += '<div style="display:flex;flex-direction:column;gap:8px;">';
+          rel.assets.forEach(function (a) {
+            html += '<div class="file" data-asset-track="' + esc(a.id) + '">' +
+              '<div class="meta"><div class="t">' + esc(a.title) + '</div><div class="d">' + esc(a.mb ? a.mb.toFixed(2) + " MB · ." + a.ext : a.ext) + "</div></div>" +
+              '<a class="go" href="' + esc(a.url) + '" target="_blank" rel="noopener">Mở file ↗</a>' +
+              "</div>";
+          });
+          html += "</div>";
+        }
+        html += "</div>";
+      }
     }
 
     html += "</div>";
