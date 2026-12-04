@@ -26,7 +26,7 @@
   }
   const shortDay = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
 
-  function render(users, traffic, cases) {
+  function render(users, traffic, cases, feedback) {
     const week = Date.now() - 7 * 86400000;
     const days = last14(traffic);
     const max = Math.max(1, ...days.map((d) => Number(d.unique_sessions)));
@@ -51,13 +51,19 @@
       '<h2>Học viên</h2><input id="find" type="search" placeholder="Tìm theo tên hoặc email" aria-label="Tìm học viên"><div id="users"></div>' +
       "<h2>Case được làm nhiều</h2>" + table(["Case", "Số lượt", "Điểm trung bình"],
         played.map((c) => [esc(c.code) + " · " + esc(c.title_vi), num(c.total_attempts), esc(c.avg_score)]), "Chưa có lượt giải case nào.") +
+      "<h2>Góp ý mới nhất</h2>" + table(["Người gửi", "Nội dung", "Ngày"],
+        feedback.map((f) => [
+          f.name ? esc(f.name) + '<div class="muted">' + esc(f.phone || f.email || "") + "</div>" : "Ẩn danh",
+          '<div style="white-space:pre-wrap;text-align:left;min-width:240px;max-width:480px">' + esc(f.message) + "</div>",
+          when(f.created_at)
+        ]), "Chưa có góp ý nào.") +
       '<p class="muted">Số liệu lấy lúc ' + new Date().toLocaleString("vi-VN") + ". Tải lại trang để cập nhật.</p>";
 
     function drawUsers(q) {
-      const list = users.filter((u) => (u.display_name + " " + u.email).toLowerCase().includes(q));
-      $("users").innerHTML = table(["Học viên", "Đăng ký", "Hoạt động", "Phần đã học", "Case", "Quiz", "Điểm quiz TB", "Tài liệu"],
+      const list = users.filter((u) => (u.display_name + " " + u.email + " " + (u.full_name || "") + " " + (u.phone || "")).toLowerCase().includes(q));
+      $("users").innerHTML = table(["Học viên", "SĐT", "Đăng ký", "Hoạt động", "Phần đã học", "Case", "Quiz", "Điểm quiz TB", "Tài liệu"],
         list.map((u) => [
-          esc(u.display_name) + '<div class="muted">' + esc(u.email) + "</div>",
+          esc(u.full_name || u.display_name) + '<div class="muted">' + esc(u.email) + "</div>", esc(u.phone || "—"),
           when(u.created_at), when(u.updated_at), num(u.modules_done) + "/7", num(u.case_attempts),
           num(u.quiz_attempts), Number(u.quiz_attempts) ? num(u.avg_quiz_pct) + "%" : "—", num(u.docs_read)
         ]), "Không có học viên nào khớp.");
@@ -89,9 +95,10 @@
       const data = await Promise.all([
         BCMBackend.selectRows("v_admin_user_overview?select=*&order=updated_at.desc"),
         BCMBackend.selectRows("v_admin_daily_traffic?select=*&order=day.desc&limit=30"),
-        BCMBackend.selectRows("v_admin_case_performance?select=*&order=total_attempts.desc")
+        BCMBackend.selectRows("v_admin_case_performance?select=*&order=total_attempts.desc"),
+        BCMBackend.selectRows("feedback?select=*&order=created_at.desc&limit=100")
       ]);
-      render(data[0], data[1], data[2]);
+      render(data[0], data[1], data[2], data[3]);
     } catch (e) {
       say("<p>Không tải được số liệu (" + esc(e.message) + "). Thử tải lại trang.</p>");
     }

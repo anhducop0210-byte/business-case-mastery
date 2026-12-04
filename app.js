@@ -1123,7 +1123,7 @@ function renderAuthUI(authState){
     BCMBackend.selectRows("profiles?select=role&id=eq."+encodeURIComponent(u.uid)).then(rows=>{
       const card = box.querySelector(".auth-card");
       if(card && rows && rows[0] && rows[0].role === "admin" && !card.querySelector(".admin-link")){
-        card.insertAdjacentHTML("beforeend", '<a class="admin-link" href="admin.html" style="font-size:12.5px;">Trang quản trị</a>');
+        card.insertAdjacentHTML("beforeend", '<a class="admin-link btn" href="admin.html" style="justify-content:center;">Dashboard admin</a>');
       }
     }).catch(()=>{});
   }
@@ -1260,8 +1260,9 @@ function init(){
   wireCheckboxes(); refreshProgress(); renderAuthUI(); wireTheme(); wireMobile();
   go(location.hash);
   renderContinueBanner();
-  if(window.BCMDocViewer && BCMDocViewer.prefetchEngine){
-    BCMDocViewer.prefetchEngine();
+  // Bộ đọc PDF chỉ được tải khi người dùng mở tài liệu
+  if("serviceWorker" in navigator && location.protocol === "https:"){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
   }
 }
 init();
