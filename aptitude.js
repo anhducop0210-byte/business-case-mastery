@@ -60,42 +60,55 @@
     if (!chart || !Array.isArray(chart.labels) || !Array.isArray(chart.series)) return "";
 
     const W = 680;
-    const H = 300;
-    const padL = 54;
+    const H = 310;
+    const padL = 56;
     const padR = 26;
     const padT = 26;
-    const padB = 40;
+    const padB = 46;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
+    let minVal = 0;
     let maxVal = 0;
     chart.series.forEach(function (s) {
       s.data.forEach(function (v) {
         if (v > maxVal) maxVal = v;
+        if (v < minVal) minVal = v;
       });
     });
-    const step = niceStep(maxVal * 1.12);
-    const yMax = Math.ceil((maxVal * 1.08) / step) * step;
+
+    const rawSpan = Math.max(1, maxVal - minVal);
+    const step = niceStep(rawSpan * 1.15);
+    let yMax = maxVal > 0 ? Math.ceil((maxVal * 1.12) / step) * step : 0;
+    const yMin = minVal < 0 ? Math.floor((minVal * 1.18) / step) * step : 0;
+    if (yMax <= yMin) yMax = yMin + step;
+
     const yTicks = [];
-    for (let v = 0; v <= yMax + 0.0001; v += step) {
-      yTicks.push(Math.round(v * 100) / 100);
+    const maxTicks = 20;
+    for (let i = 0; i <= maxTicks; i++) {
+      const tv = Math.round((yMin + i * step) * 100) / 100;
+      if (tv > yMax + step * 0.01) break;
+      yTicks.push(tv);
     }
 
     function yPos(val) {
-      return padT + plotH - (val / yMax) * plotH;
+      return padT + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
     }
 
+    const yZero = yPos(0);
     const palette = ["var(--accent)", "var(--gold)"];
     let svgInner = "";
 
     // Gridlines & Y labels
     yTicks.forEach(function (tv) {
       const y = yPos(tv).toFixed(1);
-      svgInner += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--line)" stroke-dasharray="' + (tv === 0 ? "" : "4 4") + '" stroke-width="1"/>';
-      svgInner += '<text x="' + (padL - 8) + '" y="' + (parseFloat(y) + 4) + '" text-anchor="end" fill="var(--ink-faint)" font-size="11" font-family="var(--font-mono)">' + esc(tv) + "</text>";
+      const isZero = Math.abs(tv) < 1e-6;
+      svgInner += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + (isZero ? "var(--ink-faint)" : "var(--line)") + '" stroke-dasharray="' + (isZero ? "" : "4 4") + '" stroke-width="' + (isZero ? "1.2" : "1") + '"/>';
+      svgInner += '<text x="' + (padL - 8) + '" y="' + (parseFloat(y) + 4) + '" text-anchor="end" fill="' + (isZero ? "var(--ink-soft)" : "var(--ink-faint)") + '" font-size="11" font-family="var(--font-mono)">' + esc(tv) + "</text>";
     });
 
     const n = chart.labels.length;
+    const xFontSize = n >= 5 ? "11" : "12";
 
     if (chart.type === "bar") {
       const groupW = plotW / n;
@@ -109,17 +122,19 @@
         chart.series.forEach(function (s, si) {
           const val = s.data[idx];
           const x = groupStart + si * (barW + innerGap);
-          const y = yPos(val);
-          const h = Math.max(2, padT + plotH - y);
-          const color = palette[si % palette.length];
+          const yVal = yPos(val);
+          const isNeg = val < 0;
+          const y = isNeg ? yZero : yVal;
+          const h = Math.max(2, Math.abs(yVal - yZero));
+          const color = (isNeg && barCount === 1) ? "var(--bad)" : palette[si % palette.length];
+          const labelY = isNeg ? (y + h + 13) : (y - 6);
           svgInner += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' + color + '" opacity="' + (si === 0 ? "0.95" : "0.88") + '"><title>' + esc(s.name + " " + lbl + ": " + val + (chart.unit ? " " + chart.unit : "")) + "</title></rect>";
-          svgInner += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-weight="700" font-family="var(--font-mono)">' + esc(val) + "</text>";
+          svgInner += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" fill="' + (isNeg ? "var(--bad)" : "var(--ink)") + '" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="11.5" font-weight="700" font-family="var(--font-mono)">' + esc(val) + "</text>";
         });
         const cx = padL + idx * groupW + groupW / 2;
-        svgInner += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 22) + '" text-anchor="middle" fill="var(--ink-soft)" font-size="12.5" font-weight="700">' + esc(lbl) + "</text>";
+        svgInner += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 26) + '" text-anchor="middle" fill="var(--ink-soft)" font-size="' + xFontSize + '" font-weight="700">' + esc(lbl) + "</text>";
       });
     } else if (chart.type === "line") {
-      const stepX = n > 1 ? plotW / (n - 1) : plotW;
       const padX = n > 1 ? 24 : plotW / 2;
       const innerSpan = plotW - padX * 2;
       function xPos(idx) {
@@ -138,7 +153,7 @@
       // Draw markers & collision-aware value labels
       chart.labels.forEach(function (lbl, idx) {
         const x = xPos(idx);
-        svgInner += '<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 22) + '" text-anchor="middle" fill="var(--ink-soft)" font-size="12.5" font-weight="700">' + esc(lbl) + "</text>";
+        svgInner += '<text x="' + x.toFixed(1) + '" y="' + (padT + plotH + 26) + '" text-anchor="middle" fill="var(--ink-soft)" font-size="' + xFontSize + '" font-weight="700">' + esc(lbl) + "</text>";
 
         const vals = chart.series.map(function (s) { return s.data[idx]; });
         chart.series.forEach(function (s, si) {
@@ -150,7 +165,6 @@
           } else {
             svgInner += '<rect x="' + (x - 4.5).toFixed(1) + '" y="' + (y - 4.5).toFixed(1) + '" width="9" height="9" rx="2" fill="' + color + '" stroke="var(--surface)" stroke-width="2"><title>' + esc(s.name + " " + lbl + ": " + val) + "</title></rect>";
           }
-          // Smart above/below placement so two series never overlap labels
           let placeAbove = true;
           if (chart.series.length === 2) {
             const otherVal = vals[1 - si];
@@ -186,7 +200,8 @@
   /* ============================================================
      2. SAFE CALCULATOR WIDGET (zero eval)
      ============================================================ */
-  function renderCalculatorHTML() {
+  function renderCalculatorHTML(opts) {
+    const isFloat = Boolean(opts && opts.floating);
     const keys = [
       { label: "C", act: "clear", cls: "fn" },
       { label: "⌫", act: "back", cls: "fn" },
@@ -209,9 +224,15 @@
       { label: ".", act: "dot" },
       { label: "=", act: "eq", cls: "eq" }
     ];
+    const headRight = isFloat
+      ? '<span class="ci-calc-ctrl">' +
+          '<button type="button" class="ci-calc-icon-btn" id="ci-calc-min-btn" title="Thu gọn" aria-label="Thu gọn máy tính">—</button>' +
+          '<button type="button" class="ci-calc-icon-btn" id="ci-calc-close-btn" title="Đóng" aria-label="Đóng máy tính">✕</button>' +
+        '</span>'
+      : '<span class="calc-sub">Numerical</span>';
     return (
       '<div class="calc-card" tabindex="0" aria-label="Máy tính hỗ trợ Numerical">' +
-        '<div class="calc-title"><span>🧮 Máy tính nhanh</span><span class="calc-sub">Numerical</span></div>' +
+        '<div class="calc-title' + (isFloat ? ' ci-calc-drag-head" id="ci-calc-drag-head' : '') + '"><span>Máy tính nhanh</span>' + headRight + "</div>" +
         '<div class="calc-screen">' +
           '<div class="calc-expr" id="calc-expr"></div>' +
           '<div class="calc-val mono" id="calc-val">0</div>' +
@@ -225,11 +246,13 @@
     );
   }
 
-  function wireCalculator(rootEl) {
-    if (!rootEl) return;
+  function wireCalculator(rootEl, opts) {
+    if (!rootEl || rootEl.dataset.calcWired === "1") return;
     const exprEl = rootEl.querySelector("#calc-expr");
     const valEl = rootEl.querySelector("#calc-val");
     if (!exprEl || !valEl) return;
+    rootEl.dataset.calcWired = "1";
+    const onChange = (opts && typeof opts.onChange === "function") ? opts.onChange : null;
 
     let current = "0";
     let prev = null;
@@ -256,6 +279,7 @@
     function paint() {
       valEl.textContent = current;
       exprEl.textContent = prev !== null && op ? fmt(prev) + " " + OP_SYM[op] : "";
+      if (onChange) onChange(current);
     }
 
     function handleAction(act, val) {
@@ -341,6 +365,7 @@
             op = null;
             error = true;
             fresh = true;
+            if (onChange) onChange(current);
             return;
           }
           exprEl.textContent = fmt(a) + " " + OP_SYM[usedOp] + " " + fmt(b) + " =";
@@ -349,6 +374,7 @@
           prev = null;
           op = null;
           fresh = true;
+          if (onChange) onChange(current);
           return;
         }
       }

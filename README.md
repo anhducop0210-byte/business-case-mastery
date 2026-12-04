@@ -2,17 +2,26 @@
 
 Trang học Business Case từ zero đến thực chiến — dựng từ tài liệu ôn thi Management Trainee cá nhân, hoàn toàn tĩnh (vanilla HTML/CSS/JS), deploy miễn phí qua GitHub Pages.
 
-- `index.html` — toàn bộ trang (7 module học, quiz Aptitude Test tương tác, Case Interview Thực Chiến, tủ tài liệu).
-- `case-interview.js` — **Module 7: Case Interview Thực Chiến** gồm 24 case hoàn chỉnh (12 Case tổng hợp chuẩn McKinsey/Bain/BCG + 12 Finance Case chuyên sâu; 4 case tiêu biểu có chế độ song ngữ Tiếng Việt / English Native), mô phỏng quy trình 6 bước có mở khóa exhibit và giải mã ý đồ đề bài (`intentReveal`).
-- `aptitude.js` — biểu đồ SVG Numerical, đồng hồ thi thật, máy tính nhanh, Mock Exam, biểu đồ tiến bộ, hỗ trợ in kết quả.
-- `sync.js` & `firebase-config.js` — đồng bộ tiến độ đa thiết bị qua **Tên + Số điện thoại** (tạo khóa SHA-256 trên collection `phone_profiles`) hoặc **Google / Firebase Auth** (`users/{uid}`) qua Cloud Firestore.
-- `firestore.rules` — quy tắc bảo mật Firestore cho cả `users/{userId}` và `phone_profiles/{profileKey}` (kiểm tra hash SHA-256, không cho list/xóa, xác thực độ dài/kiểu dữ liệu).
+- `index.html` — giao diện, bộ định tuyến (`#overview`, `#case/GEN-05`, alias `#whatis`/`#framework`/`#industries`), trình xem tài liệu split-screen (Desktop), và phần render các module 1–6.
+- `data/` — dữ liệu tách rời hoàn toàn khỏi logic render để dễ mở rộng:
+  - `data/assets.js` — danh mục 48 tài liệu gốc (`window.BCM_ASSETS`, `window.BCM_CATS`).
+  - `data/frameworks.js` — nội dung Module 1–4, 6 bước, Framework kèm nguồn (`window.BCM_CONTENT`).
+  - `data/quizzes.js` — ngân hàng đề Aptitude Test kèm nguồn (`window.BCM_QUIZZES`).
+  - `data/cases.js` — 24 Case Interview (`GEN-01..12`, `FIN-01..12`, gồm 4 case song ngữ VN/EN, `tags`, `source`).
+- `case-interview.js` — engine điều phối **Module 7: Case Interview Thực Chiến** (walkthrough 6 bước, mở khóa exhibit, máy tính nổi `#ci-calc-dock`, deep-link, nguồn & `Case liên quan`).
+- `aptitude.js` — biểu đồ SVG (hỗ trợ cả giá trị dương/âm), đồng hồ thi thật, máy tính nhanh, Mock Exam, biểu đồ tiến bộ, in kết quả.
+- `sync.js` & `firebase-config.js` — đồng bộ tiến độ đa thiết bị qua **Tên + Số điện thoại** (`phone_profiles`) hoặc **Google / Firebase Auth** (`users/{uid}`).
+- `firestore.rules` — quy tắc bảo mật Firestore cho `users/{userId}` và `phone_profiles/{profileKey}`.
 - `manifest.json` & `icons/` — hỗ trợ cài như app trên iPad / iPhone (Add to Home Screen).
-- `docs/` — 48 tài liệu gốc (PDF/PPTX), mở trực tiếp trên trình duyệt qua `docs/<tên-file>`.
+- `docs/` — 48 tài liệu gốc (PDF/PPTX).
 
-## Cách chỉnh sửa nội dung
+## Cách chỉnh sửa & mở rộng dữ liệu (`data/`)
 
-Mở `index.html` bằng editor bất kỳ (VS Code...), sửa trực tiếp các mảng dữ liệu JS ở cuối file (`ASSETS`, `QUIZZES`, `FAQ`, `FRAMEWORKS`...), rồi:
+- **Thêm / sửa Case Interview mới:** mở `data/cases.js` và push thêm object theo schema chuẩn (`id`, `code`, `track`, `tags`, `source`, `exhibits`, 6 `steps`, `finalAnswer`, `intentReveal`) vào `window.CASE_INTERVIEWS` — không cần chạm vào code giao diện ở `case-interview.js` hay `index.html`. Mỗi case tự động có đường dẫn trực tiếp `#case/<MÃ_CASE>` (vd: `#case/GEN-05`) và tự động ghép gợi ý **Case liên quan**.
+- **Thêm đề Aptitude mới:** sửa `data/quizzes.js` (`window.BCM_QUIZZES`).
+- **Thêm khung tư duy / lý thuyết:** sửa `data/frameworks.js` (`window.BCM_CONTENT`).
+- **Thêm tài liệu vào Tủ tài liệu:** chép file vào `docs/` (tên không dấu, không khoảng trắng) rồi thêm 1 mục vào `data/assets.js`.
+- Sau khi sửa, chỉ cần:
 
 ```bash
 git add -A
@@ -106,3 +115,24 @@ Module 7 bổ sung 24 Case Interview hoàn chỉnh theo chuẩn quy trình 6 bư
 Ngoài tùy chọn đăng nhập **Google / Firebase Auth**, cửa sổ đồng bộ hỗ trợ tab mặc định **Tên + Số điện thoại**:
 - Chỉ dùng để gom tiến độ học tập cá nhân giữa Laptop và iPad/iPhone; giao diện hiển thị rõ lưu ý: *"Đây không phải đăng nhập bảo mật — chỉ dùng để đồng bộ tiến độ cá nhân, đừng dùng số điện thoại của người khác."*
 - Chuẩn hóa đầu vào (tách ký tự, chuẩn hóa số điện thoại E.164 VN), băm SHA-256 ở client tạo `profileKey` (không lưu số điện thoại thô lên Firestore) và đồng bộ trên collection `phone_profiles/{profileKey}` tuân thủ `firestore.rules` (chặn `list` và `delete`, kiểm tra độ dài/kiểu trường dữ liệu).
+
+
+---
+
+## Phase D — Bảo trì, Tối ưu UI, Ghi nguồn & Tái cấu trúc Dữ liệu
+
+1. **Các lỗi thật đã phát hiện & xử lý triệt để:**
+   - **Lỗi `dataUnlocked: "ex1,ex2"` (20/24 case):** logic cũ tra cứu khóa nguyên chuỗi nên không mở ra Exhibit trong hồ sơ; đã sửa bộ tách `parseUnlockedKeys()` hiển thị đủ `2/2` Exhibit ở cả bước hiện tại lẫn cột hồ sơ bên phải.
+   - **Lỗi biểu đồ cột giá trị âm (`aptitude.js`):** 7 case (`GEN-04`, `GEN-05`, `GEN-09`, `FIN-03`, `FIN-08`, `FIN-11`, `FIN-12`) trước đây vẽ cột âm tràn ra ngoài khung SVG `viewBox` và đè lên đáp án A; đã nâng cấp `renderQuizChart()` tính động dải `yMin..yMax`, neo đường trục `0` đậm, vẽ cột âm hướng xuống kèm viền nền chữ số, và chuẩn hóa thang đo biểu đồ EVA ở `FIN-12`.
+   - **Lỗi rò rỉ tiếng Việt trong chế độ English (Native):** chuẩn hóa lại toàn bộ nhãn (`6 stages`, `Best:`, `Optimal`, `Off-track`, `Your choice:`, `Optimal path:`).
+   - **Alias đường dẫn:** bổ sung map cho `#whatis` → `#whatiscase`, `#framework` → `#toolkit`, `#industries` → `#casetypes`, kèm hỗ trợ deep-link `#case/<CODE>` và `#aptitude/<ID>`.
+2. **Thiết kế lại Máy tính trong Case Interview (Floating Persistent Dock `#ci-calc-dock`):**
+   - Trước đây máy tính chèn trực tiếp vào cột phải dưới hồ sơ đề bài, làm lệch bố cục trên iPad/Mobile và bị reset giá trị mỗi khi bấm *"Chốt lựa chọn"*.
+   - **Phương án đã chọn (Floating Persistent Dock):** giữ 1 thể hiện máy tính cố định ở góc dưới-phải màn hình (kéo-thả tự do trên Desktop, thu gọn thành nút pill 1 chạm `Máy tính: <giá trị>` và tự động ẩn khi rời Module 7), hoàn toàn **không đẩy lệch cột Exhibit** và **bảo toàn phép tính xuyên suốt 6 bước**. Trên màn hình `<= 960px`, tự động chừa khoảng đệm đáy `.ci-calc-active` để luôn cuộn và bấm được nút *"Chốt lựa chọn"*.
+3. **Cơ chế Ghi nguồn thống nhất (`.src-cite`):**
+   - Cuối mỗi Case Interview (ngay dưới khối *Giải mã Ý đồ Ra đề*), mỗi đề Aptitude Test, mỗi Framework ở Module 2 và phần lý thuyết Marketing Module 3 đều dùng chung 1 class `.src-cite` định dạng gọn (`Nguồn: <tên-nguồn-ngắn> ↗`). Các nguồn ngoài được kiểm chứng URL thực (`mckinsey.com`, `bain.com`, `corporatefinanceinstitute.com`, `hbr.org`, `preplounge.com`, `igotanoffer.com`, `tomorrowmarketers.org`) hoặc trỏ về tài liệu nội bộ trong `docs/`; case tự biên soạn ghi minh bạch *"Tự biên soạn dựa trên format..."*.
+4. **Quyết định trình xem tài liệu Split-Screen (`#library`):**
+   - Đã kiểm thử thực tế nhúng PDF qua `<iframe>` trên giả lập **iPad Safari (WebKit `768×1024` & `1024×768`)** và **Chrome Desktop (`1440px`)**: Chrome Desktop hiển thị trình đọc PDF đầy đủ thanh công cụ trong cột phải rất mượt, **nhưng WebKit iPad Safari trả về khung `iframe` trắng trơn (`contentType: 'text/html', bodyLen: 0`)**.
+   - **Quyết định kỹ thuật:** chỉ bật chế độ **Split-Screen xem PDF tại chỗ trên Desktop (`>= 1024px`, không phải thiết bị cảm ứng iPad/iPhone)** — riêng `.pptx` hiển thị thẻ thông tin kèm nút tải thay vì `iframe` trống; trên **iPad & Mobile giữ nguyên mở trực tiếp bằng trình xem PDF toàn màn hình gốc của Safari** để không đánh đổi trải nghiệm iPad.
+5. **Tái cấu trúc `data/` + Deep-link + Case liên quan:**
+   - Toàn bộ dữ liệu được tách sang `data/assets.js`, `data/frameworks.js`, `data/quizzes.js`, `data/cases.js` (kèm mảng `tags` và `source`); thêm nút **Sao chép link** (`#case/GEN-05`) và khối **Case liên quan** gợi ý 3 case cùng kỹ năng/ngành cuối màn hình Debrief.
