@@ -979,15 +979,48 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
 }
 @media (prefers-reduced-motion:reduce){ .rstep{transition:none;} }
 @media print{ .today{display:none;} }
-#feedback-btn{position:fixed;right:16px;bottom:16px;z-index:37;background:var(--feature);color:var(--feature-ink);border:0;border-radius:var(--radius-sm);padding:9px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);}
+#feedback-btn{position:fixed;right:18px;bottom:18px;z-index:37;display:inline-flex;align-items:center;gap:8px;background:var(--feature);color:var(--feature-ink);border:0;border-radius:999px;padding:12px 18px 12px 15px;font-size:14px;font-weight:600;box-shadow:0 10px 28px -10px rgba(20,63,107,.55);transition:transform .18s,box-shadow .18s;}
+#feedback-btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px -12px rgba(20,63,107,.6);}
+#feedback-btn svg{width:18px;height:18px;color:var(--mark);}
+.fb-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:flex-end;padding:18px;background:rgba(12,18,28,.28);}
+.fb-card{width:min(380px,100%);max-height:88dvh;overflow-y:auto;background:var(--surface);border-radius:20px;box-shadow:0 28px 60px -20px rgba(0,0,0,.45);padding:22px;animation:fade .18s ease;}
+.fb-card h3{font-size:20px;}
+.fb-card .auth-field{border-radius:12px;padding:11px 14px;font-family:inherit;}
+.fb-card textarea{resize:vertical;}
+.fb-card .btn{border-radius:999px;justify-content:center;}
+.fb-card .auth-close{border-radius:50%;}
 @media (max-width:900px){#feedback-btn{bottom:calc(64px + env(safe-area-inset-bottom, 0px));right:12px;}}
+@media (max-width:520px){.fb-overlay{padding:0;}.fb-card{width:100%;border-radius:20px 20px 0 0;}}
+@media (prefers-reduced-motion:reduce){#feedback-btn{transition:none;}.fb-card{animation:none;}}
 @media print{#feedback-btn{display:none;}}
-.contest{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:8px 24px;padding:18px 2px;border-bottom:1px solid var(--line);}
-.contest h3{font-size:18px;margin-bottom:2px;}
-.contest p{font-size:14px;color:var(--ink-soft);}
-.contest .contest-meta{font-size:12.5px;color:var(--ink-faint);margin-bottom:6px;}
-.contest-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right;font-size:13px;font-weight:500;}
-@media (max-width:640px){.contest{grid-template-columns:minmax(0,1fr);}.contest-side{align-items:flex-start;text-align:left;}}
+.tl-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink-soft);padding:14px 0;}
+.tl-legend span{display:inline-flex;align-items:center;gap:6px;}
+.tl-key{width:22px;height:10px;border-radius:5px;display:inline-block;}
+.tl-key.apply,.tl-bar.apply{background:var(--mark);}
+.tl-key.event,.tl-bar.event{background:var(--accent);}
+.tl-key.guess,.tl-bar.guess{background:repeating-linear-gradient(135deg,var(--accent) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--accent);}
+.tl-scroll{overflow-x:auto;}
+.tl{min-width:720px;}
+.tl-row{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:stretch;list-style:none;}
+summary.tl-row{cursor:pointer;border-bottom:1px solid var(--line-soft);}
+summary.tl-row::-webkit-details-marker{display:none;}
+summary.tl-row:hover,.tl-item[open] summary{background:var(--surface-2);}
+.tl-name{padding:9px 10px 9px 2px;font-size:13.5px;line-height:1.3;}
+.tl-name b{font-weight:600;display:block;}
+.tl-name small{color:var(--ink-faint);font-size:11.5px;}
+.tl-track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:row dense;align-content:center;row-gap:3px;
+  background:repeating-linear-gradient(90deg,var(--line-soft) 0 1px,transparent 1px calc(100% / 12));}
+.tl-bar{height:10px;border-radius:5px;margin:0 3px;}
+.tl-bar.apply{grid-row:1;}
+.tl-bar.event,.tl-bar.guess{grid-row:2;}
+.tl-head{border-bottom:2px solid var(--ink);font-size:12px;color:var(--ink-faint);}
+.tl-head .tl-track{background:none;}
+.tl-head span{text-align:center;padding:6px 0;}
+.tl-head span.now{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px 0 var(--mark);}
+.tl-head small{display:block;font-size:10px;}
+.tl-detail{padding:12px 14px 16px;font-size:13.5px;color:var(--ink-soft);display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--surface-2);}
+.tl-undated{margin-top:16px;font-size:13px;color:var(--ink-faint);}
+@media (max-width:640px){.tl{min-width:600px;}.tl-row{grid-template-columns:140px minmax(0,1fr);}.tl-detail{position:sticky;left:0;max-width:calc(100vw - 40px);}}
 </style>
 </head>
 <body>
@@ -1285,13 +1318,13 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
 <section class="section" id="sec-contests">
   <div class="eyebrow">Tra cứu</div>
   <h2>Cuộc thi business case cho sinh viên</h2>
-  <p class="lede">Lịch và thể lệ có thể thay đổi, hãy kiểm tra với ban tổ chức trước khi đăng ký. Cập nhật lần cuối <span id="contest-checked"></span>.</p>
+  <p class="lede">Nhìn trước một năm để chuẩn bị. Lịch dự đoán dựa trên các mùa trước, hãy kiểm tra với ban tổ chức. Bấm vào một dòng để xem chi tiết. Cập nhật lần cuối <span id="contest-checked"></span>.</p>
   <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
     <button type="button" class="pill-btn on" data-scope="all">Tất cả</button>
     <button type="button" class="pill-btn" data-scope="vn">Việt Nam</button>
     <button type="button" class="pill-btn" data-scope="intl">Quốc tế</button>
   </div>
-  <div id="contest-list" style="border-top:2px solid var(--ink)"></div>
+  <div id="contest-list"></div>
 </section>
 
 <!-- ================= LIBRARY ================= -->
@@ -1393,23 +1426,23 @@ nav#navlist a.active{border-left-color:var(--mark); border-left-width:3px; paddi
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=20261204j"></script>
-<script defer src="data/quizzes.js?v=20261204j"></script>
-<script defer src="data/cases.js?v=20261204j"></script>
-<script defer src="data/content-index.js?v=20261204j"></script>
-<script defer src="data/schema.js?v=20261204j"></script>
-<script defer src="supabase-config.js?v=20261204j"></script>
-<script defer src="backend.js?v=20261204j"></script>
-<script defer src="analytics.js?v=20261204j"></script>
-<script defer src="firebase-config.js?v=20261204j"></script>
-<script defer src="sync.js?v=20261204j"></script>
-<script defer src="doc-viewer.js?v=20261204j"></script>
-<script defer src="docgate.js?v=20261204j"></script>
-<script defer src="feedback.js?v=20261204j"></script>
-<script defer src="aptitude.js?v=20261204j"></script>
-<script defer src="case-interview.js?v=20261204j"></script>
-<script defer src="data/competitions.js?v=20261204j"></script>
-<script defer src="contests.js?v=20261204j"></script>
-<script defer src="app.js?v=20261204j"></script>
+<script defer src="data/frameworks.js?v=20261204k"></script>
+<script defer src="data/quizzes.js?v=20261204k"></script>
+<script defer src="data/cases.js?v=20261204k"></script>
+<script defer src="data/content-index.js?v=20261204k"></script>
+<script defer src="data/schema.js?v=20261204k"></script>
+<script defer src="supabase-config.js?v=20261204k"></script>
+<script defer src="backend.js?v=20261204k"></script>
+<script defer src="analytics.js?v=20261204k"></script>
+<script defer src="firebase-config.js?v=20261204k"></script>
+<script defer src="sync.js?v=20261204k"></script>
+<script defer src="doc-viewer.js?v=20261204k"></script>
+<script defer src="docgate.js?v=20261204k"></script>
+<script defer src="feedback.js?v=20261204k"></script>
+<script defer src="aptitude.js?v=20261204k"></script>
+<script defer src="case-interview.js?v=20261204k"></script>
+<script defer src="data/competitions.js?v=20261204k"></script>
+<script defer src="contests.js?v=20261204k"></script>
+<script defer src="app.js?v=20261204k"></script>
 </body>
 </html>

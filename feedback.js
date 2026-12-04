@@ -9,8 +9,9 @@
     const el = document.createElement("div");
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-modal", "true");
-    el.style.cssText = "position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,18,28,.55)";
-    el.innerHTML = '<div class="auth-dialog"><div class="auth-dialog-head"><h3>Góp ý</h3><button type="button" class="auth-close" aria-label="Đóng">✕</button></div>' +
+    el.className = "fb-overlay";
+    el.addEventListener("click", (e) => { if (e.target === el) el.remove(); });
+    el.innerHTML = '<div class="fb-card"><div class="auth-dialog-head"><h3>Góp ý cho trang</h3><button type="button" class="auth-close" aria-label="Đóng">✕</button></div>' +
       '<form style="display:flex;flex-direction:column;gap:10px">' +
       (user
         ? '<label style="display:flex;gap:8px;font-size:13.5px"><input type="checkbox" name="anon"> <span>Gửi ẩn danh</span></label>' +
@@ -54,7 +55,7 @@
   const b = document.createElement("button");
   b.type = "button";
   b.id = "feedback-btn";
-  b.textContent = "Góp ý";
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg><span>Góp ý</span>';
   b.onclick = open;
   document.body.appendChild(b);
 })(window);
