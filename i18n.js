@@ -60,8 +60,9 @@
     "Đã nhận góp ý. Cảm ơn bạn.": "Got it, thank you.", "Tải tài liệu": "Download documents",
     "Tài liệu dành cho người đã đăng ký. Đăng nhập, rồi điền họ tên và số điện thoại.": "Documents are for registered users. Sign in, then add your name and phone number.",
     "Họ và tên": "Full name", "Lưu và tiếp tục": "Save and continue", "Đồng bộ tiến độ đa thiết bị": "Sync progress across devices",
-    "Mở rộng màn hình": "Full width", "Hiện lại menu": "Show menu", "Nháp": "Scratchpad", "Tờ nháp": "Scratchpad", "Gõ": "Type", "Vẽ": "Draw", "Tẩy": "Eraser", "Hoàn tác": "Undo", "Xoá hết": "Clear",
-    "Phóng to": "Expand", "Thu nhỏ": "Shrink", "Nháp tự lưu trên máy này, không đồng bộ sang máy khác.": "Saved on this device only.", "Gõ nháp ở đây: cây vấn đề, phép tính, ý chính...": "Issue tree, maths, key points..."
+    "Mở rộng màn hình": "Full width", "Đã lưu": "Saved", "Mở bài": "Open exercise", "Chưa có nháp nào.": "No saved notes yet.",
+    "Tự lưu và đồng bộ theo tài khoản của bạn.": "Saved and synced to your account.", "Tự lưu trên máy này. Đăng nhập để xem lại trên máy khác.": "Saved on this device. Sign in to see it elsewhere.", "Hiện lại menu": "Show menu", "Nháp": "Scratchpad", "Tờ nháp": "Scratchpad", "Gõ": "Type", "Vẽ": "Draw", "Tẩy": "Eraser", "Hoàn tác": "Undo", "Xoá hết": "Clear",
+    "Phóng to": "Expand", "Thu nhỏ": "Shrink", "Gõ nháp ở đây: cây vấn đề, phép tính, ý chính...": "Issue tree, maths, key points..."
   };
   // Chuỗi có phần thay đổi
   const when = (s) => s

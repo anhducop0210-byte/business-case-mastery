@@ -377,6 +377,16 @@
     return res.json();
   }
 
+  // Gọi REST bằng phiên hiện tại (đã làm mới token). Quyền do RLS quyết định.
+  async function rest(path, opts) {
+    const o = opts || {};
+    return fetch(cfg().url + "/rest/v1/" + path, {
+      method: o.method || "GET",
+      headers: await apiHeaders(o.headers),
+      body: o.body
+    });
+  }
+
   function trackEvent(ev) {
     if (!isConfigured() || !ev) return;
     const c = cfg();
@@ -427,6 +437,7 @@
     recordAssetRead: recordAssetRead,
     pushLocalProgress: pushLocalProgress,
     trackEvent: trackEvent,
-    selectRows: selectRows
+    selectRows: selectRows,
+    rest: rest
   };
 })(window);

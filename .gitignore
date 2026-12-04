@@ -1,3 +1,10 @@
 
 # Tài liệu nằm ở kho riêng tư (Supabase Storage), không đưa lên repo công khai
 docs/
+
+# Ghi chú, bản nháp và SQL nội bộ: chỉ giữ trên máy
+drafts/
+docs-notes/
+supabase/
+RESEARCH_CASE_INTERVIEW.md
+ARCHITECTURE.md

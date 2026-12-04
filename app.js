@@ -366,7 +366,7 @@ function renderQuizRunner(){
     ${isExam ? `<div class="qr-timer-track"><div class="qr-timer-fill" id="qr-timer-fill" style="width:100%;"></div></div>` : ""}
   </div>`;
 
-  html += `<h3 style="margin-bottom:12px;">${esc(quizSession.title)}</h3>`;
+  html += `<h3 style="margin-bottom:12px;" data-quiz-id="${esc(quizSession.id || "mock")}">${esc(quizSession.title)}</h3>`;
 
   let mainHTML = "";
   let lastStimKey = null;
