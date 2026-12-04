@@ -700,6 +700,7 @@
       uid: type + "_" + set.id + "_" + origIdx,
       type: type,
       sourceId: set.id,
+      sourceQuestionIdx: origIdx,
       sourceTitle: set.title,
       stimulusKey: makeStimulusKey(type, set),
       stimulus: makeStimulusObj(type, set),

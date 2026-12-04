@@ -1423,6 +1423,7 @@ main.lib-split-wide{max-width:1340px;}
 
     <div class="auth-tabs" role="tablist">
       <button type="button" class="pill-btn on" data-authtab="phone">Tên + Số điện thoại</button>
+      <button type="button" class="pill-btn" data-authtab="supabase">Email / Cloud (PostgreSQL)</button>
       <button type="button" class="pill-btn" data-authtab="google">Google / Firebase</button>
     </div>
 
@@ -1435,6 +1436,29 @@ main.lib-split-wide{max-width:1340px;}
       <input id="phone-number" class="auth-field" type="tel" placeholder="Số điện thoại (vd: 0912345678)" maxlength="16" autocomplete="tel">
       <div class="demo-err" id="phone-err"></div>
       <button class="btn" id="phone-submit" type="button" style="align-self:flex-start;">Đồng bộ bằng Tên + SĐT →</button>
+    </div>
+
+    <div class="auth-panel" id="auth-panel-supabase" style="display:none;">
+      <p style="font-size:13px;color:var(--ink-soft);">Dùng <b>Supabase PostgreSQL + Auth</b> (miễn phí): lưu tiến độ vào bảng quan hệ, chấm Case &amp; Quiz phía server và đồng bộ đa thiết bị.</p>
+      <div id="sb-ready-box" style="display:none;flex-direction:column;gap:8px;margin-top:4px;">
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="pill-btn on" id="sb-mode-login">Đăng nhập</button>
+          <button type="button" class="pill-btn" id="sb-mode-signup">Đăng ký mới</button>
+        </div>
+        <input id="sb-name" class="auth-field" type="text" placeholder="Họ và tên (khi đăng ký mới)" maxlength="60" autocomplete="name" style="display:none;">
+        <input id="sb-email" class="auth-field" type="email" placeholder="Email của bạn" maxlength="100" autocomplete="email">
+        <input id="sb-password" class="auth-field" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" maxlength="100" autocomplete="current-password">
+        <div class="demo-err" id="sb-err"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn" id="sb-submit" type="button">Đăng nhập →</button>
+          <button class="btn ghost" id="sb-google-btn" type="button">Đăng nhập Google (Supabase)</button>
+        </div>
+      </div>
+      <div id="sb-setup-steps">
+        <div class="callout gold" style="font-size:12.6px;padding:11px 13px;">
+          <b>Chưa gắn project Supabase:</b> xem <code>supabase/SETUP_SUPABASE.md</code> để làm theo 4 bước (khoảng 5 phút: tạo project miễn phí, chạy <code>01_schema.sql</code> + <code>02_seed.sql</code> và dán Project URL + Anon Key vào <code>supabase-config.js</code>). Trong lúc chưa bật, web vẫn hoạt động 100% offline.
+        </div>
+      </div>
     </div>
 
     <div class="auth-panel" id="auth-panel-google" style="display:none;">
@@ -1465,6 +1489,9 @@ main.lib-split-wide{max-width:1340px;}
 <script src="data/cases.js"></script>
 <script src="data/content-index.js"></script>
 <script src="data/schema.js"></script>
+<script src="supabase-config.js"></script>
+<script src="backend.js"></script>
+<script src="analytics.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.js"></script>
 <script src="doc-viewer.js"></script>
@@ -1808,6 +1835,7 @@ function renderQuizRunner(){
   if(!quizSession) return;
   stopQuizTimer();
   quizSubmitted = false;
+  let quizSubmitting = false;
   quizElapsedSec = 0;
   quizRemainingSec = quizSession.limitSec || 0;
 
@@ -1953,13 +1981,52 @@ function renderQuizRunner(){
     });
   });
 
-  function gradeActiveQuiz(opts){
-    if(quizSubmitted || !quizSession) return;
+  async function gradeActiveQuiz(opts){
+    if(quizSubmitted || quizSubmitting || !quizSession) return;
     const autoSubmitted = Boolean(opts && opts.autoSubmitted);
-    quizSubmitted = true;
+    quizSubmitting = true;
     stopQuizTimer();
 
+    const submitBtn = document.getElementById("qr-submit");
+    if(submitBtn){
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang chấm điểm...";
+    }
+
     const qdivs = document.querySelectorAll(".qr-q");
+    const answersPayload = [];
+    const selList = [];
+    qdivs.forEach((d, i)=>{
+      const item = quizSession.items[i];
+      const selEl = d.querySelector(".qr-opt.sel");
+      const selIdx = selEl ? +selEl.getAttribute("data-oi") : -1;
+      const optObj = (selIdx >= 0 && item.options[selIdx]) ? item.options[selIdx] : null;
+      const chosenOrig = (optObj && typeof optObj.origIdx === "number") ? optObj.origIdx : selIdx;
+      selList.push(selIdx);
+      answersPayload.push({
+        quiz_id: item.sourceId,
+        question_index: typeof item.sourceQuestionIdx === "number" ? item.sourceQuestionIdx : i,
+        chosen_index: chosenOrig
+      });
+    });
+
+    let serverGrade = null;
+    if(window.BCMBackend && BCMBackend.isConfigured()){
+      try {
+        serverGrade = await BCMBackend.gradeQuizAttempt(
+          quizSession.id,
+          quizSession.isRetry ? "retry" : quizSession.mode,
+          answersPayload,
+          quizElapsedSec
+        );
+      } catch(e) {
+        serverGrade = null;
+      }
+    }
+
+    quizSubmitting = false;
+    quizSubmitted = true;
+
     let correctCount = 0;
     const wrongItems = [];
     const bd = {
@@ -1970,9 +2037,17 @@ function renderQuizRunner(){
 
     qdivs.forEach((d, i)=>{
       const item = quizSession.items[i];
-      const selEl = d.querySelector(".qr-opt.sel");
-      const selIdx = selEl ? +selEl.getAttribute("data-oi") : -1;
-      const isCorrect = selIdx === item.correctPos;
+      const selIdx = selList[i];
+      const srvRow = (serverGrade && Array.isArray(serverGrade.results))
+        ? (serverGrade.results[i] || serverGrade.results.find(r => r && r.quiz_id === item.sourceId && Number(r.question_index) === item.sourceQuestionIdx))
+        : null;
+      const correctDispPos = srvRow && typeof srvRow.correct_index === "number"
+        ? item.options.findIndex(o => o && o.origIdx === Number(srvRow.correct_index))
+        : item.correctPos;
+      const effCorrectPos = correctDispPos >= 0 ? correctDispPos : item.correctPos;
+      const isCorrect = srvRow ? Boolean(srvRow.is_correct) : (selIdx === effCorrectPos);
+      const explainText = (srvRow && srvRow.explain) ? srvRow.explain : item.explain;
+
       if(isCorrect) correctCount++;
       else wrongItems.push(item);
 
@@ -1985,7 +2060,7 @@ function renderQuizRunner(){
       d.querySelectorAll("input[type='radio']").forEach(inp=>{ inp.disabled = true; });
       d.querySelectorAll(".qr-opt").forEach(o=>{
         const oi = +o.getAttribute("data-oi");
-        if(oi === item.correctPos) o.classList.add("correct");
+        if(oi === effCorrectPos) o.classList.add("correct");
         else if(oi === selIdx) o.classList.add("wrong");
       });
 
@@ -2000,16 +2075,21 @@ function renderQuizRunner(){
           : (item.grid ? "Tìm số thích hợp thay cho dấu ? trong bảng:" : "");
         qn.innerHTML = `Câu ${i+1}. ${esc(item.q || fallbackPrompt)} ${badge}`;
       }
-      d.querySelector(".qr-explain").innerHTML = `<b>Giải thích:</b> ${esc(item.explain)}`;
+      d.querySelector(".qr-explain").innerHTML = `<b>Giải thích:</b> ${esc(explainText)}`;
     });
 
     const total = qdivs.length || 1;
     let answeredCount = 0;
     qdivs.forEach(d=>{ if(d.querySelector(".qr-opt.sel")) answeredCount++; });
     const unansweredCount = total - answeredCount;
-    const pct = Math.round((correctCount / total) * 100);
+    const pct = serverGrade && typeof serverGrade.pct === "number"
+      ? serverGrade.pct
+      : Math.round((correctCount / total) * 100);
+    if(serverGrade && typeof serverGrade.correct === "number"){
+      correctCount = serverGrade.correct;
+    }
     const attempt = {
-      attemptId: quizSession.sessionKey,
+      attemptId: (serverGrade && serverGrade.attemptId) ? serverGrade.attemptId : quizSession.sessionKey,
       id: quizSession.id,
       type: quizSession.type,
       title: quizSession.title,
@@ -2021,13 +2101,16 @@ function renderQuizRunner(){
       ts: Date.now()
     };
     if(quizSession.isMock && !quizSession.isRetry){
-      attempt.breakdown = bd;
+      attempt.breakdown = (serverGrade && serverGrade.breakdown) ? serverGrade.breakdown : bd;
     }
 
     if(!quizSession.isRetry){
       setQuizScore(quizSession.id, Math.max(pct, getQuizScores()[quizSession.id] || 0));
     }
     const updatedHistory = window.BCMSync ? BCMSync.addQuizAttempt(attempt) : [];
+    if(window.BCMAnalytics){
+      BCMAnalytics.track("quiz_finish", "#aptitude/" + quizSession.id, quizSession.id);
+    }
 
     // Print header metadata
     const nowStr = new Date().toLocaleString("vi-VN");
@@ -2373,6 +2456,9 @@ function go(hash, fromUser){
   if(target !== "library" && target !== "overview" && window.BCMSync){
     BCMSync.setLastSection(target);
   }
+  if(window.BCMAnalytics){
+    BCMAnalytics.track("pageview", "#" + target, deepCaseSlug || deepQuizId || null);
+  }
   if(fromUser) renderContinueBanner();
 }
 window.addEventListener("hashchange", ()=> go(location.hash, true));
@@ -2483,9 +2569,10 @@ function renderAuthUI(authState){
   const box = document.getElementById("auth-box");
   if(!box) return;
   const st = authState || (window.BCMSync ? BCMSync.getState() : {user:null,status:"guest",configured:false});
+  const sbReady = Boolean(window.BCMBackend && BCMBackend.isConfigured());
   const topSync = document.getElementById("topbar-sync");
   if(!st.user){
-    const hint = st.lastError ? esc(st.lastError) : (st.configured ? "Lưu trên máy này · Google Sync sẵn sàng" : "Lưu trên máy này");
+    const hint = st.lastError ? esc(st.lastError) : (sbReady ? "Lưu trên máy · PostgreSQL Sync sẵn sàng" : (st.configured ? "Lưu trên máy này · Google Sync sẵn sàng" : "Lưu trên máy này"));
     box.innerHTML = `<button class="auth-login-btn" id="auth-login-btn" type="button">☁️ Đăng nhập để đồng bộ</button>
       <div class="auth-hint">${hint}</div>`;
     document.getElementById("auth-login-btn").addEventListener("click", ()=>{ if(window.BCMSync) BCMSync.signIn(); });
@@ -2502,9 +2589,10 @@ function renderAuthUI(authState){
     topSync.textContent = "✓ " + getInitials(u.displayName);
     topSync.title = u.displayName + " (bấm mở menu)";
   }
+  const isSupabase = u.authType === "supabase";
   const statusMap = {
     syncing: {text:"Đang đồng bộ...", cls:""},
-    synced:  {text:"✓ Đã đồng bộ Google", cls:"ok"},
+    synced:  {text: isSupabase ? "✓ Đồng bộ PostgreSQL" : "✓ Đã đồng bộ Google", cls:"ok"},
     phone:   {text:"✓ Đồng bộ " + (u.phoneMasked || "SĐT"), cls:"ok"},
     offline: {text:"Offline — lưu tạm trên máy", cls:"warn"},
     demo:    {text:"Demo cục bộ · Đã đồng bộ", cls:"ok"}
@@ -2527,19 +2615,35 @@ function renderAuthUI(authState){
 }
 function switchAuthTab(tab){
   document.querySelectorAll("[data-authtab]").forEach(b=> b.classList.toggle("on", b.getAttribute("data-authtab")===tab));
-  document.getElementById("auth-panel-phone").style.display = tab==="phone" ? "" : "none";
-  document.getElementById("auth-panel-google").style.display = tab==="google" ? "" : "none";
+  const pPhone = document.getElementById("auth-panel-phone");
+  const pSb = document.getElementById("auth-panel-supabase");
+  const pGoogle = document.getElementById("auth-panel-google");
+  if(pPhone) pPhone.style.display = tab==="phone" ? "" : "none";
+  if(pSb) pSb.style.display = tab==="supabase" ? "" : "none";
+  if(pGoogle) pGoogle.style.display = tab==="google" ? "" : "none";
 }
 function openAuthModal(){
   const modal = document.getElementById("auth-modal");
   if(!modal) return;
   document.getElementById("demo-err").textContent = "";
   document.getElementById("phone-err").textContent = "";
+  const sbErr = document.getElementById("sb-err");
+  if(sbErr){ sbErr.textContent = ""; sbErr.style.color = ""; }
   document.getElementById("auth-modal-msg").textContent = "";
   const cfgReady = window.BCMSync ? BCMSync.getState().configured : false;
   document.getElementById("google-ready-box").style.display = cfgReady ? "" : "none";
   document.getElementById("google-setup-steps").style.display = cfgReady ? "none" : "";
-  switchAuthTab("phone");
+  const sbReady = Boolean(window.BCMBackend && BCMBackend.isConfigured());
+  const sbReadyBox = document.getElementById("sb-ready-box");
+  const sbSetupSteps = document.getElementById("sb-setup-steps");
+  if(sbReadyBox) sbReadyBox.style.display = sbReady ? "flex" : "none";
+  if(sbSetupSteps) sbSetupSteps.style.display = sbReady ? "none" : "";
+  // Ẩn các lựa chọn Google chưa được cấu hình để người dùng không bấm vào nút lỗi
+  const sbGoogle = document.getElementById("sb-google-btn");
+  if(sbGoogle) sbGoogle.style.display = (window.BCM_SUPABASE_CONFIG && BCM_SUPABASE_CONFIG.googleEnabled) ? "" : "none";
+  const fbTab = document.querySelector('[data-authtab="google"]');
+  if(fbTab) fbTab.style.display = (sbReady && !cfgReady) ? "none" : "";
+  switchAuthTab(sbReady ? "supabase" : "phone");
   modal.classList.add("open");
 }
 function closeAuthModal(){
@@ -2554,6 +2658,61 @@ function wireAuthModal(){
   document.querySelectorAll("[data-authtab]").forEach(b=> b.addEventListener("click", ()=>{
     switchAuthTab(b.getAttribute("data-authtab"));
   }));
+  let sbMode = "login";
+  const sbLoginBtn = document.getElementById("sb-mode-login");
+  const sbSignupBtn = document.getElementById("sb-mode-signup");
+  const sbNameEl = document.getElementById("sb-name");
+  const sbSubmitBtn = document.getElementById("sb-submit");
+  const sbPasswordEl = document.getElementById("sb-password");
+  function setSbMode(m){
+    sbMode = m;
+    if(sbLoginBtn) sbLoginBtn.classList.toggle("on", m === "login");
+    if(sbSignupBtn) sbSignupBtn.classList.toggle("on", m === "signup");
+    if(sbNameEl) sbNameEl.style.display = m === "signup" ? "" : "none";
+    if(sbSubmitBtn) sbSubmitBtn.textContent = m === "signup" ? "Tạo tài khoản →" : "Đăng nhập →";
+    if(sbPasswordEl) sbPasswordEl.setAttribute("autocomplete", m === "signup" ? "new-password" : "current-password");
+    const sbErr = document.getElementById("sb-err");
+    if(sbErr){ sbErr.textContent = ""; sbErr.style.color = ""; }
+  }
+  if(sbLoginBtn) sbLoginBtn.addEventListener("click", ()=> setSbMode("login"));
+  if(sbSignupBtn) sbSignupBtn.addEventListener("click", ()=> setSbMode("signup"));
+  if(sbSubmitBtn){
+    sbSubmitBtn.addEventListener("click", async ()=>{
+      if(!window.BCMBackend) return;
+      const errEl = document.getElementById("sb-err");
+      if(errEl){ errEl.textContent = ""; errEl.style.color = ""; }
+      const email = (document.getElementById("sb-email") || {}).value || "";
+      const pass = (sbPasswordEl || {}).value || "";
+      const name = (sbNameEl || {}).value || "";
+      sbSubmitBtn.disabled = true;
+      sbSubmitBtn.textContent = "Đang xử lý...";
+      try {
+        const res = sbMode === "signup"
+          ? await BCMBackend.signUpEmail(name, email, pass)
+          : await BCMBackend.signInEmail(email, pass);
+        if(res && res.ok){
+          if(res.needsConfirm){
+            if(errEl){ errEl.style.color = "var(--good)"; errEl.textContent = res.message || "Vui lòng kiểm tra email để xác thực tài khoản."; }
+          } else {
+            closeAuthModal();
+          }
+        } else {
+          if(errEl) errEl.textContent = (res && res.error) || "Đăng nhập không thành công.";
+        }
+      } catch(err) {
+        if(errEl) errEl.textContent = (err && err.message) || "Lỗi kết nối máy chủ.";
+      } finally {
+        sbSubmitBtn.disabled = false;
+        sbSubmitBtn.textContent = sbMode === "signup" ? "Tạo tài khoản →" : "Đăng nhập →";
+      }
+    });
+  }
+  const sbGoogleBtn = document.getElementById("sb-google-btn");
+  if(sbGoogleBtn){
+    sbGoogleBtn.addEventListener("click", ()=>{
+      if(window.BCMBackend) BCMBackend.signInGoogle();
+    });
+  }
   document.getElementById("phone-submit").addEventListener("click", async ()=>{
     if(!window.BCMSync) return;
     const name = document.getElementById("phone-name").value;
@@ -2581,6 +2740,7 @@ function wireAuthModal(){
    INIT
    ============================================================ */
 function init(){
+  if(window.BCMAnalytics) BCMAnalytics.init();
   wireAuthModal();
   if(window.BCMSync){
     BCMSync.init({
@@ -2626,12 +2786,16 @@ function init(){
       if(aid){
         BCMSync.recordAssetRead(aid);
         renderLibReadBadge(aid);
+        if(window.BCMAnalytics) BCMAnalytics.track("doc_download", location.hash || "#library", aid);
       }
     }
   });
   wireCheckboxes(); refreshProgress(); renderAuthUI(); wireTheme(); wireMobile();
   go(location.hash);
   renderContinueBanner();
+  if(window.BCMDocViewer && BCMDocViewer.prefetchEngine){
+    BCMDocViewer.prefetchEngine();
+  }
 }
 init();
 </script>

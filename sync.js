@@ -969,9 +969,75 @@
     }
 
     state.configured = isFirebaseConfigured(global.BCM_FIREBASE_CONFIG);
+    const sbConfigured = Boolean(global.BCMBackend && global.BCMBackend.isConfigured());
+
+    function handleSupabaseUser(sbUser) {
+      if (sbUser) {
+        if (state.user && state.user.authType === "supabase" && state.user.uid === sbUser.uid && (state.status === "synced" || state.status === "syncing")) {
+          return;
+        }
+        const hadGuest = !state.user || state.user.isDemo || state.user.authType === "phone";
+        const guestSnapshot = hadGuest ? readLocalData() : null;
+        lsRemove(KEYS.demoSession);
+        lsRemove(KEYS.phoneSession);
+        state.user = sbUser;
+        state.status = "syncing";
+        state.lastError = "";
+        emitAuth();
+        global.BCMBackend.loadUserProgress().then(async function (remoteData) {
+          const owner = lsGet(KEYS.ownerUid);
+          if (guestSnapshot && remoteData && (!owner || owner === sbUser.uid)) {
+            await global.BCMBackend.pushLocalProgress(guestSnapshot, remoteData);
+          }
+          let finalData = remoteData || guestSnapshot || readLocalData();
+          if (guestSnapshot && remoteData) {
+            finalData = mergeProgressData(guestSnapshot, remoteData);
+          }
+          writeLocalCache(finalData);
+          lsSet(KEYS.ownerUid, sbUser.uid);
+          lsRemove(KEYS.pendingSync);
+          if (guestSnapshot && guestSnapshot.done) {
+            const rDone = (remoteData && remoteData.done) || {};
+            Object.keys(guestSnapshot.done).forEach(function (k) {
+              if (guestSnapshot.done[k] && !rDone[k]) {
+                global.BCMBackend.saveModuleDone(k, true);
+              }
+            });
+          }
+          state.status = "synced";
+          emitAuth();
+          emitData();
+        }).catch(function () {
+          state.status = global.navigator && global.navigator.onLine === false ? "offline" : "synced";
+          emitAuth();
+        });
+      } else if (state.user && state.user.authType === "supabase") {
+        clearAccountLocalCache();
+        state.user = null;
+        state.status = "guest";
+        state.lastError = "";
+        emitAuth();
+        emitData();
+      }
+    }
 
     const restoredPhone = restorePhoneSession();
-    if (state.configured) {
+    if (sbConfigured) {
+      if (global.BCMBackend.onAuthChange) {
+        global.BCMBackend.onAuthChange(handleSupabaseUser);
+      }
+      global.BCMBackend.init().then(function (sbUser) {
+        if (sbUser) {
+          handleSupabaseUser(sbUser);
+        } else if (state.configured) {
+          initFirebaseSDK();
+        } else if (!restoredPhone) {
+          restoreDemoSession();
+          emitAuth();
+          emitData();
+        }
+      });
+    } else if (state.configured) {
       initFirebaseSDK();
     } else if (!restoredPhone) {
       restoreDemoSession();
@@ -1036,6 +1102,7 @@
     }
 
     const wasFirebaseGoogle = state.user && state.user.authType === "google" && fb && fb.auth;
+    const wasSupabase = state.user && state.user.authType === "supabase" && global.BCMBackend;
     lsRemove(KEYS.demoSession);
     lsRemove(KEYS.phoneSession);
     clearAccountLocalCache();
@@ -1047,6 +1114,9 @@
     if (wasFirebaseGoogle) {
       try { await fb.signOut(fb.auth); } catch (e) {}
     }
+    if (wasSupabase) {
+      try { await global.BCMBackend.signOut(); } catch (e) {}
+    }
 
     emitAuth();
     emitData();
@@ -1057,9 +1127,19 @@
     return normalizeDone(lsGetJSON(KEYS.done, {}));
   }
   function setDone(obj) {
-    lsSetJSON(KEYS.done, normalizeDone(obj));
+    const prevDone = getDone();
+    const nextDone = normalizeDone(obj);
+    lsSetJSON(KEYS.done, nextDone);
     lsSet(KEYS.updatedAt, String(Date.now()));
     schedulePush();
+    if (global.BCMBackend && global.BCMBackend.isConfigured() && global.BCMBackend.getUser()) {
+      const keys = Object.keys(Object.assign({}, prevDone, nextDone));
+      keys.forEach(function (k) {
+        if (Boolean(prevDone[k]) !== Boolean(nextDone[k])) {
+          global.BCMBackend.saveModuleDone(k, Boolean(nextDone[k]));
+        }
+      });
+    }
   }
 
   function getQuizScores() {
@@ -1110,7 +1190,7 @@
   function getAssetsRead() {
     return normalizeAssetsRead(lsGetJSON(KEYS.assetsRead, {}));
   }
-  function recordAssetRead(assetId) {
+  function recordAssetRead(assetId, opts) {
     if (!assetId) return null;
     const key = String(assetId);
     const map = getAssetsRead();
@@ -1124,6 +1204,9 @@
     lsSetJSON(KEYS.assetsRead, map);
     lsSet(KEYS.updatedAt, String(now));
     schedulePush();
+    if (!(opts && opts.skipRemote) && global.BCMBackend && global.BCMBackend.isConfigured() && global.BCMBackend.getUser()) {
+      global.BCMBackend.recordAssetRead(key);
+    }
     return map[key];
   }
 
@@ -1137,6 +1220,9 @@
     lsSet(KEYS.lastSection, clean);
     lsSet(KEYS.updatedAt, String(Date.now()));
     schedulePush();
+    if (global.BCMBackend && global.BCMBackend.isConfigured() && global.BCMBackend.getUser()) {
+      global.BCMBackend.saveLastSection(clean);
+    }
   }
 
   global.BCMSync = {

@@ -604,8 +604,14 @@
       selections: new Array(raw.steps.length).fill(null),
       lockedSteps: new Array(raw.steps.length).fill(false),
       unlockedKeys: [],
+      serverStepResults: {},
+      serverDebrief: {},
+      submitting: false,
       finished: false
     };
+    if (global.BCMAnalytics) {
+      global.BCMAnalytics.track("case_start", "#case/" + activeSession.code, raw.id);
+    }
 
     if (!opts || !opts.skipHistoryUpdate) {
       updateHashQuietly("#case/" + activeSession.code);
@@ -713,13 +719,20 @@
 
     stepHTML += '<div class="ci-choices" id="ci-choices">';
     const letters = ["A", "B", "C", "D"];
+    const srvStep = activeSession.serverStepResults && activeSession.serverStepResults[activeSession.lang]
+      ? activeSession.serverStepResults[activeSession.lang][sIdx]
+      : null;
+    const optIdx = srvStep && typeof srvStep.optimalChoiceIndex === "number"
+      ? srvStep.optimalChoiceIndex
+      : step.choices.findIndex(function (x) { return Boolean(x && x.isCorrect); });
+
     step.choices.forEach(function (ch, ci) {
       const isSelected = selIdx === ci;
       let cls = "ci-choice";
       if (isSelected) cls += " sel";
       if (isLocked) {
         cls += " locked";
-        if (ch.isCorrect) cls += " correct";
+        if (ci === optIdx || ch.isCorrect) cls += " correct";
         else if (isSelected) cls += " wrong";
       }
       stepHTML += '<button type="button" class="' + cls + '" data-ci-choice="' + ci + '"' + (isLocked ? " disabled" : "") + ">" +
@@ -735,13 +748,17 @@
         "</div>";
     } else {
       const picked = step.choices[selIdx];
-      const ok = Boolean(picked && picked.isCorrect);
+      const ok = srvStep ? Boolean(srvStep.isCorrect) : Boolean(picked && picked.isCorrect);
+      const fbText = (srvStep && srvStep.feedback != null) ? srvStep.feedback : (picked ? picked.feedback : "");
       stepHTML += '<div class="ci-feedback ' + (ok ? "ok" : "bad") + '">' +
         '<div class="ci-fb-head">' + esc(ok ? t.fbOk : t.fbBad) + "</div>" +
-        "<p>" + esc(picked ? picked.feedback : "") + "</p>" +
+        "<p>" + esc(fbText) + "</p>" +
         "</div>";
 
-      const unlockedHere = picked ? parseUnlockedKeys(picked.dataUnlocked) : [];
+      const unlockSource = (srvStep && srvStep.dataUnlocked !== undefined)
+        ? srvStep.dataUnlocked
+        : (picked ? picked.dataUnlocked : null);
+      const unlockedHere = unlockSource ? parseUnlockedKeys(unlockSource) : [];
       if (unlockedHere.length > 0 && c.exhibits) {
         let unlockedHTML = "";
         unlockedHere.forEach(function (ek) {
@@ -792,9 +809,26 @@
 
     const langBtn = document.getElementById("ci-toggle-lang");
     if (langBtn) {
-      langBtn.addEventListener("click", function () {
-        activeSession.lang = activeSession.lang === "vi" ? "en" : "vi";
-        uiLang = activeSession.lang;
+      langBtn.addEventListener("click", async function () {
+        const nextLang = activeSession.lang === "vi" ? "en" : "vi";
+        activeSession.lang = nextLang;
+        uiLang = nextLang;
+        const curIdx = activeSession.stepIdx;
+        if (
+          activeSession.lockedSteps[curIdx] &&
+          activeSession.selections[curIdx] !== null &&
+          global.BCMBackend && global.BCMBackend.isConfigured() &&
+          !(activeSession.serverStepResults && activeSession.serverStepResults[nextLang] && activeSession.serverStepResults[nextLang][curIdx])
+        ) {
+          try {
+            const res = await global.BCMBackend.gradeCaseStep(c.id, curIdx, activeSession.selections[curIdx], nextLang);
+            if (res) {
+              activeSession.serverStepResults = activeSession.serverStepResults || {};
+              activeSession.serverStepResults[nextLang] = activeSession.serverStepResults[nextLang] || {};
+              activeSession.serverStepResults[nextLang][curIdx] = res;
+            }
+          } catch (e) {}
+        }
         renderRunner();
       });
     }
@@ -824,13 +858,35 @@
 
       const confirmBtn = document.getElementById("ci-confirm-step");
       if (confirmBtn) {
-        confirmBtn.addEventListener("click", function () {
+        confirmBtn.addEventListener("click", async function () {
           const chosenIdx = activeSession.selections[sIdx];
-          if (chosenIdx === null) return;
+          if (chosenIdx === null || activeSession.submitting) return;
+          const useServer = Boolean(global.BCMBackend && global.BCMBackend.isConfigured());
+          if (useServer) {
+            activeSession.submitting = true;
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = activeSession.lang === "en" ? "Grading..." : "Đang chấm...";
+            try {
+              const res = await global.BCMBackend.gradeCaseStep(c.id, sIdx, chosenIdx, activeSession.lang);
+              if (res) {
+                activeSession.serverStepResults = activeSession.serverStepResults || {};
+                activeSession.serverStepResults[activeSession.lang] = activeSession.serverStepResults[activeSession.lang] || {};
+                activeSession.serverStepResults[activeSession.lang][sIdx] = res;
+              }
+            } catch (e) {
+              // Fallback to local answer bank if network fails
+            } finally {
+              activeSession.submitting = false;
+            }
+          }
           activeSession.lockedSteps[sIdx] = true;
+          const srvRes = activeSession.serverStepResults && activeSession.serverStepResults[activeSession.lang]
+            ? activeSession.serverStepResults[activeSession.lang][sIdx]
+            : null;
           const choice = c.steps[sIdx].choices[chosenIdx];
-          if (choice && choice.dataUnlocked) {
-            parseUnlockedKeys(choice.dataUnlocked).forEach(function (ek) {
+          const unlockVal = (srvRes && srvRes.dataUnlocked !== undefined) ? srvRes.dataUnlocked : (choice ? choice.dataUnlocked : null);
+          if (unlockVal) {
+            parseUnlockedKeys(unlockVal).forEach(function (ek) {
               if (activeSession.unlockedKeys.indexOf(ek) === -1) {
                 activeSession.unlockedKeys.push(ek);
               }
@@ -842,24 +898,52 @@
     } else {
       const nextBtn = document.getElementById("ci-next-step");
       if (nextBtn) {
-        nextBtn.addEventListener("click", function () {
+        nextBtn.addEventListener("click", async function () {
           if (sIdx < c.steps.length - 1) {
             activeSession.stepIdx++;
             renderRunner();
             mountEl.scrollIntoView({ behavior: "auto", block: "start" });
-          } else {
-            let score = 0;
+            return;
+          }
+          if (activeSession.submitting) return;
+          const useServer = Boolean(global.BCMBackend && global.BCMBackend.isConfigured());
+          let score = 0;
+          let debriefPayload = null;
+          if (useServer) {
+            activeSession.submitting = true;
+            nextBtn.disabled = true;
+            nextBtn.textContent = activeSession.lang === "en" ? "Evaluating..." : "Đang tổng kết...";
+            try {
+              debriefPayload = await global.BCMBackend.completeCaseAttempt(c.id, activeSession.selections, activeSession.lang);
+              if (debriefPayload && typeof debriefPayload.score === "number") {
+                score = debriefPayload.score;
+                activeSession.serverDebrief = activeSession.serverDebrief || {};
+                activeSession.serverDebrief[activeSession.lang] = debriefPayload;
+              }
+            } catch (e) {
+              debriefPayload = null;
+            } finally {
+              activeSession.submitting = false;
+            }
+          }
+          if (!debriefPayload) {
             c.steps.forEach(function (st, idx) {
               const si = activeSession.selections[idx];
-              if (si !== null && st.choices[si] && st.choices[si].isCorrect) score++;
+              const srvS = activeSession.serverStepResults && activeSession.serverStepResults[activeSession.lang]
+                ? activeSession.serverStepResults[activeSession.lang][idx]
+                : null;
+              if (srvS ? srvS.isCorrect : (si !== null && st.choices[si] && st.choices[si].isCorrect)) score++;
             });
-            if (global.BCMSync && global.BCMSync.recordCaseResult) {
-              global.BCMSync.recordCaseResult(c.id, score, c.steps.length);
-            }
-            activeSession.finished = true;
-            renderRunner();
-            mountEl.scrollIntoView({ behavior: "auto", block: "start" });
           }
+          if (global.BCMSync && global.BCMSync.recordCaseResult) {
+            global.BCMSync.recordCaseResult(c.id, score, c.steps.length);
+          }
+          if (global.BCMAnalytics) {
+            global.BCMAnalytics.track("case_finish", "#case/" + (c.code || c.id.toUpperCase()), c.id);
+          }
+          activeSession.finished = true;
+          renderRunner();
+          mountEl.scrollIntoView({ behavior: "auto", block: "start" });
         });
       }
     }
@@ -869,11 +953,21 @@
      EXECUTIVE DEBRIEF (Pyramid + Intent + Citation + Log + Related)
      ============================================================ */
   function renderDebrief(c, raw, t) {
+    const srvDb = activeSession.serverDebrief && activeSession.serverDebrief[activeSession.lang]
+      ? activeSession.serverDebrief[activeSession.lang]
+      : null;
     let score = 0;
-    c.steps.forEach(function (st, idx) {
-      const si = activeSession.selections[idx];
-      if (si !== null && st.choices[si] && st.choices[si].isCorrect) score++;
-    });
+    if (srvDb && typeof srvDb.score === "number") {
+      score = srvDb.score;
+    } else {
+      c.steps.forEach(function (st, idx) {
+        const si = activeSession.selections[idx];
+        const srvS = activeSession.serverStepResults && activeSession.serverStepResults[activeSession.lang]
+          ? activeSession.serverStepResults[activeSession.lang][idx]
+          : null;
+        if (srvS ? srvS.isCorrect : (si !== null && st.choices[si] && st.choices[si].isCorrect)) score++;
+      });
+    }
     const pct = Math.round((score / c.steps.length) * 100);
     const totalExhibits = Object.keys(c.exhibits || {}).length;
 
@@ -895,7 +989,7 @@
       '<button type="button" class="btn ghost" id="ci-redo-btn">' + esc(t.redoCase) + "</button>" +
       "</div>";
 
-    const fa = c.finalAnswer || {};
+    const fa = (srvDb && srvDb.finalAnswer) ? srvDb.finalAnswer : (c.finalAnswer || {});
     html += '<div class="card ci-debrief-block">' +
       '<div class="ci-step-eyebrow">' + esc(t.recTitle) + "</div>" +
       '<p class="ci-rec-lead">' + esc(fa.recommendation || "") + "</p>";
@@ -911,7 +1005,7 @@
     }
     html += "</div>";
 
-    const ir = c.intentReveal || {};
+    const ir = (srvDb && srvDb.intentReveal) ? srvDb.intentReveal : (c.intentReveal || {});
     html += '<div class="ci-intent">' +
       '<div class="ci-intent-head">' + esc(t.intentTitle) + "</div>" +
       '<div class="ci-intent-grid">' +
@@ -926,8 +1020,13 @@
     c.steps.forEach(function (st, idx) {
       const si = activeSession.selections[idx];
       const picked = si !== null ? st.choices[si] : null;
-      const optimal = st.choices.find(function (ch) { return ch.isCorrect; });
-      const ok = Boolean(picked && picked.isCorrect);
+      const rev = (srvDb && Array.isArray(srvDb.stepReviews))
+        ? srvDb.stepReviews.find(function (r) { return Number(r.stepIndex) === idx; })
+        : null;
+      const optIdx = rev && typeof rev.optimalChoiceIndex === "number" ? rev.optimalChoiceIndex : -1;
+      const optimal = optIdx >= 0 ? st.choices[optIdx] : st.choices.find(function (ch) { return ch.isCorrect; });
+      const ok = rev ? Boolean(rev.isCorrect) : Boolean(picked && picked.isCorrect);
+      const fbText = (rev && rev.feedback) ? rev.feedback : (picked && picked.feedback ? picked.feedback : "");
       const m = STAGES[idx] || { num: String(idx + 1), vi: st.stage, en: st.stage };
       html += '<details class="ci-log-item"' + (!ok ? " open" : "") + ">" +
         "<summary>" +
@@ -938,7 +1037,7 @@
         '<div class="ci-log-body">' +
           "<p><b>" + esc(t.yourChoice) + "</b> " + esc(picked ? picked.label : "—") + "</p>" +
           (!ok && optimal ? "<p style='margin-top:6px;color:var(--good);'><b>" + esc(t.optimalPath) + "</b> " + esc(optimal.label) + "</p>" : "") +
-          (picked && picked.feedback ? "<p style='margin-top:6px;color:var(--ink-soft);'>" + esc(picked.feedback) + "</p>" : "") +
+          (fbText ? "<p style='margin-top:6px;color:var(--ink-soft);'>" + esc(fbText) + "</p>" : "") +
         "</div>" +
       "</details>";
     });
@@ -1004,9 +1103,19 @@
     });
     const langBtn = document.getElementById("ci-toggle-lang");
     if (langBtn) {
-      langBtn.addEventListener("click", function () {
-        activeSession.lang = activeSession.lang === "vi" ? "en" : "vi";
-        uiLang = activeSession.lang;
+      langBtn.addEventListener("click", async function () {
+        const nextLang = activeSession.lang === "vi" ? "en" : "vi";
+        activeSession.lang = nextLang;
+        uiLang = nextLang;
+        if (global.BCMBackend && global.BCMBackend.isConfigured() && (!activeSession.serverDebrief || !activeSession.serverDebrief[nextLang])) {
+          try {
+            const db = await global.BCMBackend.completeCaseAttempt(c.id, activeSession.selections, nextLang);
+            if (db) {
+              activeSession.serverDebrief = activeSession.serverDebrief || {};
+              activeSession.serverDebrief[nextLang] = db;
+            }
+          } catch (e) {}
+        }
         renderRunner();
       });
     }
