@@ -879,7 +879,8 @@
         confirmBtn.addEventListener("click", async function () {
           const chosenIdx = activeSession.selections[sIdx];
           if (chosenIdx === null || activeSession.submitting) return;
-          const useServer = Boolean(global.BCMBackend && global.BCMBackend.isConfigured());
+          // Case da viet lai: feedback tren server con ban cu nen cham tung buoc bang du lieu cuc bo.
+          const useServer = Boolean(global.BCMBackend && global.BCMBackend.isConfigured()) && !isPatched(c);
           if (useServer) {
             activeSession.submitting = true;
             confirmBtn.disabled = true;
@@ -967,6 +968,10 @@
     }
   }
 
+  function isPatched(c) {
+    return Boolean(global.BCM_CASE_PATCHED && global.BCM_CASE_PATCHED[c.id]);
+  }
+
   /* ============================================================
      EXECUTIVE DEBRIEF (Pyramid + Intent + Citation + Log + Related)
      ============================================================ */
@@ -1044,7 +1049,7 @@
       const optIdx = rev && typeof rev.optimalChoiceIndex === "number" ? rev.optimalChoiceIndex : -1;
       const optimal = optIdx >= 0 ? st.choices[optIdx] : st.choices.find(function (ch) { return ch.isCorrect; });
       const ok = rev ? Boolean(rev.isCorrect) : Boolean(picked && picked.isCorrect);
-      const fbText = (rev && rev.feedback) ? rev.feedback : (picked && picked.feedback ? picked.feedback : "");
+      const fbText = (rev && rev.feedback && !isPatched(c)) ? rev.feedback : (picked && picked.feedback ? picked.feedback : "");
       const m = STAGES[idx] || { num: String(idx + 1), vi: st.stage, en: st.stage };
       html += '<details class="ci-log-item"' + (!ok ? " open" : "") + ">" +
         "<summary>" +
