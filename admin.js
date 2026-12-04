@@ -6,6 +6,8 @@
   const num = (v) => Number(v || 0).toLocaleString("vi-VN");
   const when = (v) => (v ? new Date(v).toLocaleDateString("vi-VN") : "—");
 
+  const at = (v) => (v ? new Date(v).toLocaleTimeString("vi-VN", { hour12: false }) + " · " + when(v) : "—");
+
   function say(html) { $("state").innerHTML = html; }
 
   function table(head, rows, empty) {
@@ -55,7 +57,7 @@
         feedback.map((f) => [
           f.name ? esc(f.name) + '<div class="muted">' + esc(f.phone || f.email || "") + "</div>" : "Ẩn danh",
           '<div style="white-space:pre-wrap;text-align:left;min-width:240px;max-width:480px">' + esc(f.message) + "</div>",
-          when(f.created_at)
+          at(f.created_at)
         ]), "Chưa có góp ý nào.") +
       '<p class="muted">Số liệu lấy lúc ' + new Date().toLocaleString("vi-VN") + ". Tải lại trang để cập nhật.</p>";
 

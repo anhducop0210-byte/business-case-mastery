@@ -44,7 +44,8 @@
           body: JSON.stringify({ p_message: form.msg.value, p_anonymous: anon, p_name: anon ? null : form.who.value, p_route: global.location.hash.slice(0, 120) })
         });
         if (!res.ok) throw new Error(res.status);
-        form.innerHTML = "<p>Đã nhận góp ý. Cảm ơn bạn.</p>";
+        const now = new Date();
+        form.innerHTML = "<p>Đã góp ý lúc " + now.toLocaleTimeString("vi-VN", { hour12: false }) + ", ngày " + now.toLocaleDateString("vi-VN") + ". Cảm ơn bạn.</p>";
       } catch (err) {
         btn.disabled = false;
         form.querySelector(".demo-err").textContent = "Chưa gửi được. Thử lại sau ít phút.";

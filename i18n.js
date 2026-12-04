@@ -68,6 +68,7 @@
   const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
   const months = (a, b) => MONTHS[a - 1] + (b ? " to " + MONTHS[b - 1] : "");
   const RULES = [
+    [/^Đã góp ý lúc (\S+), ngày (\S+)\. Cảm ơn bạn\.$/, (m, t, d) => "Sent at " + t + " on " + d + ". Thank you."],
     [/^(Mở đơn|Thi) tháng .+$/, (m) => when(m)],
     [/^(Business case, chiến lược|Marketing, sáng tạo|Tài chính, kế toán|Logistics|Công nghệ, dữ liệu, TMĐT|Khởi nghiệp, bền vững|Nhân sự, kinh doanh, mô phỏng|Chương trình tuyển dụng \(MT\)|Mọi nhóm)( \(\d+\))?$/,
       (m, a, n) => CATS[a] + (n || "")],
