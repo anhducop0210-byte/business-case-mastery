@@ -15,8 +15,116 @@
       });
     });
   }
+  var EXHIBITS = {
+ "gen-03": {
+  "ex2": {
+   "type": "table",
+   "title": "Exhibit 2: Kinh tế đơn hàng Casual TMĐT khi giảm giá 10%",
+   "headers": [
+    "Chỉ tiêu trên 1 đơn Casual TMĐT",
+    "Giá hiện tại (600k)",
+    "Kịch bản CEO giảm 10% (540k)",
+    "Chênh lệch"
+   ],
+   "rows": [
+    [
+     "Doanh thu thuần / đơn",
+     "600,000đ",
+     "540,000đ",
+     "-60,000đ (-10%)"
+    ],
+    [
+     "Giá vốn hàng bán (COGS)",
+     "-330,000đ",
+     "-330,000đ",
+     "Không đổi"
+    ],
+    [
+     "Phí sàn + ship + xử lý đơn cố định",
+     "-150,000đ",
+     "-150,000đ",
+     "Không đổi theo đơn"
+    ],
+    [
+     "Contribution Margin (CM/đơn)",
+     "+120,000đ (20.0%)",
+     "+60,000đ (11.1%)",
+     "-60,000đ"
+    ]
+   ],
+   "note": "Khi đổi giá bán, giá vốn và phí cố định theo đơn giữ nguyên."
+  }
+ },
+ "fin-05": {
+  "ex2": {
+   "type": "table",
+   "title": "Exhibit 2: So sánh PA Đảo nợ 100% (@14%) vs Bán Kho bãi 420B + Tái cấp vốn",
+   "headers": [
+    "Chỉ tiêu sau phương án",
+    "PA1: Đảo 600B TP @14%",
+    "PA2: Bán Kho 420B + Tái cấp vốn 380B @11.5%"
+   ],
+   "rows": [
+    [
+     "EBITDA sau phương án",
+     "240 tỷ",
+     "210 tỷ (240 - 30 kho bán)"
+    ],
+    [
+     "Tổng Nợ vay còn lại (Tiền mặt dự phòng)",
+     "1,400 tỷ (Cash 120B)",
+     "980 tỷ (NH 600B @9% + TP 380B @11.5%; Cash 100B)"
+    ],
+    [
+     "Net Debt sau phương án",
+     "1,280 tỷ",
+     "880 tỷ"
+    ],
+    [
+     "Tổng lãi vay/năm",
+     "156 tỷ",
+     "97.7 tỷ (54 + 43.7)"
+    ]
+   ]
+  }
+ },
+ "fin-06": {
+  "ex2": {
+   "type": "table",
+   "title": "Exhibit 2: Điều khoản nhà cung cấp và các đòn bẩy vốn lưu động",
+   "headers": [
+    "Đòn bẩy thực thi",
+    "Thông số chi tiết",
+    "Tiền mặt tạo ra / Hiệu quả tài chính"
+   ],
+   "rows": [
+    [
+     "Đòn bẩy 1 — Tinh gọn SKU & VMI",
+     "Giảm DIO từ 90 -> 70 ngày (-20 ngày)",
+     "+80 tỷ tiền mặt (20 × 4.0 tỷ/ngày)"
+    ],
+    [
+     "Đòn bẩy 2 — Số hóa L/C & Factoring chọn lọc",
+     "Giảm DSO từ 60 -> 50 ngày (-10 ngày)",
+     "+50 tỷ tiền mặt (10 × 5.0 tỷ/ngày)"
+    ],
+    [
+     "Đòn bẩy 3a — NCC có chiết khấu '2/10 net 45' (50% mua)",
+     "Chiết khấu 2% nếu trả ngày 10, không thì trả đủ ngày 45",
+     "Lãi vay ngân hàng: 8.5%/năm"
+    ],
+    [
+     "Đòn bẩy 3b — NCC KHÔNG chiết khấu (50% mua = 2B/ngày)",
+     "Đàm phán nới DPO từ 30 -> 45 ngày (+15 ngày)",
+     "Giá mua không đổi"
+    ]
+   ]
+  }
+ }
+};
   g.BCM_CASE_PATCHED = PATCH;
   (g.CASE_INTERVIEWS || []).forEach(function (c) {
+    if (EXHIBITS[c.id]) Object.assign(c.exhibits, EXHIBITS[c.id]);
     var p = PATCH[c.id];
     if (!p) return;
     apply(c.steps, p.vi);
