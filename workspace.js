@@ -99,7 +99,7 @@
     try { localStorage.setItem(PREFIX + k, JSON.stringify(d)); return true; } catch (e) { return false; }
   }
   function keys() {
-    return Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
+    return Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length)).filter((k) => k.indexOf("__") !== 0);
   }
   function open(c) {
     ctxNow = c; key = c.key;
@@ -179,6 +179,7 @@
       const res = await B.rest("user_notes?select=note_key,title,link,body,updated_at&order=updated_at.desc&limit=100");
       if (!res.ok) return;
       (await res.json()).forEach((r) => {
+        if (r.note_key && r.note_key.indexOf("__") === 0) return;
         const local = read(r.note_key), at = Date.parse(r.updated_at);
         if (local && (local.updated || 0) >= at) return;
         if (!r.body || !Array.isArray(r.body.strokes)) return;

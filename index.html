@@ -900,7 +900,37 @@ main.lib-split-wide{max-width:1340px;}
   display:inline-flex; align-items:center; justify-content:center;
 }
 .dv-tb-btn:hover,.dv-tb-btn.on{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
-.dv-page-ind{font-size:12px; font-weight:700; color:var(--ink-soft); padding:0 4px; white-space:nowrap;}
+.dv-page-ind{font-size:12px; font-weight:700; color:var(--ink-soft); padding:0 4px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;}
+.dv-page-inp{width:46px; min-height:28px; padding:2px 5px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); color:var(--ink); font-size:12px; font-weight:700; text-align:center; -moz-appearance:textfield;}
+.dv-page-inp::-webkit-outer-spin-button,.dv-page-inp::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+.dv-resume-bar{flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:6px 12px; background:var(--accent-soft); border-bottom:1px solid var(--line-soft); font-size:12.5px; color:var(--ink);}
+.dv-resume-actions{display:inline-flex; align-items:center; gap:6px;}
+.dv-resume-bar .dv-tb-btn{min-height:26px; padding:2px 8px; font-size:11.5px; background:var(--surface);}
+/* Admin PDF reading stats & in-progress shelf */
+.lib-admin-panel{margin:0 0 22px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);}
+.lib-admin-panel[hidden]{display:none;}
+.lib-stats-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+.lib-stats-head h3{font-size:16px;}
+.lib-stats-sub{font-size:12px; color:var(--ink-faint);}
+.lib-stats-grid{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-bottom:16px;}
+.lib-stat-card{background:var(--surface-2); border:1px solid var(--line-soft); border-radius:var(--radius-sm); padding:10px 12px;}
+.lib-stat-val{font-family:var(--font-mono); font-size:20px; font-weight:600; color:var(--ink); line-height:1.25;}
+.lib-stat-lbl{font-size:11.5px; color:var(--ink-faint); margin-top:3px;}
+.lib-inprog-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0 10px; padding-top:12px; border-top:1px solid var(--line-soft);}
+.lib-inprog-head h4{font-size:14.5px;}
+.lib-inprog-list{display:flex; flex-direction:column; gap:8px;}
+.lib-inprog-item{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--line-soft); border-radius:var(--radius-sm); flex-wrap:wrap;}
+.lib-inprog-main{flex:1 1 240px; min-width:0;}
+.lib-inprog-title{font-size:13.5px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.lib-inprog-meta{font-size:12px; color:var(--ink-soft); margin-top:2px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.lib-prog-track{height:4px; background:var(--line); border-radius:999px; overflow:hidden; margin-top:6px; max-width:340px;}
+.lib-prog-fill{height:100%; background:var(--accent); border-radius:999px;}
+.lib-inprog-acts{display:flex; align-items:center; gap:6px; flex:none;}
+.lib-file-prog{margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.lib-file-prog .lib-prog-track{margin-top:0; width:120px; flex:none;}
+.lib-file-prog-txt{font-family:var(--font-mono); font-size:11px; font-weight:600; color:var(--accent);}
+.lib-file-done-txt{font-family:var(--font-mono); font-size:11px; font-weight:600; color:var(--good); margin-left:6px;}
+@media (max-width:760px){.lib-stats-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}}
 .dv-searchbar{
   flex:none; display:flex; align-items:center; gap:6px; flex-wrap:wrap;
   padding:7px 12px; background:var(--surface-2); border-bottom:1px solid var(--line-soft);
@@ -1148,7 +1178,7 @@ body.focus-mode main{max-width:1440px;}
 <!-- ================= OVERVIEW ================= -->
 <section class="section" id="sec-overview">
   <h2>Luyện business case,<br> từ khái niệm đến <span class="hl">phòng phỏng vấn</span></h2>
-  <p class="lede">Bảy phần học theo thứ tự, kèm 24 case phỏng vấn, 24 đề aptitude và 48 tài liệu đọc ngay trên trang. Đăng nhập nếu muốn giữ tiến độ giữa các thiết bị.</p>
+  <p class="lede">Bảy phần học theo thứ tự, kèm 24 case phỏng vấn, 24 đề aptitude và 54 tài liệu đọc ngay trên trang. Đăng nhập nếu muốn giữ tiến độ giữa các thiết bị.</p>
 
   <div id="continue-banner"></div>
   <div id="today-case"></div>
@@ -1397,7 +1427,8 @@ body.focus-mode main{max-width:1440px;}
 <section class="section" id="sec-library">
   <div class="eyebrow cat-res">Tra cứu</div>
   <h2>Tài liệu</h2>
-  <p class="lede" id="lib-lede">48 tài liệu PDF và slide, đọc ngay trên trang, tìm được chữ trong file. Không cần tải về.</p>
+  <p class="lede" id="lib-lede">54 tài liệu PDF và slide, đọc ngay trên trang, tìm được chữ trong file. Không cần tải về.</p>
+  <div id="lib-admin-reader" hidden></div>
   <div class="lib-workspace" id="lib-workspace">
     <div class="lib-list-col">
       <div id="lib-controls">
@@ -1406,6 +1437,7 @@ body.focus-mode main{max-width:1440px;}
       <div class="lib-filter-block">
         <div class="lib-filter-row" id="lib-cat-pills"></div>
         <div class="lib-filter-row" id="lib-type-pills"></div>
+        <div class="lib-filter-row" id="lib-status-pills" style="display:none;"></div>
       </div>
       <div id="lib-count"></div>
       <div id="lib-list"></div>
@@ -1492,27 +1524,28 @@ body.focus-mode main{max-width:1440px;}
   </div>
 </div>
 
-<script defer src="data/frameworks.js?v=202612050541"></script>
+<script defer src="data/frameworks.js?v=202612072300"></script>
 <script defer src="data/quizzes.js?v=202612050537"></script>
 <script defer src="data/cases.js?v=202612050541"></script>
 <script defer src="data/cases-v2.js?v=202612051520"></script>
-<script defer src="data/content-index.js?v=202612050541"></script>
+<script defer src="data/content-index.js?v=202612072300"></script>
 <script defer src="data/schema.js?v=202612050541"></script>
 <script defer src="supabase-config.js?v=202612050541"></script>
-<script defer src="backend.js?v=202612050541"></script>
+<script defer src="backend.js?v=202612072300"></script>
 <script defer src="analytics.js?v=202612050541"></script>
 <script defer src="firebase-config.js?v=202612050541"></script>
 <script defer src="sync.js?v=202612050541"></script>
-<script defer src="doc-viewer.js?v=202612050541"></script>
-<script defer src="docgate.js?v=202612050541"></script>
+<script defer src="pdf-progress.js?v=202612072300"></script>
+<script defer src="doc-viewer.js?v=202612072300"></script>
+<script defer src="docgate.js?v=202612072300"></script>
 <script defer src="feedback.js?v=202612050541"></script>
 <script defer src="aptitude.js?v=202612050541"></script>
 <script defer src="case-interview.js?v=202612050541"></script>
 <script defer src="mock-interview.js?v=202612050700"></script>
 <script defer src="data/competitions.js?v=202612050541"></script>
 <script defer src="contests.js?v=202612050541"></script>
-<script defer src="app.js?v=202612050541"></script>
-<script defer src="workspace.js?v=202612050541"></script>
-<script defer src="i18n.js?v=202612050541"></script>
+<script defer src="app.js?v=202612072300"></script>
+<script defer src="workspace.js?v=202612072300"></script>
+<script defer src="i18n.js?v=202612072300"></script>
 </body>
 </html>

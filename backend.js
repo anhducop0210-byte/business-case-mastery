@@ -424,6 +424,7 @@
     isConfigured: isConfigured,
     getUser: getUser,
     getSession: function () { return currentSession; },
+    ensureFreshToken: ensureFreshToken,
     onAuthChange: onAuthChange,
     signInGoogle: signInGoogle,
     signOut: signOut,

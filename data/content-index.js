@@ -35,8 +35,8 @@
   };
 
   /**
-   * 48 bản ghi chuẩn cho toàn bộ thư mục docs/ (46 PDF + 2 PPTX đã chuyển sẵn PDF xem ngay).
-   * Mỗi entry giữ nguyên id ổn định cũ để tương thích hoàn toàn với assetsRead trên Firestore/localStorage.
+ * 54 bản ghi chuẩn cho toàn bộ tài liệu trên trang (48 file docs/ + 6 casebook & case study quốc tế public-docs/).
+ * Mỗi entry giữ nguyên id ổn định cũ để tương thích hoàn toàn với assetsRead trên Firestore/localStorage.
    */
   const DOCS_INDEX = [
     // ---------- KHUNG GIẢI CASE & TEMPLATE (9 + 2) ----------
@@ -914,6 +914,122 @@
       ext: "pdf",
       sizeMb: 0.47,
       cat: "aptitude",
+      difficulty: "Trung bình"
+    },
+
+    // ---------- CASEBOOKS QUỐC TẾ & UNILEVER CASE STUDY (6) ----------
+    {
+      id: "cb-wharton-2425",
+      kind: "doc",
+      title: "Wharton Consulting Club Casebook 2024–2025",
+      type: "tài liệu tham khảo",
+      category: "General",
+      tags: ["casebook", "wharton", "mba", "fmcg", "cpg", "strategy", "profitability", "market-entry"],
+      relatedModules: ["toolkit", "casetypes", "caseinterview", "practice"],
+      source: { label: "Wharton Consulting Club · 2024–2025 (280 trang)", url: "public-docs/wharton-casebook-2024-2025.pdf" },
+      addedDate: "2026-12-07",
+      viewerType: "pdf-js",
+      url: "public-docs/wharton-casebook-2024-2025.pdf",
+      previewUrl: "public-docs/wharton-casebook-2024-2025.pdf",
+      ext: "pdf",
+      sizeMb: 2.58,
+      pages: 280,
+      cat: "book",
+      difficulty: "Trung bình"
+    },
+    {
+      id: "cb-kellogg",
+      kind: "doc",
+      title: "Kellogg Consulting Club Casebook (Northwestern)",
+      type: "tài liệu tham khảo",
+      category: "Marketing",
+      tags: ["casebook", "kellogg", "mba", "fmcg", "marketing", "growth", "pricing"],
+      relatedModules: ["toolkit", "marketing", "casetypes", "caseinterview"],
+      source: { label: "Kellogg Consulting Club · Northwestern (277 trang)", url: "public-docs/kellogg-kcc-casebook.pdf" },
+      addedDate: "2026-12-07",
+      viewerType: "pdf-js",
+      url: "public-docs/kellogg-kcc-casebook.pdf",
+      previewUrl: "public-docs/kellogg-kcc-casebook.pdf",
+      ext: "pdf",
+      sizeMb: 4.83,
+      pages: 277,
+      cat: "book",
+      difficulty: "Trung bình"
+    },
+    {
+      id: "cb-upenn",
+      kind: "doc",
+      title: "Penn Case Book with Practice Cases (UPenn)",
+      type: "tài liệu tham khảo",
+      category: "General",
+      tags: ["casebook", "upenn", "market-sizing", "frameworks", "beginner"],
+      relatedModules: ["whatiscase", "toolkit", "casetypes"],
+      source: { label: "University of Pennsylvania Career Services (194 trang)", url: "public-docs/upenn-case-book.pdf" },
+      addedDate: "2026-12-07",
+      viewerType: "pdf-js",
+      url: "public-docs/upenn-case-book.pdf",
+      previewUrl: "public-docs/upenn-case-book.pdf",
+      ext: "pdf",
+      sizeMb: 1.87,
+      pages: 194,
+      cat: "book",
+      difficulty: "Cơ bản"
+    },
+    {
+      id: "cb-esade",
+      kind: "doc",
+      title: "ESADE MBA Consulting Club Casebook",
+      type: "tài liệu tham khảo",
+      category: "General",
+      tags: ["casebook", "esade", "mba", "bcg", "strategy", "operations"],
+      relatedModules: ["toolkit", "casetypes", "caseinterview"],
+      source: { label: "ESADE MBA Consulting Club (108 trang)", url: "public-docs/esade-mba-casebook.pdf" },
+      addedDate: "2026-12-07",
+      viewerType: "pdf-js",
+      url: "public-docs/esade-mba-casebook.pdf",
+      previewUrl: "public-docs/esade-mba-casebook.pdf",
+      ext: "pdf",
+      sizeMb: 1.6,
+      pages: 108,
+      cat: "book",
+      difficulty: "Trung bình"
+    },
+    {
+      id: "cb-notredame",
+      kind: "doc",
+      title: "University of Notre Dame Consulting Case Book",
+      type: "tài liệu tham khảo",
+      category: "General",
+      tags: ["casebook", "notre-dame", "consulting", "frameworks", "networking"],
+      relatedModules: ["whatiscase", "toolkit", "practice"],
+      source: { label: "University of Notre Dame Consulting Connect (340 trang)", url: "public-docs/notre-dame-case-book.pdf" },
+      addedDate: "2026-12-07",
+      viewerType: "pdf-js",
+      url: "public-docs/notre-dame-case-book.pdf",
+      previewUrl: "public-docs/notre-dame-case-book.pdf",
+      ext: "pdf",
+      sizeMb: 7.88,
+      pages: 340,
+      cat: "book",
+      difficulty: "Cơ bản"
+    },
+    {
+      id: "cs-unilever-2024",
+      kind: "doc",
+      title: "Case Study: Unilever — Chiến lược & Phát triển bền vững (2024)",
+      type: "tài liệu tham khảo",
+      category: "Real Case",
+      tags: ["unilever", "fmcg", "strategy", "sustainability", "brand-portfolio", "case-study"],
+      relatedModules: ["marketing", "casetypes", "practice", "ind-fmcg"],
+      source: { label: "UPF Barcelona School of Management · 2024 (11 trang)", url: "public-docs/unilever-case-study-2024.pdf" },
+      addedDate: "2026-12-07",
+      viewerType: "pdf-js",
+      url: "public-docs/unilever-case-study-2024.pdf",
+      previewUrl: "public-docs/unilever-case-study-2024.pdf",
+      ext: "pdf",
+      sizeMb: 0.88,
+      pages: 11,
+      cat: "practice",
       difficulty: "Trung bình"
     }
   ];

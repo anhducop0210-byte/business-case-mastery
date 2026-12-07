@@ -698,8 +698,48 @@ function renderQuizRunner(){
    ============================================================ */
 let libCat = "all";
 let libType = "all";
+let libStatus = "all";
 let libViewingId = null;
 let prevLibMobileState = null;
+
+function isAdminProgressEnabled(){
+  return Boolean(window.BCMPdfProgress && BCMPdfProgress.isEnabled && BCMPdfProgress.isEnabled());
+}
+function formatReadDuration(sec){
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if(s <= 0) return "0 phút";
+  if(s < 60) return "< 1 phút";
+  const mins = Math.round(s / 60);
+  if(mins < 60) return mins + " phút";
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? (h + "g " + m + "p") : (h + " giờ");
+}
+function relativeTimeVi(ts){
+  if(!ts) return "";
+  const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+  if(diffSec < 60) return "Vừa xong";
+  if(diffSec < 3600) return Math.floor(diffSec / 60) + " phút trước";
+  if(diffSec < 86400) return Math.floor(diffSec / 3600) + " giờ trước";
+  return Math.floor(diffSec / 86400) + " ngày trước";
+}
+function wireDocPrefetch(rootEl){
+  if(!rootEl) return;
+  rootEl.querySelectorAll("[data-lib-open]").forEach(btn=>{
+    let timer = null;
+    btn.addEventListener("pointerenter", ()=>{
+      const id = btn.getAttribute("data-lib-open");
+      if(!id) return;
+      timer = setTimeout(()=>{
+        if(window.BCMDocViewer && BCMDocViewer.prefetchEngine) BCMDocViewer.prefetchEngine();
+        if(window.BCMDocGate && BCMDocGate.prefetchSign) BCMDocGate.prefetchSign(id);
+      }, 150);
+    });
+    btn.addEventListener("pointerleave", ()=>{
+      if(timer){ clearTimeout(timer); timer = null; }
+    });
+  });
+}
 
 function isTouchIPadOrMobile(){
   if(window.innerWidth < 1024) return true;
@@ -753,10 +793,32 @@ function renderLibReadBadge(assetId){
 }
 function libRowHTML(a){
   if(!a) return "";
+  const adminProg = isAdminProgressEnabled();
+  const prog = adminProg ? BCMPdfProgress.get(a.id) : null;
   const readMap = (window.BCMSync && BCMSync.getAssetsRead) ? BCMSync.getAssetsRead() : {};
   const isRead = Boolean(readMap[a.id]);
   const activeCls = (!isTouchIPadOrMobile() && libViewingId === a.id) ? " viewing" : "";
-  const readBadge = isRead ? '<span class="file-read-tag">✓ Đã đọc</span>' : '';
+  let readBadge = "";
+  let progBarHTML = "";
+  let openLabel = "Xem";
+
+  if(adminProg){
+    if(prog && prog.status === "completed"){
+      const totStr = prog.totalPages ? (" · " + prog.totalPages + "/" + prog.totalPages + " trang") : "";
+      readBadge = `<span class="lib-file-done-txt">Đã đọc xong${totStr}</span>`;
+      openLabel = "Xem lại";
+    } else if(prog && prog.status === "reading"){
+      const pageStr = prog.totalPages ? (prog.page + "/" + prog.totalPages) : String(prog.page);
+      progBarHTML = `<div class="lib-file-prog">
+        <div class="lib-prog-track"><div class="lib-prog-fill" style="width:${prog.pct}%"></div></div>
+        <span class="lib-file-prog-txt">Đang đọc · Trang ${pageStr} (${prog.pct}%)</span>
+      </div>`;
+      openLabel = "Đọc tiếp";
+    }
+  } else {
+    readBadge = isRead ? '<span class="file-read-tag">✓ Đã đọc</span>' : '';
+  }
+
   const sz = a.sizeMb != null ? a.sizeMb : a.mb;
   const relItems = (window.BCMContentIndex && BCMContentIndex.getRelatedContentForDoc)
     ? BCMContentIndex.getRelatedContentForDoc(a.id).slice(0, 3)
@@ -775,13 +837,77 @@ function libRowHTML(a){
       </div>
       <div class="t">${esc(a.title)}</div>
       <div class="d">${Number(sz).toFixed(2)} MB · .${a.ext}${a.viewerType==="converted-pdf"?" (xem bản PDF)":""}${srcLine}${readBadge}</div>
+      ${progBarHTML}
       ${relHTML}
     </div>
     <div class="file-actions">
-      <button type="button" class="go" data-lib-open="${esc(a.id)}">Xem</button>
+      <button type="button" class="go" data-lib-open="${esc(a.id)}">${openLabel}</button>
       <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>
     </div>
   </div>`;
+}
+function renderLibAdminPanel(){
+  const host = document.getElementById("lib-admin-reader");
+  if(!host) return;
+  if(!isAdminProgressEnabled()){
+    host.hidden = true;
+    host.className = "";
+    host.innerHTML = "";
+    return;
+  }
+  const stats = BCMPdfProgress.getStats(ASSETS);
+  const inProg = BCMPdfProgress.getInProgressList(ASSETS);
+  const inProgHTML = inProg.length
+    ? `<div class="lib-inprog-list">${inProg.map(item => {
+        const d = item.doc, p = item.progress;
+        const pageStr = p.totalPages ? (`Trang ${p.page} / ${p.totalPages} (${p.pct}%)`) : (`Trang ${p.page}`);
+        const ago = relativeTimeVi(p.updatedAt);
+        return `<div class="lib-inprog-item">
+          <div class="lib-inprog-main">
+            <div class="lib-inprog-title" title="${esc(d.title)}">${esc(d.title)}</div>
+            <div class="lib-inprog-meta">
+              <span>${esc(d.category || "General")}</span>
+              <span class="mono">${esc(pageStr)}</span>
+              ${ago ? `<span>· ${esc(ago)}</span>` : ""}
+            </div>
+            <div class="lib-prog-track"><div class="lib-prog-fill" style="width:${p.pct}%"></div></div>
+          </div>
+          <div class="lib-inprog-acts">
+            <button type="button" class="go" data-lib-open="${esc(d.id)}">Đọc tiếp</button>
+            <button type="button" class="pill-btn" data-lib-complete="${esc(d.id)}" data-lib-total="${p.totalPages || 0}">Xong</button>
+          </div>
+        </div>`;
+      }).join("")}</div>`
+    : `<p style="font-size:13px;color:var(--ink-faint);">Chưa có tài liệu nào đang đọc dở. Mở một file PDF bất kỳ để tự lưu vị trí trang.</p>`;
+
+  host.hidden = false;
+  host.className = "lib-admin-panel";
+  host.innerHTML = `<div class="lib-stats-head">
+      <h3>Thống kê đọc tài liệu</h3>
+      <span class="lib-stats-sub">Tự lưu trang đang đọc cho tài khoản quản trị</span>
+    </div>
+    <div class="lib-stats-grid">
+      <div class="lib-stat-card"><div class="lib-stat-val">${stats.inProgressCount}</div><div class="lib-stat-lbl">Đang đọc dở</div></div>
+      <div class="lib-stat-card"><div class="lib-stat-val">${stats.completedCount} / ${stats.totalDocs}</div><div class="lib-stat-lbl">Đã đọc xong</div></div>
+      <div class="lib-stat-card"><div class="lib-stat-val">${stats.totalPagesRead}</div><div class="lib-stat-lbl">Trang đã đọc</div></div>
+      <div class="lib-stat-card"><div class="lib-stat-val">${esc(formatReadDuration(stats.totalReadSeconds))}</div><div class="lib-stat-lbl">Thời gian đọc · TB ${stats.avgProgressPct}%</div></div>
+    </div>
+    <div class="lib-inprog-head">
+      <h4>Các file đang đọc dở (${inProg.length})</h4>
+    </div>
+    ${inProgHTML}`;
+
+  host.querySelectorAll("[data-lib-open]").forEach(btn => {
+    btn.addEventListener("click", () => openLibViewer(btn.getAttribute("data-lib-open")));
+  });
+  host.querySelectorAll("[data-lib-complete]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-lib-complete");
+      const tot = Number(btn.getAttribute("data-lib-total")) || 0;
+      if(id && window.BCMPdfProgress) BCMPdfProgress.markCompleted(id, tot);
+    });
+  });
+  wireDocPrefetch(host);
 }
 function renderLibPills(){
   const cats = ["all", ...(window.BCM_DOC_CATEGORIES || ["General","Marketing","Finance","Industry","Aptitude","Real Case"])];
@@ -792,19 +918,54 @@ function renderLibPills(){
     types.map(t=>`<button type="button" class="pill-btn ${t===libType?'on':''}" data-doctype="${esc(t)}">${t==="all"?"Tất cả loại":esc(t)}</button>`).join(""));
   document.querySelectorAll("[data-cat]").forEach(b=> b.addEventListener("click", ()=>{ libCat=b.getAttribute("data-cat"); renderLibPills(); renderLibList(); }));
   document.querySelectorAll("[data-doctype]").forEach(b=> b.addEventListener("click", ()=>{ libType=b.getAttribute("data-doctype"); renderLibPills(); renderLibList(); }));
+
+  const statusRow = document.getElementById("lib-status-pills");
+  if(statusRow){
+    if(isAdminProgressEnabled()){
+      const statuses = [
+        ["all", "Tất cả"],
+        ["reading", "Đang đọc dở"],
+        ["completed", "Đã xong"],
+        ["unread", "Chưa đọc"]
+      ];
+      statusRow.style.display = "flex";
+      statusRow.innerHTML = `<span class="lib-filter-lbl">Trạng thái:</span>` +
+        statuses.map(s=>`<button type="button" class="pill-btn ${s[0]===libStatus?'on':''}" data-libstatus="${s[0]}">${s[1]}</button>`).join("");
+      statusRow.querySelectorAll("[data-libstatus]").forEach(b=>{
+        b.addEventListener("click", ()=>{ libStatus=b.getAttribute("data-libstatus"); renderLibPills(); renderLibList(); });
+      });
+    } else {
+      libStatus = "all";
+      statusRow.style.display = "none";
+      statusRow.innerHTML = "";
+    }
+  }
 }
 function renderLibList(){
   prevLibMobileState = isTouchIPadOrMobile();
   if(prevLibMobileState && libViewingId) closeLibViewer();
   const q = (document.getElementById("lib-search").value||"").trim();
-  const items = (window.BCMContentIndex && BCMContentIndex.getDocs)
+  let items = (window.BCMContentIndex && BCMContentIndex.getDocs)
     ? BCMContentIndex.getDocs({ category: libCat, type: libType, query: q })
     : ASSETS.filter(a => (libCat==="all"||a.category===libCat||a.cat===libCat) && a.title.toLowerCase().includes(q.toLowerCase()));
+  if(isAdminProgressEnabled() && libStatus !== "all"){
+    items = items.filter(a => {
+      const p = BCMPdfProgress.get(a.id);
+      if(libStatus === "reading") return Boolean(p && p.status === "reading");
+      if(libStatus === "completed") return Boolean(p && p.status === "completed");
+      if(libStatus === "unread") return !p;
+      return true;
+    });
+  }
+  const listEl = document.getElementById("lib-list");
+  const prevScroll = listEl ? listEl.scrollTop : 0;
   document.getElementById("lib-count").textContent = items.length + " / " + ASSETS.length + " tài liệu";
   mount("lib-list", items.map(libRowHTML).join("") || '<p style="color:var(--ink-faint);font-size:13px;">Không tìm thấy tài liệu phù hợp bộ lọc hiện tại.</p>');
-  document.querySelectorAll("[data-lib-open]").forEach(btn=>{
+  if(listEl && prevScroll) listEl.scrollTop = prevScroll;
+  document.querySelectorAll("#lib-list [data-lib-open]").forEach(btn=>{
     btn.addEventListener("click", ()=> openLibViewer(btn.getAttribute("data-lib-open")));
   });
+  wireDocPrefetch(document.getElementById("lib-list"));
 }
 
 /* ============================================================
@@ -920,6 +1081,9 @@ function go(hash, fromUser){
   if(target !== "caseinterview" && window.BCMCaseInterview && BCMCaseInterview.hideFloatingCalc){
     BCMCaseInterview.hideFloatingCalc();
   }
+  if(target === "library" || target === "practice"){
+    if(window.BCMDocViewer && BCMDocViewer.warmPdfJs) BCMDocViewer.warmPdfJs();
+  }
   if(target !== "library"){
     closeLibViewer();
   } else {
@@ -931,6 +1095,7 @@ function go(hash, fromUser){
       libCat = "all";
       libType = "all";
     }
+    renderLibAdminPanel();
     renderLibPills();
     renderLibList();
   }
@@ -1220,7 +1385,12 @@ function init(){
   wireAuthModal();
   if(window.BCMSync){
     BCMSync.init({
-      onAuthChange: function(st){ renderAuthUI(st); },
+      onAuthChange: function(st){
+        renderAuthUI(st);
+        renderLibAdminPanel();
+        renderLibPills();
+        renderLibList();
+      },
       onDataChange: function(){
         refreshProgress();
         renderContinueBanner();
@@ -1240,12 +1410,19 @@ function init(){
       onOpenConfigModal: openAuthModal
     });
   }
+  if(window.BCMPdfProgress && BCMPdfProgress.onChange){
+    BCMPdfProgress.onChange(function(){
+      renderLibAdminPanel();
+      renderLibPills();
+      renderLibList();
+    });
+  }
   renderRoadmap(); renderTodayCase(); renderFunnel(); renderSkills(); renderFAQ();
   renderProcess(); renderFrameworks(); renderToolkitFiles();
   renderMkt4P(); renderBrandFunnel(); renderMarketingFiles();
   renderCaseTypes(); renderPractice(); renderAptitude(); wireAptTabs(); renderQuizRoot();
   if(window.BCMCaseInterview) BCMCaseInterview.mount("case-root");
-  renderLibPills(); renderLibList();
+  renderLibAdminPanel(); renderLibPills(); renderLibList();
   document.getElementById("lib-search").addEventListener("input", renderLibList);
   document.addEventListener("click", e=>{
     const viewBtn = e.target && e.target.closest ? e.target.closest("[data-doc-view]") : null;

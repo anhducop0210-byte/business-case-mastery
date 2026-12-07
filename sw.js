@@ -1,6 +1,6 @@
 /* Lưu giao diện trên máy để lần mở sau gần như tức thì.
  * Chỉ cache file của chính trang này; tài liệu riêng tư, Supabase và trang quản trị không đụng tới. */
-const CACHE = "bcm-shell-v1";
+const CACHE = "bcm-shell-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

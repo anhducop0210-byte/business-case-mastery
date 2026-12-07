@@ -29,8 +29,8 @@
     "Đang đồng bộ...": "Syncing...", "Giao diện:": "Theme:", "Sáng": "Light", "Tối": "Dark", "Theo hệ thống": "System",
     "Quyền riêng tư": "Privacy", "Luyện": "Practice", "Đề thật": "Cases",
     "Luyện business case,": "Practice business cases,", "từ khái niệm đến": "from the basics to", "phòng phỏng vấn": "the interview room",
-    "Bảy phần học theo thứ tự, kèm 24 case phỏng vấn, 24 đề aptitude và 48 tài liệu đọc ngay trên trang. Đăng nhập nếu muốn giữ tiến độ giữa các thiết bị.":
-      "Seven modules in order, plus 24 interview cases, 24 aptitude tests and 48 documents you can read online. Sign in to keep your progress across devices. Lesson content is in Vietnamese.",
+    "Bảy phần học theo thứ tự, kèm 24 case phỏng vấn, 24 đề aptitude và 54 tài liệu đọc ngay trên trang. Đăng nhập nếu muốn giữ tiến độ giữa các thiết bị.":
+      "Seven modules in order, plus 24 interview cases, 24 aptitude tests and 54 documents you can read online. Sign in to keep your progress across devices. Lesson content is in Vietnamese.",
     "Bộ guideline tổng (185MB) và video bài giảng quá lớn để đưa lên web. Nội dung chính đã được viết lại trong các phần trên; video vẫn cần mở trên máy.":
       "The full guideline (185MB) and lecture videos are too large for the web. The core content is rewritten in the modules above.",
     "Case hôm nay": "Case of the day", "Giải case này": "Solve this case", "Tiếp tục học:": "Continue:", "Vào tiếp →": "Resume →",
@@ -42,7 +42,7 @@
     "Luyện Aptitude Test": "Aptitude test practice", "Numerical, Verbal, Logic — luyện tốc độ cho vòng 2.": "Numerical, verbal and logical speed practice for round two.",
     "Case Interview Thực Chiến": "Live case interview", "Mô phỏng McKinsey / Bain / BCG & Finance Case 6 bước kèm giải mã ý đồ ra đề.": "Six-step McKinsey/Bain/BCG and finance case simulations with the intent behind each.",
     "Lọc theo mảng và loại, đọc PDF và slide ngay trên trang.": "Filter by area and type; read PDFs and slides online.",
-    "24 đề": "24 tests", "24 case": "24 cases", "48 file": "48 files",
+    "24 đề": "24 tests", "24 case": "24 cases", "54 file": "54 files",
     "Cuộc thi business case cho sinh viên": "Business case competitions for students",
     "Nhìn trước một năm để chuẩn bị. Lịch dự đoán dựa trên các mùa trước, hãy kiểm tra với ban tổ chức. Bấm vào một dòng để xem chi tiết. Cập nhật lần cuối":
       "Plan a year ahead. Dates are estimated from past seasons, so check with the organisers. Click a row for details (details are in Vietnamese). Last updated",

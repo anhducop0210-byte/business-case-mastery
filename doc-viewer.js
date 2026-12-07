@@ -12,12 +12,14 @@
   const PDFJS_SCRIPT_URL = "vendor/pdfjs/pdf.min.js";
   const PDFJS_WORKER_URL = "vendor/pdfjs/pdf.worker.min.js";
   const PDF_CACHE_NAME = "bcm-pdf-cache-v1";
-  const MAX_CACHE_BYTES = 8 * 1024 * 1024;
+  const MAX_MEM_BYTES = 12 * 1024 * 1024;
+  const MAX_DISK_BYTES = 15 * 1024 * 1024;
+  const MAX_MEM_ENTRIES = 6;
   const LOAD_TIMEOUT_MS = 25000;
 
   let pdfJsPromise = null;
   let prefetched = false;
-  let memBufCache = []; // LRU up to 2 entries: { url, buf }
+  let memBufCache = []; // LRU up to 6 entries: { key, buf }
   let activeModalEl = null;
   let activeController = null;
   let prevBodyOverflow = "";
@@ -30,24 +32,24 @@
     }
   }
 
-  function rememberMemBuf(url, buf) {
-    if (!buf || buf.byteLength > MAX_CACHE_BYTES) return;
-    memBufCache = memBufCache.filter(function (x) { return x.url !== url; });
-    memBufCache.unshift({ url: url, buf: buf });
-    if (memBufCache.length > 2) memBufCache.pop();
+  function rememberMemBuf(cacheKey, buf) {
+    if (!cacheKey || !buf || buf.byteLength > MAX_MEM_BYTES) return;
+    memBufCache = memBufCache.filter(function (x) { return x.key !== cacheKey; });
+    memBufCache.unshift({ key: cacheKey, buf: buf });
+    if (memBufCache.length > MAX_MEM_ENTRIES) memBufCache.pop();
   }
 
-  async function tryGetCachedPdfBuffer(url) {
-    const abs = absDocUrl(url);
-    const memHit = memBufCache.find(function (x) { return x.url === abs; });
+  async function tryGetCachedPdfBuffer(url, cacheKey, isPrivate) {
+    const memHit = cacheKey ? memBufCache.find(function (x) { return x.key === cacheKey; }) : null;
     if (memHit && memHit.buf) return memHit.buf.slice(0);
-    if (global.caches && global.caches.open) {
+    if (!isPrivate && global.caches && global.caches.open) {
+      const abs = absDocUrl(url);
       try {
         const cache = await global.caches.open(PDF_CACHE_NAME);
         const match = await cache.match(abs);
         if (match && match.ok) {
           const buf = await match.arrayBuffer();
-          rememberMemBuf(abs, buf);
+          rememberMemBuf(cacheKey || abs, buf);
           return buf.slice(0);
         }
       } catch (e) {}
@@ -55,28 +57,32 @@
     return null;
   }
 
-  function warmPdfCacheInBackground(url) {
-    const abs = absDocUrl(url);
+  function warmPdfCacheInBackground(url, cacheKey, isPrivate, sizeMb) {
     if (!global.fetch) return;
+    if (isPrivate && sizeMb != null && sizeMb > 12.0) return;
+    if (!isPrivate && sizeMb != null && sizeMb > 15.0) return;
+    const abs = absDocUrl(url);
+    const key = cacheKey || abs;
     setTimeout(function () {
       try {
-        if (memBufCache.some(function (x) { return x.url === abs; })) return;
+        if (memBufCache.some(function (x) { return x.key === key; })) return;
         global.fetch(abs).then(function (resp) {
           if (!resp || !resp.ok) return null;
           const cl = Number(resp.headers.get("Content-Length") || 0);
-          if (cl > MAX_CACHE_BYTES) return null;
-          if (global.caches && global.caches.open) {
+          if (cl > MAX_DISK_BYTES) return null;
+          if (!isPrivate && global.caches && global.caches.open) {
             const clone = resp.clone();
             global.caches.open(PDF_CACHE_NAME).then(function (cache) {
               cache.put(abs, clone).catch(function () {});
             }).catch(function () {});
           }
+          if (cl > MAX_MEM_BYTES) return null;
           return resp.arrayBuffer();
         }).then(function (buf) {
-          if (buf) rememberMemBuf(abs, buf);
+          if (buf) rememberMemBuf(key, buf);
         }).catch(function () {});
       } catch (e) {}
-    }, 800);
+    }, 600);
   }
 
   function prefetchEngine() {
@@ -91,6 +97,17 @@
         document.head.appendChild(lk);
       } catch (e) {}
     });
+  }
+
+  function warmPdfJs() {
+    prefetchEngine();
+    if (global.pdfjsLib || pdfJsPromise) return;
+    const run = function () { loadPdfJs().catch(function () {}); };
+    if (typeof global.requestIdleCallback === "function") {
+      global.requestIdleCallback(run, { timeout: 1200 });
+    } else {
+      setTimeout(run, 350);
+    }
   }
 
   function esc(s) {
@@ -180,6 +197,7 @@
     if (global.BCMAnalytics && global.BCMAnalytics.track) {
       global.BCMAnalytics.track("doc_view", (global.location && global.location.hash) || "#library", doc.id);
     }
+    if (global.BCMPdfProgress && global.BCMPdfProgress.isEnabled && global.BCMPdfProgress.isEnabled()) return;
     document.querySelectorAll('.file[data-asset-track="' + CSS.escape(doc.id) + '"] .meta .d').forEach(function (el) {
       if (!el.querySelector(".file-read-tag")) {
         el.insertAdjacentHTML("beforeend", '<span class="file-read-tag">✓ Đã đọc</span>');
@@ -212,6 +230,10 @@
     const origUrl = doc.url || pdfUrl;
     const extUpper = String(doc.ext || "pdf").toUpperCase();
     const showConvertedBanner = isConverted;
+    const isPrivate = Boolean(doc.isPrivate || /^docs\//i.test(String(doc.url || "")));
+    const cacheKey = doc.cacheKey || doc.id || absDocUrl(pdfUrl);
+    const progApi = global.BCMPdfProgress;
+    const trackProgress = Boolean(progApi && progApi.isEnabled && progApi.isEnabled() && doc && doc.id && String(doc.id).indexOf("__") !== 0);
 
     let destroyed = false;
     let pdfDoc = null;
@@ -228,6 +250,10 @@
     let searchActiveIdx = -1;
     let lastQuery = "";
     let watchdogTimer = null;
+    let progThrottleTimer = null;
+    let readTickerTimer = null;
+    let lastReadTickAt = Date.now();
+    let readyToSaveProgress = false;
 
     container.innerHTML =
       '<div class="dv-shell">' +
@@ -245,7 +271,7 @@
         '<div class="dv-toolbar" role="toolbar" aria-label="Điều khiển xem PDF">' +
           '<div class="dv-tb-group">' +
             '<button type="button" class="dv-tb-btn" data-dv-prev title="Trang trước">‹</button>' +
-            '<span class="dv-page-ind mono"><span data-dv-cur>1</span> / <span data-dv-tot>…</span></span>' +
+            '<span class="dv-page-ind mono"><input type="number" class="dv-page-inp mono" data-dv-cur-inp min="1" value="1" aria-label="Trang hiện tại"> / <span data-dv-tot>…</span></span>' +
             '<button type="button" class="dv-tb-btn" data-dv-next title="Trang sau">›</button>' +
           "</div>" +
           '<div class="dv-tb-group">' +
@@ -255,6 +281,7 @@
           "</div>" +
           '<div class="dv-tb-group">' +
             '<button type="button" class="dv-tb-btn" data-dv-search-toggle title="Tìm chữ trong PDF">Tìm chữ</button>' +
+            (trackProgress ? '<button type="button" class="dv-tb-btn" data-dv-done-toggle title="Đánh dấu đã đọc xong">Đánh dấu xong</button>' : "") +
           "</div>" +
         "</div>" +
         '<div class="dv-searchbar" data-dv-searchbar style="display:none;">' +
@@ -264,6 +291,7 @@
           '<button type="button" class="dv-tb-btn" data-dv-find-prev title="Kết quả trước">‹</button>' +
           '<button type="button" class="dv-tb-btn" data-dv-find-next title="Kết quả tiếp">›</button>' +
         "</div>" +
+        '<div class="dv-resume-bar" data-dv-resume style="display:none;"></div>' +
         (showConvertedBanner
           ? '<div class="dv-info-strip"><span>Bản xem trực tuyến dạng PDF (chuyển sẵn từ slide gốc <b>.pptx</b> — không phụ thuộc server ngoài). Dùng nút <b>⬇ Tải gốc</b> ở góc phải nếu bạn cần chỉnh sửa PowerPoint.</span></div>'
           : "") +
@@ -276,13 +304,69 @@
       "</div>";
 
     const stageEl = container.querySelector("[data-dv-stage]");
-    const curEl = container.querySelector("[data-dv-cur]");
+    const curInp = container.querySelector("[data-dv-cur-inp]");
     const totEl = container.querySelector("[data-dv-tot]");
     const zoomLbl = container.querySelector(".dv-zoom-lbl");
     const searchBar = container.querySelector("[data-dv-searchbar]");
     const searchInp = container.querySelector("[data-dv-q]");
     const findCountEl = container.querySelector("[data-dv-find-count]");
     const loadingMsgEl = container.querySelector("[data-dv-load-msg]");
+    const resumeBar = container.querySelector("[data-dv-resume]");
+    const doneToggleBtn = container.querySelector("[data-dv-done-toggle]");
+
+    function setCurPageUI(p) {
+      if (curInp && global.document && global.document.activeElement !== curInp) {
+        curInp.value = String(p);
+      }
+    }
+
+    function syncDoneToggleUI() {
+      if (!doneToggleBtn || !trackProgress) return;
+      const cur = progApi.get(doc.id);
+      const isDone = Boolean(cur && cur.status === "completed");
+      doneToggleBtn.classList.toggle("on", isDone);
+      doneToggleBtn.textContent = isDone ? "Đã xong" : "Đánh dấu xong";
+    }
+
+    function consumeElapsedSeconds() {
+      const now = Date.now();
+      if (global.document && global.document.visibilityState === "hidden") {
+        lastReadTickAt = now;
+        return 0;
+      }
+      const sec = Math.max(0, Math.min(30, Math.round((now - lastReadTickAt) / 1000)));
+      lastReadTickAt = now;
+      return sec;
+    }
+
+    function flushProgressNow() {
+      if (!trackProgress || !readyToSaveProgress || !pdfDoc) return;
+      if (progThrottleTimer) {
+        clearTimeout(progThrottleTimer);
+        progThrottleTimer = null;
+      }
+      progApi.recordProgress(doc.id, {
+        page: currentPage,
+        totalPages: pdfDoc.numPages,
+        addSeconds: consumeElapsedSeconds()
+      });
+      syncDoneToggleUI();
+    }
+
+    function scheduleProgressSave() {
+      if (!trackProgress || !readyToSaveProgress || !pdfDoc) return;
+      if (progThrottleTimer) return;
+      progThrottleTimer = setTimeout(function () {
+        progThrottleTimer = null;
+        if (destroyed || !pdfDoc) return;
+        progApi.recordProgress(doc.id, {
+          page: currentPage,
+          totalPages: pdfDoc.numPages,
+          addSeconds: consumeElapsedSeconds()
+        });
+        syncDoneToggleUI();
+      }, 1200);
+    }
 
     if (opts.onClose) {
       const closeBtn = container.querySelector("[data-dv-close]");
@@ -371,6 +455,27 @@
       });
     }
 
+    function recycleDistantCanvases(anchorPage) {
+      let renderedCount = 0;
+      for (let i = 0; i < pageStates.length; i++) {
+        if (pageStates[i].renderedScale > 0) renderedCount++;
+      }
+      if (renderedCount <= 18) return;
+      for (let i = 0; i < pageStates.length; i++) {
+        const st = pageStates[i];
+        if (st.renderedScale > 0 && !st.rendering && Math.abs(st.pageNum - anchorPage) > 12) {
+          if (st.renderTask && st.renderTask.cancel) {
+            try { st.renderTask.cancel(); } catch (e) {}
+          }
+          st.canvas.width = 0;
+          st.canvas.height = 0;
+          st.renderedScale = 0;
+          st.viewport = null;
+          st.wrap.classList.remove("ready");
+        }
+      }
+    }
+
     async function renderSinglePage(state) {
       if (destroyed || !pdfDoc || state.renderedScale === state.targetScale || state.rendering) return;
       state.rendering = true;
@@ -407,6 +512,7 @@
         state.renderedScale = scaleNow;
         state.wrap.classList.add("ready");
         renderMatchHighlights(state);
+        recycleDistantCanvases(currentPage);
       } catch (err) {
         if (err && err.name === "RenderingCancelledException") return;
       } finally {
@@ -453,18 +559,26 @@
       }
       if (best !== currentPage) {
         currentPage = best;
-        curEl.textContent = String(currentPage);
+        setCurPageUI(currentPage);
+        scheduleProgressSave();
       }
     }
 
-    function scrollToPage(pageNum) {
+    function scrollToPage(pageNum, instant) {
+      if (!pageStates.length) return;
       const idx = Math.max(1, Math.min(pageStates.length, pageNum)) - 1;
       const st = pageStates[idx];
       if (!st) return;
       currentPage = st.pageNum;
-      curEl.textContent = String(currentPage);
-      stageEl.scrollTo({ top: Math.max(0, st.wrap.offsetTop - 10), behavior: "smooth" });
+      setCurPageUI(currentPage);
+      const top = Math.max(0, st.wrap.offsetTop - 10);
+      if (instant) {
+        stageEl.scrollTop = top;
+      } else {
+        stageEl.scrollTo({ top: top, behavior: "smooth" });
+      }
       renderSinglePage(st);
+      scheduleProgressSave();
     }
 
     async function ensureTextExtracted() {
@@ -527,6 +641,36 @@
     // Bind toolbar actions
     container.querySelector("[data-dv-prev]").addEventListener("click", function () { scrollToPage(currentPage - 1); });
     container.querySelector("[data-dv-next]").addEventListener("click", function () { scrollToPage(currentPage + 1); });
+    if (curInp) {
+      const commitPageInput = function () {
+        const val = parseInt(curInp.value, 10);
+        if (Number.isFinite(val) && pageStates.length) {
+          scrollToPage(val, true);
+          curInp.value = String(currentPage);
+        } else {
+          curInp.value = String(currentPage);
+        }
+      };
+      curInp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitPageInput();
+          curInp.blur();
+        }
+      });
+      curInp.addEventListener("change", commitPageInput);
+    }
+    if (doneToggleBtn && trackProgress) {
+      doneToggleBtn.addEventListener("click", function () {
+        const cur = progApi.get(doc.id);
+        if (cur && cur.status === "completed") {
+          progApi.markReading(doc.id, currentPage);
+        } else {
+          progApi.markCompleted(doc.id, pdfDoc ? pdfDoc.numPages : 0);
+        }
+        syncDoneToggleUI();
+      });
+    }
     container.querySelector("[data-dv-zout]").addEventListener("click", function () {
       const base = zoomMode === "fit" && pageStates[0] ? pageStates[0].targetScale : fixedScale;
       zoomMode = "fixed";
@@ -580,7 +724,7 @@
     const tOpenStart = (global.performance && global.performance.now) ? global.performance.now() : Date.now();
     let cacheHit = false;
     armWatchdog("Không khởi tạo được PDF.js trong thời gian cho phép.");
-    Promise.all([loadPdfJs(), tryGetCachedPdfBuffer(pdfUrl)]).then(function (pair) {
+    Promise.all([loadPdfJs(), tryGetCachedPdfBuffer(pdfUrl, cacheKey, isPrivate)]).then(function (pair) {
       if (destroyed) return;
       const pdfjs = pair[0];
       const cachedBuf = pair[1];
@@ -597,8 +741,8 @@
           withCredentials: false,
           disableRange: false,
           disableStream: false,
-          disableAutoFetch: true,
-          rangeChunkSize: 65536
+          disableAutoFetch: Boolean(doc.sizeMb && doc.sizeMb > 6.0),
+          rangeChunkSize: 262144
         });
         loadingTask.onProgress = function (prog) {
           if (destroyed) return;
@@ -615,9 +759,17 @@
       clearWatchdog();
       pdfDoc = docObj;
       totEl.textContent = String(pdfDoc.numPages);
-      curEl.textContent = "1";
+      if (curInp) curInp.max = String(pdfDoc.numPages);
       stageEl.innerHTML = "";
       pageStates = [];
+
+      const savedProg = trackProgress ? progApi.get(doc.id) : null;
+      let initialPage = 1;
+      if (opts && opts.startPage) {
+        initialPage = Math.max(1, Math.min(pdfDoc.numPages, Math.floor(Number(opts.startPage) || 1)));
+      } else if (savedProg && savedProg.status !== "completed" && savedProg.page > 1 && savedProg.page <= pdfDoc.numPages) {
+        initialPage = savedProg.page;
+      }
 
       const firstPage = await pdfDoc.getPage(1);
       if (destroyed) return;
@@ -662,6 +814,30 @@
       stageEl.appendChild(frag);
       updateZoomLabel();
 
+      currentPage = initialPage;
+      setCurPageUI(initialPage);
+      if (initialPage > 1 && pageStates[initialPage - 1]) {
+        stageEl.scrollTop = Math.max(0, pageStates[initialPage - 1].wrap.offsetTop - 10);
+        if (resumeBar) {
+          resumeBar.innerHTML =
+            '<span>Đã mở lại từ trang <b>' + initialPage + ' / ' + pdfDoc.numPages + '</b></span>' +
+            '<div class="dv-resume-actions">' +
+              '<button type="button" class="dv-tb-btn" data-dv-go-start>Về trang 1</button>' +
+              '<button type="button" class="dv-tb-btn" data-dv-dismiss-resume aria-label="Ẩn thông báo">✕</button>' +
+            '</div>';
+          resumeBar.style.display = "flex";
+          const goStartBtn = resumeBar.querySelector("[data-dv-go-start]");
+          const dismissBtn = resumeBar.querySelector("[data-dv-dismiss-resume]");
+          if (goStartBtn) goStartBtn.addEventListener("click", function () {
+            resumeBar.style.display = "none";
+            scrollToPage(1, true);
+          });
+          if (dismissBtn) dismissBtn.addEventListener("click", function () {
+            resumeBar.style.display = "none";
+          });
+        }
+      }
+
       if (global.IntersectionObserver) {
         observer = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
@@ -684,8 +860,9 @@
         resizeObs.observe(stageEl);
       }
 
-      // Render Page 1 immediately (Page 2 streams right behind via IntersectionObserver/idle)
-      if (pageStates[0]) await renderSinglePage(pageStates[0]);
+      // Render target page first (page 1 or resumed page), then adjacent pages
+      const startIdx = Math.max(0, initialPage - 1);
+      if (pageStates[startIdx]) await renderSinglePage(pageStates[startIdx]);
       if (destroyed) return;
       const tFirstMs = Math.round(((global.performance && global.performance.now) ? global.performance.now() : Date.now()) - tOpenStart);
       const shellEl = container.querySelector(".dv-shell");
@@ -693,10 +870,26 @@
         shellEl.setAttribute("data-dv-first-ms", String(tFirstMs));
         shellEl.setAttribute("data-dv-cache", cacheHit ? "hit" : "stream");
       }
-      if (pageStates[1]) renderSinglePage(pageStates[1]);
+      if (pageStates[startIdx + 1]) renderSinglePage(pageStates[startIdx + 1]);
+      if (startIdx > 0 && pageStates[startIdx - 1]) renderSinglePage(pageStates[startIdx - 1]);
 
-      if (!cacheHit && (doc.sizeMb == null || doc.sizeMb <= 8.0)) {
-        warmPdfCacheInBackground(pdfUrl);
+      if (!cacheHit) {
+        warmPdfCacheInBackground(pdfUrl, cacheKey, isPrivate, doc.sizeMb);
+      }
+
+      if (trackProgress) {
+        lastReadTickAt = Date.now();
+        readyToSaveProgress = true;
+        progApi.recordProgress(doc.id, { page: currentPage, totalPages: pdfDoc.numPages, addSeconds: 0 });
+        syncDoneToggleUI();
+        readTickerTimer = setInterval(function () {
+          if (destroyed || !pdfDoc) return;
+          const sec = consumeElapsedSeconds();
+          if (sec > 0) {
+            progApi.recordProgress(doc.id, { page: currentPage, totalPages: pdfDoc.numPages, addSeconds: sec });
+            syncDoneToggleUI();
+          }
+        }, 5000);
       }
 
       markDocRead(doc);
@@ -709,8 +902,14 @@
     });
 
     function cleanup() {
+      if (trackProgress && readyToSaveProgress && pdfDoc) {
+        flushProgressNow();
+        if (progApi.flushNow) progApi.flushNow(true);
+      }
       destroyed = true;
       clearWatchdog();
+      if (progThrottleTimer) { clearTimeout(progThrottleTimer); progThrottleTimer = null; }
+      if (readTickerTimer) { clearInterval(readTickerTimer); readTickerTimer = null; }
       if (observer) { try { observer.disconnect(); } catch (e) {} observer = null; }
       if (resizeObs) { try { resizeObs.disconnect(); } catch (e) {} resizeObs = null; }
       pageStates.forEach(function (st) {
@@ -889,7 +1088,7 @@
     return el;
   }
 
-  function openModal(docOrId) {
+  function openModal(docOrId, opts) {
     const doc = resolveDoc(docOrId);
     if (!doc) return null;
     const modal = ensureModal();
@@ -897,7 +1096,7 @@
     prevBodyOverflow = document.body.style.overflow || "";
     document.body.style.overflow = "hidden";
     modal.classList.add("open");
-    return mountInline(box, doc, { onClose: closeModal });
+    return mountInline(box, doc, Object.assign({}, opts || {}, { onClose: closeModal }));
   }
 
   function closeModal() {
@@ -914,6 +1113,7 @@
   global.BCMDocViewer = {
     STRATEGIES: VIEWER_STRATEGIES,
     prefetchEngine: prefetchEngine,
+    warmPdfJs: warmPdfJs,
     mountInline: mountInline,
     destroyContainer: destroyContainer,
     openModal: openModal,

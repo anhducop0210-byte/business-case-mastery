@@ -6,8 +6,25 @@
   const isDoc = (u) => /^docs\//.test(String(u || ""));
   const isBook = (u) => /^docs\/book-/.test(String(u || ""));
 
+  const SIGN_TTL_MS = 45 * 60 * 1000;
+  let allowCache = { uid: null, ok: false };
+  const signCache = new Map();    // path -> { url, exp }
+  const signInFlight = new Map(); // path -> Promise<string>
+
+  if (B && B.onAuthChange) {
+    B.onAuthChange(function () {
+      allowCache = { uid: null, ok: false };
+      signCache.clear();
+      signInFlight.clear();
+    });
+  }
+
   async function api(path, body) {
-    await B.selectRows("tracks?select=id&limit=1"); // làm mới token nếu sắp hết hạn
+    if (B.ensureFreshToken) {
+      await B.ensureFreshToken();
+    } else {
+      await B.selectRows("tracks?select=id&limit=1");
+    }
     const c = global.BCM_SUPABASE_CONFIG;
     const s = B.getSession();
     return fetch(c.url + path, {
@@ -41,9 +58,13 @@
       el.querySelector("#gate-login").onclick = () => B.signInGoogle();
       return false;
     }
+    if (allowCache.ok && allowCache.uid === user.uid) return true;
     const rows = await B.selectRows("profiles?select=phone,consent_at,role&id=eq." + encodeURIComponent(user.uid));
     const p = rows && rows[0];
-    if (p && (p.role === "admin" || (p.phone && p.consent_at))) return true;
+    if (p && (p.role === "admin" || (p.phone && p.consent_at))) {
+      allowCache = { uid: user.uid, ok: true };
+      return true;
+    }
     const el = dialog('<form id="gate-form" style="display:flex;flex-direction:column;gap:10px">' +
       '<input class="auth-field" name="n" placeholder="Họ và tên" required minlength="2" maxlength="80" autocomplete="name">' +
       '<input class="auth-field" name="p" type="tel" placeholder="Số điện thoại (0912345678)" required maxlength="15" autocomplete="tel">' +
@@ -53,17 +74,46 @@
       e.preventDefault();
       const f = e.target;
       const res = await api("/rest/v1/rpc/submit_profile", { p_name: f.n.value, p_phone: f.p.value });
-      if (res.ok) el.innerHTML = "", dialog("<p>Đã lưu. Bấm lại vào tài liệu để mở.</p>");
-      else el.querySelector("#gate-err").textContent = "Kiểm tra lại họ tên và số điện thoại (10 số, bắt đầu bằng 0).";
+      if (res.ok) {
+        allowCache = { uid: user.uid, ok: true };
+        el.innerHTML = "";
+        dialog("<p>Đã lưu. Bấm lại vào tài liệu để mở.</p>");
+      } else {
+        el.querySelector("#gate-err").textContent = "Kiểm tra lại họ tên và số điện thoại (10 số, bắt đầu bằng 0).";
+      }
     };
     return false;
   }
 
-  async function sign(url) {
-    const res = await api("/storage/v1/object/sign/docs/" + encodeURIComponent(url.slice(5)), { expiresIn: 3600 });
-    if (!res.ok) throw new Error("sign " + res.status);
-    const j = await res.json();
-    return global.BCM_SUPABASE_CONFIG.url + "/storage/v1" + j.signedURL;
+  function sign(url) {
+    const now = Date.now();
+    const cached = signCache.get(url);
+    if (cached && cached.exp > now) return Promise.resolve(cached.url);
+    if (signInFlight.has(url)) return signInFlight.get(url);
+
+    const p = (async function () {
+      try {
+        const res = await api("/storage/v1/object/sign/docs/" + encodeURIComponent(url.slice(5)), { expiresIn: 3600 });
+        if (!res.ok) throw new Error("sign " + res.status);
+        const j = await res.json();
+        const signed = global.BCM_SUPABASE_CONFIG.url + "/storage/v1" + j.signedURL;
+        signCache.set(url, { url: signed, exp: Date.now() + SIGN_TTL_MS });
+        return signed;
+      } finally {
+        signInFlight.delete(url);
+      }
+    })();
+    signInFlight.set(url, p);
+    return p;
+  }
+
+  function prefetchSign(docOrId) {
+    const u = B && B.getUser && B.getUser();
+    if (!u || !allowCache.ok || allowCache.uid !== u.uid) return;
+    const d = typeof docOrId === "string" && global.BCMContentIndex ? global.BCMContentIndex.getById(docOrId) : docOrId;
+    if (!d || !isDoc(d.url) || isBook(d.url)) return;
+    const target = d.previewUrl || d.url;
+    if (isDoc(target)) sign(target).catch(function () {});
   }
 
   const fail = () => dialog("<p>Không mở được tài liệu. Kiểm tra mạng rồi thử lại.</p>");
@@ -86,6 +136,8 @@
     } catch (err) { if (tab) tab.close(); fail(); }
   }, true);
 
+  global.BCMDocGate = { prefetchSign: prefetchSign };
+
   const V = global.BCMDocViewer;
   if (!V) return;
   async function secured(docOrId, run) {
@@ -94,13 +146,25 @@
     if (isBook(d.url)) { noBook(); return null; }
     try {
       if (!(await allow())) return null;
-      const orig = await sign(d.url);
-      const preview = d.previewUrl && d.previewUrl !== d.url ? await sign(d.previewUrl) : orig;
-      // sizeMb lớn để trình xem không lưu file riêng tư vào bộ nhớ đệm trình duyệt
-      return run(Object.assign({}, d, { url: orig + "&download=" + encodeURIComponent(d.url.slice(5)), previewUrl: preview, sizeMb: 999 }));
+      let orig, preview;
+      if (d.previewUrl && d.previewUrl !== d.url && isDoc(d.previewUrl)) {
+        const pair = await Promise.all([sign(d.url), sign(d.previewUrl)]);
+        orig = pair[0];
+        preview = pair[1];
+      } else {
+        orig = await sign(d.url);
+        preview = orig;
+      }
+      // Giữ sizeMb thật để tối ưu streaming; đánh dấu isPrivate để không lưu file riêng tư vào Cache API đĩa
+      return run(Object.assign({}, d, {
+        url: orig + "&download=" + encodeURIComponent(d.url.slice(5)),
+        previewUrl: preview,
+        isPrivate: true,
+        cacheKey: d.id
+      }));
     } catch (err) { fail(); return null; }
   }
   const openModal = V.openModal, mountInline = V.mountInline;
-  V.openModal = (d) => secured(d, (x) => openModal(x));
+  V.openModal = (d, o) => secured(d, (x) => openModal(x, o));
   V.mountInline = (c, d, o) => secured(d, (x) => mountInline(c, x, o));
 })(window);
