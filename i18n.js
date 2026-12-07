@@ -62,7 +62,16 @@
     "Họ và tên": "Full name", "Lưu và tiếp tục": "Save and continue", "Đồng bộ tiến độ đa thiết bị": "Sync progress across devices",
     "Mở rộng màn hình": "Full width", "Đã lưu": "Saved", "Mở bài": "Open exercise", "Chưa có nháp nào.": "No saved notes yet.",
     "Tự lưu và đồng bộ theo tài khoản của bạn.": "Saved and synced to your account.", "Tự lưu trên máy này. Đăng nhập để xem lại trên máy khác.": "Saved on this device. Sign in to see it elsewhere.", "Hiện lại menu": "Show menu", "Nháp": "Scratchpad", "Tờ nháp": "Scratchpad", "Gõ": "Type", "Vẽ": "Draw", "Tẩy": "Eraser", "Hoàn tác": "Undo", "Xoá hết": "Clear",
-    "Phóng to": "Expand", "Thu nhỏ": "Shrink", "Gõ nháp ở đây: cây vấn đề, phép tính, ý chính...": "Issue tree, maths, key points..."
+    "Phóng to": "Expand", "Thu nhỏ": "Shrink", "Gõ nháp ở đây: cây vấn đề, phép tính, ý chính...": "Issue tree, maths, key points...",
+    "Nhóm:": "Group:", "Trạng thái:": "Status:", "Đang đọc dở": "In progress", "Đã xong": "Completed", "Chưa đọc": "Unread",
+    "Thống kê đọc tài liệu": "Reading statistics", "Các file đang đọc dở": "Currently reading", "Đọc tiếp": "Resume", "Xem lại": "Review",
+    "Thu gọn": "Collapse", "Mở rộng": "Expand",
+    "Nền tảng & Khung giải Case": "Foundations & Case Frameworks",
+    "Playbook ngành": "Industry Playbooks",
+    "Casebook MBA & Sách quốc tế": "MBA Casebooks & Books",
+    "Đề thi thật & Case Study": "Real Competition Cases & Case Studies",
+    "Aptitude Test & Đề tuyển dụng Big 4": "Aptitude Tests & Big 4 Samples",
+    "Template Slide trình bày": "Slide Templates"
   };
   // Chuỗi có phần thay đổi
   const when = (s) => s

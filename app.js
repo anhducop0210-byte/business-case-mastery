@@ -696,8 +696,8 @@ function renderQuizRunner(){
 /* ============================================================
    LIBRARY (BCMContentIndex dual filter + Split-Screen & Modal PDF.js)
    ============================================================ */
-let libCat = "all";
-let libType = "all";
+let libGroup = "all";
+let libCollapsed = Object.create(null);
 let libStatus = "all";
 let libViewingId = null;
 let prevLibMobileState = null;
@@ -826,23 +826,28 @@ function libRowHTML(a){
   const relHTML = relItems.length
     ? `<div class="lib-rel-row">${relItems.map(r=>`<a class="lib-rel-pill" href="${esc(r.hash)}" title="${esc(r.title)}">${esc(r.label)}</a>`).join("")}</div>`
     : "";
+  const pagesStr = a.pages ? `${a.pages} trang · ` : "";
   const srcLine = (a.source && a.source.label) ? ` · Nguồn: ${esc(a.source.label)}` : "";
+  const roleLabel = a.roleLabel || a.type || (CATS[a.cat] || a.cat);
+  const roleCls = a.copyrightOnly ? "lib-role-tag copy" : "lib-role-tag";
+  const actionsHTML = a.copyrightOnly
+    ? `<button type="button" class="lib-copyright-btn" data-lib-open="${esc(a.id)}">Sách bản quyền</button>`
+    : `<button type="button" class="go" data-lib-open="${esc(a.id)}">${openLabel}</button>
+       <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>`;
 
   return `<div class="file${activeCls}" data-asset-id="${esc(a.id)}" data-asset-track="${esc(a.id)}">
     <div class="ico">${fileIcon(a.ext)}</div>
     <div class="meta">
       <div class="lib-doc-badges">
-        <span class="lib-cat-tag">${esc(a.category || "General")}</span>
-        <span class="lib-type-tag">${esc(a.type || (CATS[a.cat]||a.cat))}</span>
+        <span class="${roleCls}">${esc(roleLabel)}</span>
       </div>
       <div class="t">${esc(a.title)}</div>
-      <div class="d">${Number(sz).toFixed(2)} MB · .${a.ext}${a.viewerType==="converted-pdf"?" (xem bản PDF)":""}${srcLine}${readBadge}</div>
+      <div class="d">${pagesStr}${Number(sz).toFixed(2)} MB · .${a.ext}${a.viewerType==="converted-pdf"?" (xem bản PDF)":""}${srcLine}${readBadge}</div>
       ${progBarHTML}
       ${relHTML}
     </div>
     <div class="file-actions">
-      <button type="button" class="go" data-lib-open="${esc(a.id)}">${openLabel}</button>
-      <a class="go-ext" href="${esc(a.url)}" download title="Tải về file gốc (.${esc(a.ext)})">⬇</a>
+      ${actionsHTML}
     </div>
   </div>`;
 }
@@ -910,14 +915,17 @@ function renderLibAdminPanel(){
   wireDocPrefetch(host);
 }
 function renderLibPills(){
-  const cats = ["all", ...(window.BCM_DOC_CATEGORIES || ["General","Marketing","Finance","Industry","Aptitude","Real Case"])];
-  const types = ["all", ...(window.BCM_DOC_TYPES || [])];
-  mount("lib-cat-pills", `<span class="lib-filter-lbl">Mảng:</span>` +
-    cats.map(c=>`<button type="button" class="pill-btn ${c===libCat?'on':''}" data-cat="${esc(c)}">${c==="all"?"Tất cả":esc(c)}</button>`).join(""));
-  mount("lib-type-pills", `<span class="lib-filter-lbl">Loại:</span>` +
-    types.map(t=>`<button type="button" class="pill-btn ${t===libType?'on':''}" data-doctype="${esc(t)}">${t==="all"?"Tất cả loại":esc(t)}</button>`).join(""));
-  document.querySelectorAll("[data-cat]").forEach(b=> b.addEventListener("click", ()=>{ libCat=b.getAttribute("data-cat"); renderLibPills(); renderLibList(); }));
-  document.querySelectorAll("[data-doctype]").forEach(b=> b.addEventListener("click", ()=>{ libType=b.getAttribute("data-doctype"); renderLibPills(); renderLibList(); }));
+  const groups = window.BCM_DOC_GROUPS || [];
+  const counts = Object.create(null);
+  ASSETS.forEach(a => { const g = a.group || "other"; counts[g] = (counts[g] || 0) + 1; });
+  mount("lib-group-pills", `<span class="lib-filter-lbl">Nhóm:</span>` +
+    `<button type="button" class="pill-btn ${libGroup==='all'?'on':''}" data-libgroup="all">Tất cả (${ASSETS.length})</button>` +
+    groups.map(g=>`<button type="button" class="pill-btn ${g.id===libGroup?'on':''}" data-libgroup="${esc(g.id)}">${esc(g.shortTitle || g.title)} (${counts[g.id] || 0})</button>`).join(""));
+  document.querySelectorAll("[data-libgroup]").forEach(b=> b.addEventListener("click", ()=>{
+    libGroup = b.getAttribute("data-libgroup");
+    renderLibPills();
+    renderLibList();
+  }));
 
   const statusRow = document.getElementById("lib-status-pills");
   if(statusRow){
@@ -946,8 +954,8 @@ function renderLibList(){
   if(prevLibMobileState && libViewingId) closeLibViewer();
   const q = (document.getElementById("lib-search").value||"").trim();
   let items = (window.BCMContentIndex && BCMContentIndex.getDocs)
-    ? BCMContentIndex.getDocs({ category: libCat, type: libType, query: q })
-    : ASSETS.filter(a => (libCat==="all"||a.category===libCat||a.cat===libCat) && a.title.toLowerCase().includes(q.toLowerCase()));
+    ? BCMContentIndex.getDocs({ group: libGroup, query: q })
+    : ASSETS.filter(a => (libGroup==="all"||a.group===libGroup) && a.title.toLowerCase().includes(q.toLowerCase()));
   if(isAdminProgressEnabled() && libStatus !== "all"){
     items = items.filter(a => {
       const p = BCMPdfProgress.get(a.id);
@@ -959,11 +967,59 @@ function renderLibList(){
   }
   const listEl = document.getElementById("lib-list");
   const prevScroll = listEl ? listEl.scrollTop : 0;
-  document.getElementById("lib-count").textContent = items.length + " / " + ASSETS.length + " tài liệu";
-  mount("lib-list", items.map(libRowHTML).join("") || '<p style="color:var(--ink-faint);font-size:13px;">Không tìm thấy tài liệu phù hợp bộ lọc hiện tại.</p>');
+  const groups = window.BCM_DOC_GROUPS || [];
+  const isUnfiltered = libGroup === "all" && !q && (!isAdminProgressEnabled() || libStatus === "all");
+  document.getElementById("lib-count").textContent = isUnfiltered
+    ? `${ASSETS.length} tài liệu trong ${groups.length} nhóm`
+    : `${items.length} / ${ASSETS.length} tài liệu`;
+
+  if(!items.length){
+    mount("lib-list", '<p style="color:var(--ink-faint);font-size:13px;">Không tìm thấy tài liệu phù hợp bộ lọc hiện tại.</p>');
+    return;
+  }
+
+  const autoExpand = Boolean(q || libGroup !== "all" || (isAdminProgressEnabled() && libStatus !== "all"));
+  const html = groups.map(g => {
+    const gItems = items.filter(a => a.group === g.id);
+    if(!gItems.length) return "";
+    const collapsed = !autoExpand && Boolean(libCollapsed[g.id]);
+    const subgroups = [];
+    const subMap = Object.create(null);
+    gItems.forEach(a => {
+      const sg = a.subgroup || "";
+      if(!subMap[sg]){ subMap[sg] = []; subgroups.push({ name: sg, items: subMap[sg] }); }
+      subMap[sg].push(a);
+    });
+    const showSubheads = subgroups.length > 1 || (g.id === "casebooks" && subgroups.length === 1 && subgroups[0].name);
+    const bodyHTML = subgroups.map(sg =>
+      (showSubheads && sg.name ? `<div class="lib-subhead">${esc(sg.name)}</div>` : "") +
+      `<div class="lib-group-items">${sg.items.map(libRowHTML).join("")}</div>`
+    ).join("");
+    const toggleBtn = autoExpand ? "" : `<button type="button" class="lib-group-toggle" data-lib-toggle="${esc(g.id)}" aria-expanded="${String(!collapsed)}">${collapsed ? "Mở rộng" : "Thu gọn"}</button>`;
+    return `<section class="lib-group${collapsed ? " collapsed" : ""}" data-lib-group-sec="${esc(g.id)}">
+      <div class="lib-group-head">
+        <div class="lib-group-title-wrap">
+          <h3>${esc(g.title)}</h3>
+          <span class="lib-group-count">${gItems.length} tài liệu</span>
+        </div>
+        ${toggleBtn}
+      </div>
+      <p class="lib-group-desc">${esc(g.desc)}</p>
+      <div class="lib-group-body">${bodyHTML}</div>
+    </section>`;
+  }).join("");
+
+  mount("lib-list", html);
   if(listEl && prevScroll) listEl.scrollTop = prevScroll;
   document.querySelectorAll("#lib-list [data-lib-open]").forEach(btn=>{
     btn.addEventListener("click", ()=> openLibViewer(btn.getAttribute("data-lib-open")));
+  });
+  document.querySelectorAll("#lib-list [data-lib-toggle]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const gid = btn.getAttribute("data-lib-toggle");
+      libCollapsed[gid] = !libCollapsed[gid];
+      renderLibList();
+    });
   });
   wireDocPrefetch(document.getElementById("lib-list"));
 }
@@ -1089,11 +1145,13 @@ function go(hash, fromUser){
   } else {
     if(queryStr){
       const sp = new URLSearchParams(queryStr);
-      libCat = sp.has("cat") ? (sp.get("cat") || "all") : "all";
-      libType = sp.has("type") ? (sp.get("type") || "all") : "all";
+      const legacyCatMap = { Aptitude: "aptitude", "Real Case": "real-cases", Industry: "industry", Marketing: "foundation", General: "foundation", Finance: "foundation" };
+      if(sp.has("group")) libGroup = sp.get("group") || "all";
+      else if(sp.has("cat")) libGroup = legacyCatMap[sp.get("cat")] || "all";
+      else if(sp.get("type") === "tài liệu tham khảo") libGroup = "casebooks";
+      else libGroup = "all";
     } else {
-      libCat = "all";
-      libType = "all";
+      libGroup = "all";
     }
     renderLibAdminPanel();
     renderLibPills();
